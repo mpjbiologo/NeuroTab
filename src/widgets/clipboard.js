@@ -8,7 +8,7 @@ import {
   removeClip, clearClips, pruneClips, searchClips, shrinkImage, dataUrlToBlob, hostOf,
 } from '../lib/clipboard.js';
 import { shareConfig } from '../lib/clipboard-share.js';
-import { openShareDialog, qrDialog, QR_MAX } from './clipboard-share-ui.js';
+import { openPhone, qrDialog, QR_MAX } from './clipboard-share-ui.js';
 import { t } from '../lib/i18n.js';
 
 const perms = () => globalThis.chrome?.permissions;
@@ -46,7 +46,7 @@ export default {
     const list = h('ul', { class: 'clip-list' });
     const drop = h('div', { class: 'clip-drop', tabindex: '0', title: 'Clique aqui e cole (Ctrl+V)' }, '⌨️ Clique aqui e cole (Ctrl+V)');
     ctx.actions.append(
-      h('button', { title: 'Compartilhar com outros aparelhos', onclick: () => openShareDialog(ctx) }, '📤'),
+      h('button', { title: 'Abrir no celular (rede local)', onclick: () => openPhone() }, '📤'),
       h('button', { title: 'Colar o que está copiado agora', onclick: () => pasteNow() }, '📋'),
       h('button', { title: 'Configurar a área de transferência', onclick: () => settings() }, '⚙️'),
     );
@@ -139,7 +139,7 @@ export default {
             it.kind !== 'image' && it.kind !== 'link' ? btn('Salvar como tarefa', '☑️', () => toBrain(it, 'task')) : null,
             it.kind === 'image' ? btn('Guardar na biblioteca de imagens', '🖼️', () => toLibrary(it)) : null,
             it.kind !== 'image' && it.text.length <= QR_MAX ? btn('Mostrar QR para o celular', '📱', async () => qrDialog(t('Ler com o celular'), it.text, t('Aponte a câmera do celular para o código.'))) : null,
-            canSend ? btn(it.sharedAt ? 'Enviar de novo para meus aparelhos' : 'Enviar para meus aparelhos', '📤', async () => { await updateClip(it.id, { shareRequested: true, sharedAt: null, shareError: '' }); ctx.toast('Enviando para seus aparelhos 📤'); }) : null,
+            canSend ? btn(it.sharedAt ? 'Enviar de novo para o celular' : 'Enviar para o celular', '📤', async () => { await updateClip(it.id, { shareRequested: true, sharedAt: null, shareError: '' }); ctx.toast('Enviando para o celular 📤'); }) : null,
             btn('Excluir', '✕', () => removeClip(it.id)))));
     }
     function render() {
@@ -203,9 +203,9 @@ export default {
         h('label', { class: 'clip-opt' }, protect, h('span', {}, h('b', {}, 'Ignorar o que parece senha, código de verificação, chave ou cartão'))),
         h('label', {}, 'Sites ignorados (um por linha)', ignore),
         h('button', { class: 'btn', type: 'button', onclick: () => { ignore.value = DEFAULT_IGNORE.join('\n'); } }, 'Restaurar a lista padrão'),
-        h('h3', {}, 'Compartilhar com outros aparelhos'),
-        h('p', { class: 'muted' }, 'QR code, sua nuvem, ntfy, Telegram ou a rede local: você escolhe.'),
-        h('button', { class: 'btn', type: 'button', onclick: () => { dlg.close(); openShareDialog(ctx); } }, '📤 Configurar compartilhamento'),
+        h('h3', {}, 'No celular'),
+        h('p', { class: 'muted' }, 'Pela rede local, com QR code e senha opcional: nada passa por servidores de terceiros.'),
+        h('button', { class: 'btn', type: 'button', onclick: () => { dlg.close(); openPhone({ settings: true }); } }, '📱 Configurar o celular'),
         say,
         h('div', { class: 'actions' },
           h('button', { class: 'btn danger', type: 'button', onclick: async () => {
@@ -246,33 +246,14 @@ export default {
       }, 2000);
     }
 
-    // 🔔 ntfy ao vivo: com a nova aba aberta, chega na hora (o fundo confere a cada 30 s)
-    let live = null;
-    let liveKey = '';
-    function syncLive() {
-      const sh = shareConfig(cfg);
-      const on = sh.enabled && sh.direction !== 'send' && sh.ntfy.on && sh.ntfy.topic;
-      const key = on ? `${sh.ntfy.server}|${sh.ntfy.topic}` : '';
-      if (key === liveKey) return;
-      live?.close();
-      live = null;
-      liveKey = key;
-      if (!on) return;
-      try {
-        live = new EventSource(`${sh.ntfy.server.replace(/\/+$/, '')}/${encodeURIComponent(sh.ntfy.topic)}/sse`);
-        live.onmessage = () => chrome.runtime.sendMessage({ type: 'clipshare:poll', only: 'ntfy' }).catch(() => {});
-      } catch { /* sem ao vivo: fica o alarme */ }
-    }
-
     async function reload() {
       [items, cfg] = await Promise.all([loadClips(), clipConfig()]);
       render();
       syncPolling();
-      syncLive();
     }
     const onStore = (changes, areaName) => { if (areaName === 'local' && (changes[CLIP_KEY] || changes[CLIP_CFG_KEY])) reload(); };
     chrome.storage.onChanged.addListener(onStore);
-    ctx.onCleanup(() => { chrome.storage.onChanged.removeListener(onStore); clearInterval(pollTimer); live?.close(); });
+    ctx.onCleanup(() => { chrome.storage.onChanged.removeListener(onStore); clearInterval(pollTimer); });
     ctx.every(60_000, render); // "há 2 min" anda
     pruneClips().finally(reload);
     return {};

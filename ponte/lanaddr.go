@@ -181,3 +181,31 @@ func firewallScript(exe string) string {
 		"",
 	}, "\r\n")
 }
+
+// ownIP: o endereço é de uma placa de rede deste computador? (endereço escolhido à mão, 0.9.3.3)
+func ownIP(ip string) bool {
+	want := net.ParseIP(ip)
+	if want == nil {
+		return false
+	}
+	addrs, err := net.InterfaceAddrs()
+	if err != nil {
+		return false
+	}
+	for _, a := range addrs {
+		if n, ok := a.(*net.IPNet); ok && n.IP.Equal(want) {
+			return true
+		}
+	}
+	return false
+}
+
+// onlyIP: com o endereço escolhido à mão, o QR mostra só ele.
+func onlyIP(addrs []LanAddr, ip string, port int) []LanAddr {
+	for _, a := range addrs {
+		if a.IP == ip {
+			return []LanAddr{a}
+		}
+	}
+	return []LanAddr{{URL: "http://" + net.JoinHostPort(ip, fmt.Sprint(port)), IP: ip}}
+}

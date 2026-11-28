@@ -68,12 +68,12 @@ export function mediaPanel(box, it, close) {
 
 // ---------- 📤 Mandar para o celular (0.9.3.2) ----------
 function shareChip(it) {
-  const b = h('button', { type: 'button', class: 'chip', title: t('Mandar para o celular (caminhos ligados na Área de transferência)'), onclick: async () => {
+  const b = h('button', { type: 'button', class: 'chip', title: t('Mandar para o celular (rede local)'), onclick: async () => {
     b.disabled = true;
     const r = await chrome.runtime.sendMessage({ type: 'media:share', kind: 'post', id: it.id }).catch((e) => ({ error: e.message }));
     b.disabled = false;
     if (r?.error) toast(`${t('Não deu para mandar')}: ${t(r.error)}`);
-    else toast(`📤 ${t('Mandado para o celular')}${r.skipped?.length ? ` · ${t('grande demais para alguns caminhos: foi só o link e o resumo')}` : ''}`);
+    else toast(`📤 ${t('Mandado para o celular')}`);
   } }, '📤 ', t('Celular'));
   return b;
 }

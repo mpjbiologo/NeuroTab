@@ -1,20 +1,14 @@
-// NeuroTab — mídias nos seus aparelhos (0.9.3.2, #80): regras e formato, sem efeitos.
+// NeuroTab — mídias no celular (0.9.3.2, #80; só rede local desde a 0.9.3.3): regras e formato, sem efeitos.
 //
-// O que viaja é o mesmo envelope da área de transferência (v1), com kind 'media':
+// O que vai para a Ponte é o mesmo envelope da área de transferência (v1), com kind 'media':
 //   { v:1, id, at, from, kind:'media', text, media:{ title, url, platform, summary, category, author },
-//     files:[{ id, name, mime, size, drive?, ntfy?, enc? }] }
-// `text` leva título e link: aparelhos com a versão antiga mostram como texto, nada quebra.
-//
-// Regras escolhidas: na rede local o celular vê as 20 mídias mais recentes sozinho (como a área de
-// transferência); pela internet (nuvem, ntfy, Telegram) vai só o que a pessoa manda com 📤.
-// Grande demais para o caminho: vai só o link e o resumo.
+//     files:[{ id, name, mime, size }] }
+// `text` leva título e link: páginas do celular antigas mostram como texto, nada quebra.
+// O celular vê sozinho as 20 mídias mais recentes, mais as que a pessoa mandou com 📤.
 import { dlSiteOf } from './media-sites.js';
 
 export const LAN_MEDIA = 20;
 export const MB = 1024 * 1024;
-export const LIMITS = { ntfy: 15 * MB, telegram: 50 * MB }; // limites dos serviços
-export const MEDIA_SHARE_DEFAULT = { cloudMaxMB: 25, cloudDays: 7 };
-export const CLOUD_MEDIA_PREFIX = 'nt-media-';
 export const INBOX_KEY = 'nt_media_inbox'; // o que chegou do celular (só neste computador)
 export const SHARED_KEY = 'nt_media_shared'; // o que foi mandado com 📤 (chave da entrada → { at, via })
 export const INBOX_MAX = 200;
@@ -28,19 +22,6 @@ const EXT_MIME = {
 };
 export const baseName = (p) => String(p || '').split(/[\\/]/).pop() || 'arquivo';
 export const mimeOf = (name) => EXT_MIME[String(name).toLowerCase().match(/\.([a-z0-9]{2,5})$/)?.[1]] || 'application/octet-stream';
-
-/** Configuração das mídias dentro do compartilhamento (com os padrões). */
-export function mediaShareConfig(share = {}) {
-  const m = share.media || {};
-  const n = (v, lo, hi, d) => (Number.isFinite(+v) && +v >= lo && +v <= hi ? Math.round(+v) : d);
-  return { cloudMaxMB: n(m.cloudMaxMB, 1, 200, MEDIA_SHARE_DEFAULT.cloudMaxMB), cloudDays: n(m.cloudDays, 1, 90, MEDIA_SHARE_DEFAULT.cloudDays) };
-}
-
-/** Limite de tamanho por caminho, em bytes. */
-export function limitFor(transport, share) {
-  if (transport === 'cloud') return mediaShareConfig(share).cloudMaxMB * MB;
-  return LIMITS[transport] ?? Infinity;
-}
 
 /** Arquivos já no computador de um item Mídia (vídeo, áudio, fotos), com caminho absoluto. */
 export function filesOf(it) {
@@ -71,7 +52,7 @@ export function lanMediaEntries(items, captures, { limit = LAN_MEDIA, requested 
 }
 
 /** Envelope de uma entrada (sem os arquivos, que dependem do caminho). */
-export function mediaPayload(entry, me, files = [], { skipped = [] } = {}) {
+export function mediaPayload(entry, me, files = []) {
   let media;
   if (entry.kind === 'image') {
     const c = entry.capture || {};
@@ -88,24 +69,12 @@ export function mediaPayload(entry, me, files = [], { skipped = [] } = {}) {
       author: String(m.author || '').slice(0, 120),
     };
   }
-  const note = skipped.length ? `\n(${skipped.length === 1 ? 'arquivo grande demais para este caminho' : 'arquivos grandes demais para este caminho'}: abra pelo link)` : '';
   return {
     v: 1, id: `m-${entry.kind}-${entry.id}`, at: entry.at || Date.now(), from: { id: me.id, name: me.name || 'Computador' }, kind: 'media',
-    text: [`📎 ${media.title}`, media.url].filter(Boolean).join('\n') + note,
+    text: [`📎 ${media.title}`, media.url].filter(Boolean).join('\n'),
     media,
-    files: files.map((f) => ({ id: String(f.id), name: f.name, mime: f.mime, size: f.size || 0, ...(f.drive ? { drive: f.drive } : {}), ...(f.ntfy ? { ntfy: f.ntfy } : {}), ...(f.enc ? { enc: true } : {}) })),
+    files: files.map((f) => ({ id: String(f.id), name: f.name, mime: f.mime, size: f.size || 0 })),
   };
-}
-
-/** Separa os arquivos que cabem no limite do caminho (em ordem) dos que não cabem. */
-export function fitFiles(files, max) {
-  const fit = [];
-  const skipped = [];
-  let total = 0;
-  for (const f of files) {
-    if (f.size && f.size <= max && total + f.size <= max * 2) { fit.push(f); total += f.size; } else skipped.push(f);
-  }
-  return { fit, skipped };
 }
 
 /** Valida um envelope de mídia recebido (nunca confia no formato). */
@@ -115,7 +84,6 @@ export function cleanMediaPayload(p) {
   const m = p.media && typeof p.media === 'object' ? p.media : {};
   const files = (Array.isArray(p.files) ? p.files : []).slice(0, 20).map((f) => ({
     id: s(f?.id, 100), name: s(f?.name, 200) || 'arquivo', mime: s(f?.mime, 100) || 'application/octet-stream', size: Math.max(0, +f?.size || 0),
-    drive: /^[\w-]{10,200}$/.test(f?.drive || '') ? f.drive : '', ntfy: /^https:\/\/[^\s]{5,500}$/.test(f?.ntfy || '') ? f.ntfy : '', enc: !!f?.enc,
   })).filter((f) => f.id);
   return {
     id: s(String(p.id || crypto.randomUUID()), 80), at: +p.at || Date.now(), kind: 'media',
@@ -126,15 +94,10 @@ export function cleanMediaPayload(p) {
   };
 }
 
-/** Arquivos da nuvem que já passaram do prazo (para apagar). */
-export function expiredCloudFiles(list, days, now = Date.now()) {
-  return list.filter((f) => String(f.name || '').startsWith(CLOUD_MEDIA_PREFIX) && f.modifiedTime && now - Date.parse(f.modifiedTime) > days * 86400e3);
-}
-
 /** Entrada da caixa "Do celular" a partir de um envelope recebido. */
 export function inboxEntries(p, via, { path = '' } = {}) {
   return p.files.map((f, i) => ({
     id: `${p.id}:${f.id || i}`, at: p.at, via, from: p.from.name || via, title: p.media.title, url: p.media.url,
-    name: f.name, mime: f.mime, size: f.size, path: i === 0 ? path : '', drive: f.drive || '', ntfy: f.ntfy || '', enc: !!f.enc, savedAt: path ? Date.now() : 0,
+    name: f.name, mime: f.mime, size: f.size, path: i === 0 ? path : '', savedAt: path ? Date.now() : 0,
   }));
 }

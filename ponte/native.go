@@ -25,7 +25,11 @@ type Msg struct {
 	Addrs    []LanAddr       `json:"addrs,omitempty"`
 	Version  string          `json:"version,omitempty"`
 	Message  string          `json:"message,omitempty"`
-	Path     string          `json:"path,omitempty"` // "incoming" de um arquivo enviado pelo celular (0.9.3.2)
+	Path     string          `json:"path,omitempty"`     // "incoming" de um arquivo enviado pelo celular (0.9.3.2)
+	PassSalt string          `json:"passSalt,omitempty"` // senha opcional (0.9.3.3): sal e chave derivada, nunca a senha
+	PassKey  string          `json:"passKey,omitempty"`
+	Auth     bool            `json:"auth,omitempty"` // "ready": a senha está valendo (a Ponte antiga não sabe de senha)
+	Bind     string          `json:"bind,omitempty"` // endereço escolhido à mão (vazio = todos os da rede local)
 }
 
 func readMsg(r io.Reader) (*Msg, error) {

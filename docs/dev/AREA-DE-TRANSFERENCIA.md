@@ -49,60 +49,62 @@ Itens fixados (★) nunca saem sozinhos. Limites: 200 itens (50 a 500), 30 image
 - Sites ignorados: bancos, gerenciadores de senha e telas de login (lista editável).
 - Colar à mão (`force`) passa pela proteção: foi a pessoa que colou.
 
-## Compartilhar com outros aparelhos (0.7.7.2)
+## No celular, pela rede local (0.7.7.2; só rede local desde a 0.9.3.3)
 
-Cada pessoa liga os caminhos que quiser (vários ao mesmo tempo) e escolhe as regras no botão 📤 do widget.
+Até a 0.9.3.2 havia também nuvem (Drive), ntfy e Telegram. Saíram na 0.9.3.3: nada mais passa por servidores de
+terceiros. `src/lib/share-migrate.js` cuida de quem usava: tira `cloud`/`ntfy`/`telegram`/`media` da configuração,
+apaga tokens e chaves, limpa o estado, devolve as permissões de site (`ntfy.sh`, `api.telegram.org`, servidor ntfy
+próprio), tira da caixa "Do celular" o que só existia na nuvem, apaga do Drive `nt-clipboard.json` e `nt-media-*`
+(tenta a cada início até conseguir; a sincronização fica) e avisa uma vez (notificação + aviso em Configurações → Celular).
+Marca em `nt_share_lan_only`.
 
-| Peça | O que faz |
+| Arquivo | O que faz |
 |---|---|
-| `src/lib/clipboard-share.js` | Configuração (`share` dentro de `nt_clipboard_cfg`), regras (`shouldShare`), formato que viaja (`toPayload`/`cleanPayload`), cifra do ntfy, link de pareamento. |
-| `src/lib/clipboard-transports.js` | ☁️ nuvem (Drive), 🔔 ntfy e ✈️ Telegram: `send(payload)` e `poll(state)`. |
-| `src/lib/clipboard-sync.js` | `dispatchShares` (envia o que deve sair e marca `sharedAt`/`sharedVia`/`shareError`) e `pollShares` (traz o que chegou, como item `origin: 'remote'` com `from`). |
-| `src/widgets/clipboard-share-ui.js` | Tela 📤, QR de um item, downloads da Ponte. |
-| `src/background.js` | Envia 0,4 s depois de cada mudança no histórico, confere a cada 30 s (`clipshare`), conecta a Ponte (`connectNative`). |
-| `docs/cola/` | Página do celular no site (nuvem e ntfy), sem instalar nada. |
-| `ponte/` | NeuroTab Ponte em Go: instalador + servidor na rede local (página do celular embutida). |
+| `src/lib/clipboard-share.js` | Configuração (`share` dentro de `nt_clipboard_cfg`, só neste aparelho), regras (`shouldShare`, `lanMirrorItems`), formato (`toPayload`/`cleanPayload`), `lanTargets` (endereços do QR) e `ponteSig` (o que exige reabrir a Ponte). |
+| `src/lib/clipboard-sync.js` | Entrega à Ponte o que deve sair e recebe o que o celular mandou. |
+| `src/lib/phone-pass.js` | Senha opcional: sal aleatório + PBKDF2-SHA256 (20.000 voltas) → chave; a senha nunca é guardada. |
+| `src/options-phone.js` | Configurações → 📱 Celular: Automático (ligar, QR, o que o celular vê), Manual (endereço, porta, trocar o código) e Senha. |
+| `src/widgets/clipboard-share-ui.js` | QR de um item, QR da página do celular e o programa da Ponte certo para o sistema; o 📤 do widget mostra o QR (Ponte ligada) ou abre as configurações. |
 
 ### Regras
-- **O que enviar:** só o que a pessoa manda (botão 📤, padrão) · os fixados · tudo o que for copiado.
-- **Imagens:** não · só as pequenas (até 300 KB, padrão) · todas. O ntfy leva só texto; o QR, só texto até 1.500 caracteres.
-- **Sentido:** enviar e receber · só enviar · só receber.
-- O que chegou de outro aparelho **nunca é reenviado** (sem eco), e o próprio aparelho ignora o que ele mesmo mandou (`from.id`).
+- **O que mais enviar** (além dos 30 recentes que o celular já vê): só o que eu mandar (📤, padrão) · os fixados · tudo.
+- **Imagens:** não · só as pequenas (até 300 KB, padrão) · todas. O QR de um item leva só texto, até 1.500 caracteres.
+- **Sentido:** enviar e receber · só enviar · só receber. Nunca reenvia o que veio do celular (`origin: 'remote'`).
+- **O celular vê** a área de transferência (`lan.mirror`) e as mídias (`lan.media`), os dois ligados por padrão.
+
+### Endereço e código
+- **Automático** (padrão): a Ponte atende em todos os endereços da rede local e o QR leva o melhor.
+- **Manual:** `lan.bind` (um IP deste computador; a Ponte confere com `ownIP`) e a porta. A Ponte só atende nesse endereço.
+- **Trocar o código:** `newToken()` (24 bytes); a Ponte reabre e os celulares antigos recebem 401.
+- O fundo compara `ponteSig(share)` com o da Ponte aberta e reabre quando o código, a porta, o endereço ou a senha mudam.
+
+### Senha opcional (desligada por padrão)
+- A extensão guarda `lan.pass = { on, salt, key }` e manda `passSalt`/`passKey` no `hello`. A Ponte responde `ready { auth: true }`;
+  se a senha está ligada e a Ponte é antiga (sem `auth`), o fundo fecha a conexão e avisa para atualizar — nunca abre sem a senha pedida.
+- Página do celular: `GET /api/auth` → `{ need, salt, iter, nonce }`; o celular calcula PBKDF2 em JavaScript puro (sem cadeado
+  o navegador não libera `crypto.subtle`) e manda `POST /api/auth { nonce, proof: HMAC-SHA256(chave, nonce) }`. Certo: sessão
+  (`X-NT-Session` ou `?s=`, também nas imagens e no SSE). O desafio vale 2 minutos e uma vez só.
+- Erros: 5 no mesmo aparelho → 5 minutos de espera; 20 no total → todos esperam 15 minutos (HTTP 429). Sem sessão: 403 `senha`.
+- "Lembrar neste celular" guarda a chave derivada no `localStorage` do celular (nunca a senha); se a senha mudar, pede de novo.
 
 ### Formato que viaja
-`{ v: 1, id, at, from: { id, name }, kind, text, image: { data, w, h, type } | null }` — validado na chegada (`cleanPayload`: tamanho, tipo de imagem, campos).
-
-### Caminhos
-
-| Caminho | Como | Privacidade | Recebe |
-|---|---|---|---|
-| 📷 QR | o widget desenha o QR (vendor `qrcode.js`) | nada sai do computador | — |
-| ☁️ Minha nuvem | `nt-clipboard.json` na pasta oculta do Drive (últimos 50), cifrado com a chave da sincronização; precisa da sincronização ligada | Google não lê (com senha) | a cada 30 s |
-| 🔔 ntfy | tópico aleatório (`nt-…`, 144 bits) num servidor ntfy (padrão ntfy.sh, pode ser próprio). Cifrado (`NT1:` + envelope AES-GCM) com chave de 256 bits que só vai no `#` do link de pareamento. Opção "texto aberto" para ler nas notificações do app ntfy | servidor não lê (a não ser no modo aberto) | 30 s; na hora com a nova aba aberta (EventSource) |
-| ✈️ Telegram | bot da pessoa (token do @BotFather); `getMe` + `/start` acham a conversa; `sendMessage`/`sendPhoto`, `getUpdates` | Telegram lê | a cada 30 s |
-| 🏠 Rede local | `connectNative('com.neurotab.ponte')`; a Ponte abre `http://IP:41414` (ou a próxima porta livre) com token de 192 bits no `#` do QR | não sai da rede; HTTP simples na rede local (use em redes de confiança) | na hora (SSE) |
-
-Na primeira leitura de um caminho, só entram itens dos últimos 10 minutos (um aparelho novo não recebe o histórico inteiro).
-
-### Página do celular (`docs/cola/`)
-- `#nuvem`: login Google no próprio site (fluxo implícito, escopo `drive.appdata`, mesmo cliente OAuth). Lê `nt-sync-meta.json`, pede a senha da sincronização (PBKDF2 igual ao da extensão; `sync-crypto.js` é cópia idêntica, conferida por teste), lê e grava `nt-clipboard.json`. **Precisa** no cliente OAuth: origem JavaScript `https://mpjbiologo.github.io` e URI de redirecionamento `https://mpjbiologo.github.io/NeuroTab/cola/`.
-- `#ntfy&s=…&t=…&k=…&n=…`: guarda o canal no aparelho, apaga o `#` da barra, lê as últimas 24 h e fica ao vivo.
+`{ v: 1, id, at, from: { id, name }, kind, text, image? }` para a área de transferência; mídias usam `kind: 'media'` (abaixo).
 
 ### NeuroTab Ponte (`ponte/`)
 - Sem argumentos (duplo clique): copia o programa para `%LOCALAPPDATA%\NeuroTab`, `~/Library/Application Support/NeuroTab` ou `~/.local/share/neurotab` e registra o host `com.neurotab.ponte` no Chrome, Edge, Chromium, Brave e Firefox (registro do Windows ou `NativeMessagingHosts/` do perfil). `--uninstall` remove; `--extension-id=ID` libera uma extensão carregada sem empacotar.
-- Chamada pelo navegador: recebe `hello { token, port, name }`, responde `ready { urls, port, version }`, repassa `item` para a página e manda `incoming` quando o celular envia. Fecha quando o navegador fecha a conexão.
+- Chamada pelo navegador: recebe `hello { token, port, name, bind?, passSalt?, passKey? }`, responde `ready { urls, addrs, port, version, auth }`, repassa `item` e `file` para a página e manda `incoming` quando o celular envia. Fecha quando o navegador fecha a conexão.
 - Endereços (0.9.2.2, `ponte/lanaddr.go`): `ready` traz `addrs: [{ url, ip, iface, virtual, publicNet }]`, o melhor primeiro (192.168 > 10 > 172.16–31; Wi-Fi/Ethernet ganham, VPN/virtuais — nome conhecido, sem MAC ou ponto a ponto — perdem; o IP de saída do sistema desempata). No Windows, `Get-NetConnectionProfile` marca as redes Públicas. `urls` continua, na mesma ordem. A extensão monta a lista com `lanTargets` (ordena por IP quando a Ponte é antiga) e o QR leva só o recomendado.
 - Firewall (Windows): a instalação grava `liberar-firewall.cmd` e roda com `Start-Process -Verb RunAs` (apaga as regras do programa, inclusive "Bloquear", e cria "NeuroTab Ponte": entrada, TCP 41414–41423, perfis privado e domínio). `--firewall` refaz só essa parte.
 - Espelho (0.9.2.4): com `share.lan.mirror` (ligado por padrão), o fundo manda à Ponte os 30 itens mais recentes deste computador (`lanMirrorItems`: sem os de outros aparelhos, regra de imagens, nunca no "só receber"), ao conectar e a cada mudança, independentemente de "o que compartilhar". `lanSent` guarda os ids já entregues nesta conexão (a Ponte só guarda na memória; ao reabrir, recebe tudo de novo). Não precisa de Ponte nova.
-- API: `GET /` (página), `GET /api/items`, `POST /api/send`, `GET /api/events` (SSE). Tudo em `/api` exige o token (`X-NT-Token` ou `?t=`), comparado em tempo constante; corpo até 12 MB.
+- API: `GET /` (página), `GET|POST /api/auth`, `GET /api/items`, `POST /api/send`, `GET /api/events` (SSE), `GET /api/file/<id>`, `POST /api/upload`. Tudo em `/api` exige o token (`X-NT-Token` ou `?t=`), comparado em tempo constante, e a sessão quando há senha (`ponte/auth.go`); corpo até 12 MB (envios de arquivo até 500 MB).
 - A release compila para Windows, macOS (Intel e Apple) e Linux (x64 e ARM) e anexa os arquivos + `SHA256SUMS`.
 
 ## Testes
 
 - `tests/unit/clipboard.test.js`: tipos, proteção, sites ignorados, repetidos e eco, recusas, prazos (incluindo "ao desligar"), limites, limpar, pesquisa e o gancho do compartilhamento.
-- `tests/unit/clipshare.test.js`: regras, formato, nuvem (dois computadores, eco, primeira leitura), ntfy (cifra, chave errada, texto aberto), Telegram (conectar, texto, foto, outras conversas).
-- `tests/e2e/clipshare.test.js`: tela 📤 e QR; **rede local de verdade** (extensão ↔ Ponte compilada ↔ página do celular, nos dois sentidos); página do celular do site nos modos ntfy e nuvem.
-- `ponte/ponte_test.go`: formato das mensagens, token, envio, ao vivo, sessão completa e instalador.
+- `tests/unit/clipshare.test.js`: regras, configuração só com rede local, formato, entrega à Ponte, recebimento, senha (igual ao Node, à Ponte e à página do celular) e a saída de quem usava nuvem/ntfy/Telegram.
+- `tests/e2e/clipshare.test.js`: Configurações → Celular (ligar, QR, regras, manual, trocar o código, senha) e QR de um item; **rede local de verdade** (extensão ↔ Ponte compilada ↔ página do celular, nos dois sentidos, com senha errada e certa e trocando o código).
+- `ponte/ponte_test.go`, `ponte/auth_test.go`, `ponte/media_test.go`: mensagens, token, envio, ao vivo, sessão, instalador, senha por desafio e bloqueio, arquivos e envios do celular.
 - `tests/e2e/clipboard.test.js`: widget (colar, copiar de novo, fixar, virar tarefa com lembrete, pesquisar, configurar, limpar) e a captura de verdade com as permissões concedidas (copiar num site com a origem, botão que escreve direto, senha recusada, pausa e o ● no ícone).
 
 ## Justificativa para as lojas
@@ -111,38 +113,26 @@ Na primeira leitura de um caminho, só entram itens dos últimos 10 minutos (um 
 > Used only by the optional Clipboard widget, after the user turns on "Monitor everything I copy" or clicks "Paste" in the widget. NeuroTab keeps a local history of copied text and images on the user's computer so they can copy it again or turn it into a note. Nothing is sent to any server, synced or shared; passwords and codes are ignored when recognized.
 
 **nativeMessaging (opcional):**
-> Used only when the user turns on "Local network" sharing in the optional Clipboard widget and installs the companion app NeuroTab Ponte, to send clipboard items to the user's own phone on the same Wi-Fi. No data goes to any server.
+> Used only when the user turns on the phone page (Settings → Phone) and installs the companion app NeuroTab Ponte, to show clipboard items and saved media to the user's own phone on the same Wi-Fi and receive what the phone sends. No data goes to any server.
 
 **https://\*/\* (opcional, já existente):** também usado pela opção "When copying on websites" do mesmo widget, para guardar localmente o texto copiado e o site de origem.
 
-## Mídias nos seus aparelhos (0.9.3.2, #80)
-
-Fotos, vídeos e áudios usam os mesmos caminhos, as mesmas chaves e as mesmas regras (sentido, nome do aparelho).
+## Mídias no celular (0.9.3.2, #80; só rede local desde a 0.9.3.3)
 
 **Formato:** o envelope v1 ganha `kind: 'media'`, `media: { title, url, platform, summary, category, author }` e
-`files: [{ id, name, mime, size, drive?, ntfy?, enc? }]`. O `text` leva "📎 título + link": aparelho com versão antiga
-mostra como texto e nada quebra. Regras e validação em `src/lib/media-share.js` (`cleanMediaPayload` nunca confia no formato);
-a parte que age em `src/lib/media-share-run.js`.
+`files: [{ id, name, mime, size }]` (o caminho no disco nunca vai para o celular). O `text` leva "📎 título + link": página
+antiga mostra como texto e nada quebra. Regras e validação em `src/lib/media-share.js`; a parte que age em `src/lib/media-share-run.js`.
 
-| Caminho | O que vai | Limite | Cifra |
-|---|---|---|---|
-| 🏠 Rede local | sozinho: as 20 mais recentes da Biblioteca de mídias + as mandadas com 📤 | 500 MB do celular para o PC | rede local, código de acesso |
-| ☁️ Nuvem | só com 📤; um arquivo `nt-media-<uuid>` na pasta oculta do Drive | 25 MB (configurável), apagado em 7 dias (configurável) | AES-GCM com a chave da sincronização (`NTB1` + iv + dados); sem senha de sincronização, sem cifra |
-| 🔔 ntfy | só com 📤; anexo (`PUT`, tag `nt-file`) + mensagem NT1 com o link do anexo | 15 MB (o ntfy.sh apaga em 3 h) | AES-GCM com a chave do QR |
-| ✈️ Telegram | só com 📤; `sendPhoto/sendVideo/sendAudio/sendDocument` | 50 MB | nenhuma (o Telegram lê; avisado na tela) |
-
-Maior que o limite do caminho: vai só o link e o resumo (com aviso no texto). `src/lib/bytes-crypto.js` é copiado igual
-em `docs/cola/bytes-crypto.js` (um teste confere).
+O celular vê sozinho as **20 mais recentes** da Biblioteca de mídias (posts/vídeos salvos e imagens), mais as que a pessoa
+mandou com 📤 (`nt_media_shared`), com `lan.media` ligado.
 
 **Ponte (`ponte/media.go`):** a extensão registra cada arquivo (`{type:'file', payload:{id,name,mime,path|data}}`) antes
 do envelope. `GET /api/file/<id>` serve só o que foi registrado, só dentro de Downloads, com `Range` (o vídeo toca sem
 baixar tudo), `nosniff`, CSP `sandbox` e `?dl=1` para baixar. Nunca lista pastas; id desconhecido ou `..` = 404.
 `POST /api/upload` grava em `Downloads/NeuroTab/Do celular` (arquivo temporário, depois renomeia; nome repetido ganha
 " (1)"; até 500 MB) e manda `{type:'incoming', payload, path}` para a extensão. A operação `read` do `dl` lê um arquivo
-de Downloads em pedaços de 600 KB (a mensagem da Ponte para a extensão tem até 1 MB) — usada pelo 📤 e para levar as
-fotos do celular para a biblioteca.
+de Downloads em pedaços de 600 KB (a mensagem da Ponte para a extensão tem até 1 MB) — usada para levar as fotos do
+celular para a biblioteca.
 
 **Do celular:** cada arquivo vira uma entrada em `nt_media_inbox` (só neste computador; aba 📥 Do celular da Biblioteca).
-Pela rede local o arquivo já está na pasta; pela nuvem/ntfy, as imagens (até 12 MB) entram sozinhas na biblioteca e o
-resto é salvo pelo botão ⬇ Salvar no computador (a página baixa, decifra e grava em `NeuroTab/Do celular`).
-A limpeza da nuvem roda no alarme `clipshare`, no máximo uma vez por hora.
+O arquivo já está na pasta; as imagens (até 12 MB) também entram na biblioteca de imagens.

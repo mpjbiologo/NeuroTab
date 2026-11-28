@@ -27,6 +27,7 @@ import { commandLang } from './lib/assistant.js';
 import { applyLook, themeOf, THEMES } from './lib/theme.js';
 import { setupLook, refreshLook } from './options-look.js';
 import { setupMediaSave } from './options-media.js';
+import { setupPhone } from './options-phone.js';
 import { setupStorage } from './options-storage.js';
 import { setupDatahub } from './options-datahub.js';
 import { setupKeysAndPages } from './options-keys.js';
@@ -68,6 +69,7 @@ async function init() {
   setupNav(); // depois de tudo montado: as seções viram páginas da lateral
   setupLook({ data: () => data, toast, afterTheme: () => paintThemePicker() });
   setupMediaSave({ data: () => data, toast });
+  setupPhone({ toast });
   setupStorage({ data: () => data });
   setupDatahub({ data: () => data, toast });
   setupKeysAndPages({ data: () => data, toast });

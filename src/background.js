@@ -15,7 +15,7 @@ import { discardTempCapture } from './lib/captures.js';
 import { loadCalendar, eventsBetween, refreshFeeds, CAL_KEY, CAL_CACHE_KEY, GOOGLE_REFRESH_MIN } from './lib/calendar.js';
 import { syncNow, syncConfig, WATCHED_KEYS } from './lib/sync.js';
 import { addClip, clipConfig, loadClips, pruneClips, CLIP_CFG_KEY, CLIP_KEY } from './lib/clipboard.js';
-import { shareConfig, canReceive, cleanPayload, lanMirrorItems, toPayload, NATIVE_HOST } from './lib/clipboard-share.js';
+import { shareConfig, canReceive, cleanPayload, lanMirrorItems, toPayload, ponteSig, NATIVE_HOST } from './lib/clipboard-share.js';
 import { checkMail, mailConfig, notificationsFor, MAIL_CFG_KEY, GMAIL_ORIGIN } from './lib/mail.js';
 import { saveMedia, summarizeMedia } from './lib/media-save.js';
 import { loadFinance } from './lib/finance/store.js';
@@ -28,8 +28,9 @@ import { today as finToday } from './lib/finance/model.js';
 import { downloadMedia, cancelDownload, revealDownload } from './lib/media-dl-run.js';
 import { sanitizeMediaDl, canDownload } from './lib/media-download.js';
 import { NET_KEY, sanitizeNet, sanitizeStore, serverBase, originOf, measureLatency, median, SAMPLES_MAX } from './lib/net.js';
-import { dispatchShares, pollShares, receivePayload, patchState, me as shareMe, setMediaReceiver } from './lib/clipboard-sync.js';
-import { lanMediaMessages, shareMedia, receiveMedia, cleanupCloudMedia, inbox as mediaInbox, inboxBytes, patchInbox, removeInbox } from './lib/media-share-run.js';
+import { dispatchShares, receivePayload, patchState, me as shareMe, setMediaReceiver } from './lib/clipboard-sync.js';
+import { migrateShareLanOnly } from './lib/share-migrate.js';
+import { lanMediaMessages, shareMedia, receiveMedia, removeInbox } from './lib/media-share-run.js';
 import { ponteDl } from './lib/media-dl-run.js';
 import { sitePatterns } from './lib/media-sites.js';
 
@@ -395,7 +396,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === 'clipprune') return pruneClips().catch(() => {});
   if (alarm.name === 'mail') return runMailCheck().catch((e) => console.warn('NeuroTab: e-mail', e));
   if (alarm.name === 'netmon') return runNetMonitor().catch((e) => console.warn('NeuroTab: rede', e));
-  if (alarm.name === 'clipshare') return Promise.all([pollShares(), syncPonte(), cleanupCloudMedia()]).catch(() => {});
+  if (alarm.name === 'clipshare') return syncPonte().catch(() => {}); // reabre a Ponte se ela caiu
   if (alarm.name.startsWith('cal-')) return fireCalAlarm(alarm.name);
   if (alarm.name === 'calfeeds') return refreshFeeds().then(syncCalAlarms).catch(() => {});
   if (alarm.name === 'calsync') return syncCalAlarms();
@@ -766,7 +767,7 @@ function mirrorLanMedia() {
   if (!mirroringMedia) mirroringMedia = (async () => {
     if (!ponte) return;
     const share = shareConfig(await clipConfig());
-    if (!share.lan.mirror || share.direction === 'receive') return;
+    if (!share.lan.mirror || share.lan.media === false || share.direction === 'receive') return;
     for (const { sig, msgs } of await lanMediaMessages(share, lanMediaSent)) {
       if (!ponte) return;
       for (const m of msgs) ponte.postMessage(m);
@@ -780,6 +781,7 @@ function scheduleMediaMirror() { clearTimeout(mediaMirrorTimer); mediaMirrorTime
 
 setMediaReceiver((p, via) => receiveMedia(p, via));
 
+let ponteOn = ''; // assinatura do que a Ponte aberta está usando (código, porta, endereço, senha)
 async function syncPonte() {
   const share = shareConfig(await clipConfig());
   const allowed = await chrome.permissions.contains({ permissions: ['nativeMessaging'] }).catch(() => false);
@@ -788,7 +790,10 @@ async function syncPonte() {
     await patchState('lan', { status: 'off', urls: [], addrs: [] });
     return;
   }
-  if (ponte) return;
+  const sig = ponteSig(share);
+  if (ponte && sig === ponteOn) return;
+  if (ponte) { ponte.disconnect(); ponte = null; } // mudou o código, a porta, o endereço ou a senha: reabre
+  ponteOn = sig;
   try {
     ponte = chrome.runtime.connectNative(NATIVE_HOST);
     lanSent = new Set();
@@ -799,7 +804,13 @@ async function syncPonte() {
   }
   ponte.onMessage.addListener(async (m) => {
     if (m?.type === 'ready') {
-      await patchState('lan', { status: 'on', urls: (m.urls || []).slice(0, 8), addrs: (m.addrs || []).slice(0, 8), port: m.port, version: m.version || '', error: '' });
+      if (share.lan.pass.on && !m.auth) {
+        // Ponte antiga: não sabe de senha. Melhor não abrir do que abrir sem a senha que a pessoa pediu.
+        ponte?.disconnect(); ponte = null; ponteOn = '';
+        await patchState('lan', { status: 'off', urls: [], addrs: [], error: 'Atualize a NeuroTab Ponte para usar a senha (a versão instalada não sabe de senha).' });
+        return;
+      }
+      await patchState('lan', { status: 'on', urls: (m.urls || []).slice(0, 8), addrs: (m.addrs || []).slice(0, 8), port: m.port, version: m.version || '', auth: !!m.auth, bind: share.lan.mode === 'manual' ? share.lan.bind : '', error: '' });
       await mirrorLan().catch((e) => console.warn('NeuroTab: rede local', e));
       await mirrorLanMedia();
     }
@@ -812,19 +823,25 @@ async function syncPonte() {
     if (m?.type === 'incoming' && canReceive(shareConfig(await clipConfig()))) await receivePayload(cleanPayload(m.payload), 'Rede local');
     if (m?.type === 'error') await patchState('lan', { error: String(m.message || '') });
   });
+  const me = ponte;
   ponte.onDisconnect.addListener(async () => {
     const err = chrome.runtime.lastError?.message || '';
+    if (ponte !== me) return; // já foi trocada por uma nova
     ponte = null;
+    ponteOn = '';
     await patchState('lan', { status: 'off', urls: [], addrs: [], error: /not found|no such native|not registered/i.test(err) ? 'A NeuroTab Ponte não está instalada neste computador.' : err || 'A Ponte foi fechada.' });
   });
   const who = await shareMe(share);
-  ponte.postMessage({ type: 'hello', token: share.lan.token, port: share.lan.port, name: who.name, deviceId: who.id });
+  ponte.postMessage({
+    type: 'hello', token: share.lan.token, port: share.lan.port, name: who.name, deviceId: who.id,
+    ...(share.lan.mode === 'manual' && share.lan.bind ? { bind: share.lan.bind } : {}),
+    ...(share.lan.pass.on ? { passSalt: share.lan.pass.salt, passKey: share.lan.pass.key } : {}),
+  });
 }
 
 async function syncShareAlarm() {
   const share = shareConfig(await clipConfig());
-  const polls = canReceive(share) && (share.cloud.on || share.ntfy.on || share.telegram.on);
-  if (polls) chrome.alarms.create('clipshare', { periodInMinutes: 0.5 });
+  if (share.enabled && share.lan.on) chrome.alarms.create('clipshare', { periodInMinutes: 1 });
   else chrome.alarms.clear('clipshare');
 }
 
@@ -839,7 +856,6 @@ function scheduleDispatch() {
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (sender.id !== chrome.runtime.id || sender.tab?.url?.startsWith('http')) return;
-  if (msg?.type === 'clipshare:poll') { pollShares({ only: msg.only || null }).then((got) => reply({ got: got.length }), (e) => reply({ error: e.message })); return true; }
   if (msg?.type === 'snip') {
     // botão ✂️ do popup (o clique no ícone deu o activeTab da aba atual)
     chrome.tabs.query({ active: true, lastFocusedWindow: true }).then(([tab]) => startSnip(tab, { full: !!msg.full }))
@@ -928,19 +944,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     shareMedia(msg.kind, msg.id, { lan: ponte ? mirrorLanMedia : null }).then(reply, (e) => reply({ error: e.message }));
     return true;
   }
-  // 📥 Do celular: salvar no computador (nuvem/ntfy), mostrar na pasta, tirar da lista
-  if (msg?.type === 'media:inbox-bytes' && typeof msg.id === 'string') {
-    mediaInbox().then(async (list) => {
-      const x = list.find((y) => y.id === msg.id);
-      if (!x) throw new Error('Não encontrei este arquivo.');
-      const bytes = await inboxBytes(x);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-      return { data: btoa(bin), mime: x.mime, name: x.name };
-    }).then(reply, (e) => reply({ error: e.message }));
-    return true;
-  }
-  if (msg?.type === 'media:inbox-saved' && typeof msg.id === 'string') { patchInbox(msg.id, { savedAt: Date.now(), path: String(msg.path || ''), error: '' }).then(() => reply({ ok: true })); return true; }
+  // 📥 Do celular: mostrar na pasta, tirar da lista
   if (msg?.type === 'media:inbox-remove' && typeof msg.id === 'string') { removeInbox(msg.id).then(() => reply({ ok: true })); return true; }
   if (msg?.type === 'media:reveal-path' && typeof msg.path === 'string') {
     ponteDl('reveal', { path: msg.path, open: !!msg.open }).then(() => reply({ ok: true }), (e) => reply({ error: e.message }));
@@ -1018,7 +1022,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   setupPeriodic();
   syncClipboard().catch(() => {});
   syncPonte().catch(() => {});
-  syncShareAlarm().catch(() => {});
+  migrateShareLanOnly().catch(() => {}).then(() => syncShareAlarm()).catch(() => {});
   syncMailAlarm().catch(() => {});
   syncNetAlarm().catch(() => {});
   if (details.reason === 'update') {
@@ -1032,7 +1036,7 @@ chrome.runtime.onStartup.addListener(async () => {
   await pruneClips({ startup: true }).catch(() => {});
   syncClipboard().catch(() => {});
   syncPonte().catch(() => {});
-  syncShareAlarm().catch(() => {});
+  migrateShareLanOnly().catch(() => {}).then(() => syncShareAlarm()).catch(() => {});
   syncMailAlarm().catch(() => {});
   syncNetAlarm().catch(() => {});
 });

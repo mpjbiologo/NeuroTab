@@ -1,6 +1,6 @@
 # Caminho até a 1.0
 
-Cada versão grande é um marco no GitHub, com as issues que entram nela. As versões grandes saem em atualizações menores (0.7.0, 0.7.1…) para as revisões das lojas serem rápidas. Estimativa: **16 a 18 atualizações** até a 1.0 (a contar da 0.7.0); 9 já saíram.
+Cada versão grande é um marco no GitHub, com as issues que entram nela. As versões grandes saem em atualizações menores (0.7.0, 0.7.1…) para as revisões das lojas serem rápidas. Muitas atualizações já saíram desde a 0.7.0 (veja os ✅ abaixo e o [CHANGELOG](../CHANGELOG.md)); faltam 4 antes da 1.0.
 
 ## O que a 1.0 promete
 
@@ -57,7 +57,7 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.3 — Fontes e documentos** (#9): fonte como item próprio (título, tipo, URL de origem, data, projeto, anotações), aba Fontes no Meu cérebro, busca sem IA, busca por significado opcional e reconstruível, backup com os metadados.
 - ✅ **0.9.3.1 — Biblioteca de mídias** (resto da #45): imagens, posts salvos e arquivos baixados numa tela só; pasta de destino; outros sites de áudio e vídeo (Kora), sem contornar DRM nem restrições.
 - ✅ **0.9.3.2 — Mídias nos seus aparelhos** (#80): mídias pelos caminhos da área de transferência (rede local com o arquivo inteiro, nuvem e ntfy cifrados, Telegram), aba Mídias na página do celular, do celular para o PC.
-- **0.9.3.3 — Canais compartilhados** (#81): área de transferência, mídias e fontes com outras pessoas, convite por QR, cifrado; vídeos de redes sociais vão como link e resumo por padrão.
+- ✅ **0.9.3.3 — Celular só pela rede local:** nuvem, ntfy e Telegram saíram do compartilhamento (nada passa por servidores de terceiros); nova seção Configurações → 📱 Celular com QR, endereço e porta manuais, troca do código e senha opcional que nunca passa pela rede.
 - **0.9.4 — NeuroPilot:** sugestões proativas locais, sem IA (#8).
 - **0.9.5 — Modo Estudante:** projetos de estudo, flashcards e questionários ligados às fontes (#11), já usando a central de IA da 0.8.0.
 - **0.9.6 — Open Notebook:** adaptador opcional para uma instância própria (#10), sobre a camada de fontes da 0.9.3.
@@ -68,7 +68,7 @@ Primeiro a base, depois os recursos.
 - Revisão geral: textos, acessibilidade, desempenho e documentação.
 
 ### [1.x — Depois da 1.0](https://github.com/mpjbiologo/NeuroTab/milestone/7)
-Modo Investigação (#23), mapa de conhecimento (#22), automações visuais (#24), espaços de trabalho (#25), notificações de celular (#19), diálogo entre dois modelos de IA (#21), linha do tempo e métricas (#30, #31), widgets de terceiros (#32), versão desktop (#33), perfis independentes para computadores compartilhados (#47), modo múltiplos monitores com um perfil por monitor (#65, junto com #25 e #47, que pedem a mesma base de "configurações por contexto"), conector de Open Finance para as finanças (#74), central de entretenimento por voz (#48) navegador para Android baseado em Chromium com atualizações pelo GitHub (#42) e Saúde da mulher com Modo feminino (#73, formato ainda em estudo).
+Modo Investigação (#23), mapa de conhecimento (#22), automações visuais (#24), espaços de trabalho (#25), notificações de celular (#19), diálogo entre dois modelos de IA (#21), linha do tempo e métricas (#30, #31), widgets de terceiros (#32), versão desktop (#33), perfis independentes para computadores compartilhados (#47), modo múltiplos monitores com um perfil por monitor (#65, junto com #25 e #47, que pedem a mesma base de "configurações por contexto"), conector de Open Finance para as finanças (#74), canais compartilhados com outras pessoas (#81, em espera), central de entretenimento por voz (#48) navegador para Android baseado em Chromium com atualizações pelo GitHub (#42) e Saúde da mulher com Modo feminino (#73, formato ainda em estudo).
 
 ### [2.x — Plataforma](https://github.com/mpjbiologo/NeuroTab/milestone/8)
 A NeuroTab como plataforma: construtor de widgets próprios, privados ou publicados (#72), sobre a API de extensibilidade e o catálogo da #32.
