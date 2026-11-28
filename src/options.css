@@ -463,3 +463,17 @@ kbd.off { color: var(--text-3); border-style: dashed; }
 .hk-warn { color: var(--warn) !important; }
 .btn.rec { border-color: var(--accent); color: var(--accent); }
 .pages-list { display: grid; gap: 2px; margin-bottom: 8px; }
+
+/* 📱 Celular (0.9.3.3) */
+.phone-qr { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; padding: 12px 0; }
+.phone-qr-img { background: #fff; border-radius: 12px; padding: 10px; line-height: 0; }
+.phone-qr-side { display: grid; gap: 8px; justify-items: start; flex: 1; min-width: 220px; }
+.phone-qr-side small { color: var(--text-2); font-size: var(--fs-xs); }
+.phone-qr-side .warn, #phonePass .warn { color: var(--warn); }
+.phone-qr-side details button { display: block; margin: 4px 0; text-align: left; }
+.phone-qr-side .sel { border-color: var(--accent); }
+.phone-link { word-break: break-all; font-size: var(--fs-sm); }
+.phone-tips { margin: 6px 0 0; padding-left: 18px; font-size: var(--fs-sm); color: var(--text-2); }
+.phone-ponte { margin: 8px 0; }
+.phone-ponte .row, #phoneManual .row, #phonePass .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.phone-notice { border-left: 3px solid var(--accent); padding-left: 10px; }

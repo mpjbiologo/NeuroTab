@@ -5,7 +5,6 @@ package main
 
 import (
 	"crypto/rand"
-	"crypto/subtle"
 	_ "embed"
 	"encoding/hex"
 	"encoding/json"
@@ -41,6 +40,7 @@ type Hub struct {
 	incoming func(json.RawMessage) // vai para a extensão
 	files    map[string]*hubFile   // mídias que o celular pode pedir (0.9.3.2)
 	uploaded func(p json.RawMessage, path string)
+	auth     *passAuth // senha opcional (0.9.3.3); nil = só o código do QR
 }
 
 func newHub(token, name string, incoming func(json.RawMessage)) *Hub {
@@ -60,14 +60,6 @@ func (h *Hub) add(p json.RawMessage) {
 		}
 	}
 	h.mu.Unlock()
-}
-
-func (h *Hub) ok(r *http.Request) bool {
-	tok := r.Header.Get("X-NT-Token")
-	if tok == "" {
-		tok = r.URL.Query().Get("t")
-	}
-	return h.token != "" && len(tok) == len(h.token) && subtle.ConstantTimeCompare([]byte(tok), []byte(h.token)) == 1
 }
 
 func newID() string {
@@ -90,7 +82,7 @@ func (h *Hub) routes() http.Handler {
 	})
 	mux.HandleFunc("/api/items", func(w http.ResponseWriter, r *http.Request) {
 		if !h.ok(r) {
-			http.Error(w, "token", http.StatusUnauthorized)
+			h.deny(w, r)
 			return
 		}
 		h.mu.Lock()
@@ -106,7 +98,7 @@ func (h *Hub) routes() http.Handler {
 			return
 		}
 		if !h.ok(r) {
-			http.Error(w, "token", http.StatusUnauthorized)
+			h.deny(w, r)
 			return
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, 12<<20)
@@ -134,11 +126,12 @@ func (h *Hub) routes() http.Handler {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"ok":true}`))
 	})
+	mux.HandleFunc("/api/auth", h.authHandler)
 	mux.HandleFunc("/api/file/", h.serveFile)
 	mux.HandleFunc("/api/upload", h.upload)
 	mux.HandleFunc("/api/events", func(w http.ResponseWriter, r *http.Request) {
 		if !h.ok(r) {
-			http.Error(w, "token", http.StatusUnauthorized)
+			h.deny(w, r)
 			return
 		}
 		fl, okf := w.(http.Flusher)
@@ -174,10 +167,13 @@ func (h *Hub) routes() http.Handler {
 }
 
 // listen tenta a porta pedida e as 9 seguintes.
-func listen(port int) (net.Listener, int, error) {
+func listen(bind string, port int) (net.Listener, int, error) {
+	if bind == "" {
+		bind = "0.0.0.0"
+	}
 	var last error
 	for p := port; p < port+10; p++ {
-		l, err := net.Listen("tcp", fmt.Sprintf("0.0.0.0:%d", p))
+		l, err := net.Listen("tcp", net.JoinHostPort(bind, fmt.Sprint(p)))
 		if err == nil {
 			return l, p, nil
 		}

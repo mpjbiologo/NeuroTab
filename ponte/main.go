@@ -77,7 +77,21 @@ func runNative(in *os.File, out *os.File) error {
 	}
 	hub := newHub(first.Token, first.Name, func(p json.RawMessage) { _ = w.send(Msg{Type: "incoming", Payload: p}) })
 	hub.uploaded = func(p json.RawMessage, path string) { _ = w.send(Msg{Type: "incoming", Payload: p, Path: path}) }
-	l, real, err := listen(port)
+	if first.PassKey != "" {
+		if hub.auth = newPassAuth(first.PassSalt, first.PassKey); hub.auth == nil {
+			_ = w.send(Msg{Type: "error", Message: "a senha veio num formato que a Ponte não entende"})
+			return fmt.Errorf("senha inválida")
+		}
+	}
+	bind := ""
+	if first.Bind != "" {
+		if !ownIP(first.Bind) {
+			_ = w.send(Msg{Type: "error", Message: "o endereço " + first.Bind + " não é deste computador (a rede mudou?)"})
+			return fmt.Errorf("endereço de outro computador")
+		}
+		bind = first.Bind
+	}
+	l, real, err := listen(bind, port)
 	if err != nil {
 		_ = w.send(Msg{Type: "error", Message: "não consegui abrir a porta " + fmt.Sprint(port) + ": " + err.Error()})
 		return err
@@ -85,11 +99,14 @@ func runNative(in *os.File, out *os.File) error {
 	srv := &http.Server{Handler: hub.routes(), ReadHeaderTimeout: 10 * time.Second}
 	go func() { _ = srv.Serve(l) }()
 	addrs := lanAddrs(real)
+	if bind != "" {
+		addrs = onlyIP(addrs, bind, real)
+	}
 	urls := make([]string, 0, len(addrs))
 	for _, a := range addrs {
 		urls = append(urls, a.URL)
 	}
-	_ = w.send(Msg{Type: "ready", URLs: urls, Addrs: addrs, Port: real, Version: version})
+	_ = w.send(Msg{Type: "ready", URLs: urls, Addrs: addrs, Port: real, Version: version, Auth: hub.auth != nil})
 	for {
 		m, err := readMsg(r)
 		if err != nil { // navegador fechou a conexão

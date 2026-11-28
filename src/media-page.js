@@ -217,16 +217,15 @@ function postCard(e) {
 }
 
 // ---------- 📤 para o celular e 📥 do celular (0.9.3.2) ----------
-const viaLabel = (v) => ({ cloud: '☁️ ' + t('nuvem'), ntfy: '🔔 ntfy', telegram: '✈️ Telegram', lan: '🏠 ' + t('rede local'), 'Rede local': '🏠 ' + t('rede local') }[v] || v || '');
+const viaLabel = (v) => ({ lan: '🏠 ' + t('rede local'), 'Rede local': '🏠 ' + t('rede local') }[v] || v || '');
 function shareBtn(kind, id) {
-  const b = h('button', { class: 'btn sm', type: 'button', title: t('Mandar para o celular (caminhos ligados na Área de transferência)'), onclick: async () => {
+  const b = h('button', { class: 'btn sm', type: 'button', title: t('Mandar para o celular (rede local)'), onclick: async () => {
     b.disabled = true;
     toast(t('Mandando…'));
     const r = await chrome.runtime.sendMessage({ type: 'media:share', kind, id }).catch((e) => ({ error: e.message }));
     b.disabled = false;
     if (r?.error) { toast(`${t('Não deu para mandar')}: ${t(r.error)}`); return; }
-    const where = r.via.map(viaLabel).join(', ');
-    toast(`📤 ${t('Mandado por')}: ${where}${r.skipped?.length ? ` · ${t('grande demais para alguns caminhos: foi só o link e o resumo')}` : ''}${r.noPonte ? ` · ${t('sem a NeuroTab Ponte, os arquivos do disco não vão')}` : ''}${r.errors?.length ? ` · ⚠️ ${r.errors[0]}` : ''}`);
+    toast(r.ponte ? `📤 ${t('Já está no celular (rede local)')}` : `📤 ${t('Vai aparecer no celular quando a Ponte ligar.')}`);
   } }, '📤');
   return b;
 }
@@ -239,8 +238,6 @@ function inboxCard(e) {
   if (x.path) {
     acts.push(h('button', { class: 'btn sm', type: 'button', onclick: async () => { const r = await chrome.runtime.sendMessage({ type: 'media:reveal-path', path: x.path, open: true }).catch(() => null); if (r?.error) toast(t(r.error)); } }, '▶ ', t('Abrir')));
     acts.push(h('button', { class: 'btn sm', type: 'button', onclick: async () => { const r = await chrome.runtime.sendMessage({ type: 'media:reveal-path', path: x.path }).catch(() => null); if (r?.error) toast(t(r.error)); } }, '📂 ', t('Mostrar na pasta')));
-  } else if (!x.savedAt) {
-    acts.push(h('button', { class: 'btn sm', type: 'button', title: `Downloads/${RECEIVED_DIR}`, onclick: () => saveInbox(x, st) }, '⬇ ', t('Salvar no computador')));
   }
   acts.push(h('button', { class: 'btn sm danger', type: 'button', title: t('Tirar da lista (o arquivo no computador continua)'), onclick: async () => { await chrome.runtime.sendMessage({ type: 'media:inbox-remove', id: x.id }).catch(() => {}); await load(); } }, '🗑'));
   return h('article', { class: 'card', 'data-id': x.id },
@@ -252,24 +249,6 @@ function inboxCard(e) {
       x.imported ? h('div', { class: 'files' }, h('span', {}, '✓ ' + t('Também na biblioteca de imagens'))) : null,
       st),
     h('div', { class: 'acts' }, ...acts));
-}
-
-async function saveInbox(x, st) {
-  if (!(await requestAccess({ permissions: ['downloads'] }))) { toast(t('Sem a permissão de downloads, não dá para salvar no computador.')); return; }
-  st.className = 'st';
-  st.textContent = t('Baixando…');
-  const r = await chrome.runtime.sendMessage({ type: 'media:inbox-bytes', id: x.id }).catch((e) => ({ error: e.message }));
-  if (r?.error) { st.className = 'st err'; st.textContent = t(r.error); return; }
-  const bytes = Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0));
-  const url = URL.createObjectURL(new Blob([bytes], { type: r.mime }));
-  try {
-    const name = safeFileName(r.name.replace(/\.[a-z0-9]{2,5}$/i, ''), 80) + (r.name.match(/\.[a-z0-9]{2,5}$/i)?.[0] || '');
-    const dlId = await chrome.downloads.download({ url, filename: `${RECEIVED_DIR}/${name}`, conflictAction: 'uniquify' });
-    await chrome.runtime.sendMessage({ type: 'media:inbox-saved', id: x.id, downloadId: dlId }).catch(() => {});
-    toast(`⬇ ${t('Salvo em')} Downloads/${RECEIVED_DIR}`);
-    await load();
-  } catch (e) { st.className = 'st err'; st.textContent = e.message; }
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 // Andamento dos downloads (mesmo quando começou em outra aba)

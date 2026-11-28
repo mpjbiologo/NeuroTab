@@ -116,7 +116,7 @@ func (h *Hub) file(id string) *hubFile {
 // GET /api/file/<id>[?dl=1]: entrega o arquivo registrado, com Range.
 func (h *Hub) serveFile(w http.ResponseWriter, r *http.Request) {
 	if !h.ok(r) {
-		http.Error(w, "token", http.StatusUnauthorized)
+		h.deny(w, r)
 		return
 	}
 	id := strings.TrimPrefix(r.URL.Path, "/api/file/")
@@ -192,7 +192,7 @@ func (h *Hub) upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !h.ok(r) {
-		http.Error(w, "token", http.StatusUnauthorized)
+		h.deny(w, r)
 		return
 	}
 	if r.ContentLength > maxUpload {

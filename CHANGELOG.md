@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.9.3.3
+**Celular só pela rede local: mais privacidade, menos caminhos.**
+
+- 🔒 **Nuvem, ntfy e Telegram saíram do compartilhamento.** A área de transferência e as mídias vão para o celular só pelo Wi-Fi da sua casa ou do trabalho, pela NeuroTab Ponte. Nada passa por servidores de terceiros
+- 📱 **Nova seção Configurações → Celular**, com três abas:
+  - **Automático:** ligar a página do celular, o QR code na própria tela (com o endereço recomendado e os outros para escolher), o que o celular vê (área de transferência e mídias) e as regras de sempre
+  - **Manual:** escolher o endereço e a porta à mão e **trocar o código de acesso**, que desconecta na hora os celulares que leram o QR antigo
+  - **Senha (opcional, desligada por padrão):** o celular pede uma senha além do QR. A senha **nunca é guardada nem passa pela rede**: o celular prova que sabe sem enviá-la. Depois de 5 tentativas erradas, espera 5 minutos. Dá para "Lembrar neste celular"
+- 📤 O botão 📤 do widget Área de transferência mostra o QR (com a Ponte ligada) ou abre a seção Celular
+- 🧹 **Para quem usava nuvem, ntfy ou Telegram:** esses caminhos foram desligados, os tokens e chaves apagados do computador, as permissões desses sites devolvidas, e os arquivos que a NeuroTab deixou no seu Google Drive são apagados sozinhos. Um aviso aparece uma vez
+- 🌐 A página do celular no site (`/cola/`) saiu
+- 📄 Política de privacidade, site e documentação atualizados
+- 🔌 **Atualize a NeuroTab Ponte** para usar a senha e o endereço manual. Com a senha ligada e a Ponte antiga, a página do celular não abre (melhor do que abrir sem a senha)
+
 ## v0.9.3.2
 **Mídias nos seus aparelhos: fotos, vídeos e áudios entre o computador e o celular, como a área de transferência.**
 

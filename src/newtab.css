@@ -901,13 +901,6 @@ input[type=checkbox], input[type=radio], input[type=range], progress { accent-co
 .clip-dlg .clip-opt { display: flex; gap: 10px; align-items: flex-start; }
 .clip-dlg .clip-opt span { display: grid; gap: 2px; }
 .clip-dlg textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: var(--fs-xs); }
-.share-dlg .share-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
-.share-dlg .share-body { display: grid; gap: 6px; padding-left: 28px; }
-.share-dlg .share-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.share-dlg .share-st { display: block; }
-.share-dlg details a { display: block; margin: 4px 0; }
-.share-dlg code { font-size: var(--fs-xs); word-break: break-all; }
-.share-dot { width: 18px; flex: none; }
 .clip-qr .clip-qr-img { display: grid; place-items: center; background: #fff; border-radius: 12px; padding: 10px; margin: 8px auto; width: fit-content; }
 .lan-qr .share-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .lan-qr .lan-link { word-break: break-all; font-size: var(--fs-sm); }
@@ -916,7 +909,6 @@ input[type=checkbox], input[type=radio], input[type=range], progress { accent-co
 .lan-qr .lan-opt { justify-content: flex-start; text-align: left; }
 .lan-qr .lan-opt.sel { border-color: var(--accent); color: var(--text); }
 .lan-qr .lan-tips { margin: 6px 0 0; padding-left: 18px; font-size: var(--fs-sm); color: var(--text-2); }
-.lan-qr .lan-alt { display: grid; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); justify-items: start; }
 
 /* ---------- E-mail (#20) ---------- */
 .mail-w { display: flex; flex-direction: column; gap: 8px; min-height: 0; }

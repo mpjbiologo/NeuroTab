@@ -1,15 +1,11 @@
-// NeuroTab — compartilhar a área de transferência entre aparelhos (0.7.7.2).
+// NeuroTab — a área de transferência no celular, pela rede local (0.7.7.2; só rede local desde a 0.9.3.3).
 //
-// Cada pessoa escolhe os caminhos (pode ligar vários) e as regras:
-//   📷 QR code       — só na tela (o widget mostra; nada sai do computador)
-//   ☁️ Minha nuvem    — arquivo nt-clipboard.json na pasta oculta do Google Drive, com a chave da sincronização
-//   🔔 ntfy           — canal privado (tópico aleatório) num servidor ntfy; cifrado com uma chave que só vai no QR
-//   ✈️ Telegram       — bot da própria pessoa; o conteúdo passa pelo Telegram (avisado na tela)
-//   🏠 Rede local     — programa NeuroTab Ponte no computador (native messaging) serve uma página para o celular
+// O celular abre, pelo QR code, uma página servida pela NeuroTab Ponte (programinha neste computador) no mesmo
+// Wi-Fi. Nada passa por servidores de terceiros. Proteção: o código de acesso do QR e, se a pessoa quiser,
+// uma senha (que nunca viaja pela rede: veja ponte/auth.go e lib/phone-pass.js).
 //
-// Regras: o que compartilhar (só o que eu mandar / os fixados / tudo), imagens (não / pequenas / todas),
+// Regras: o que mandar (só o que eu mandar / os fixados / tudo), imagens (não / pequenas / todas),
 // sentido (enviar e receber / só enviar / só receber) e o nome deste aparelho.
-import { seal, open } from './sync-crypto.js';
 
 export const SHARE_DEFAULT = {
   enabled: false,
@@ -17,26 +13,28 @@ export const SHARE_DEFAULT = {
   images: 'small', // 'no' | 'small' | 'all'
   direction: 'both', // 'both' | 'send' | 'receive'
   name: '',
-  cloud: { on: false },
-  ntfy: { on: false, server: 'https://ntfy.sh', topic: '', key: '', plain: false },
-  telegram: { on: false, token: '', chatId: '', bot: '' },
-  lan: { on: false, port: 41414, token: '', mirror: true }, // mirror: o celular vê a área de transferência (0.9.2.4)
+  // mirror: o celular vê a área de transferência (0.9.2.4); media: e as mídias recentes (0.9.3.2)
+  // mode 'auto' escolhe sozinho o endereço; 'manual' usa `bind` (um endereço deste computador) e a porta
+  // pass: senha opcional (0.9.3.3) — só o sal e a chave derivada (PBKDF2), nunca a senha
+  lan: { on: false, port: 41414, token: '', mirror: true, media: true, mode: 'auto', bind: '', pass: { on: false, salt: '', key: '' } },
 };
 export const SMALL_IMAGE = 300 * 1024; // bytes
-export const CLOUD_FILE = 'nt-clipboard.json';
-export const CLOUD_KEEP = 50; // itens no arquivo da nuvem
-export const TRANSPORTS = ['cloud', 'ntfy', 'telegram', 'lan'];
-export const SHARE_STATE_KEY = 'nt_clipshare_state'; // posição da leitura de cada caminho (só neste aparelho)
+export const TRANSPORTS = ['lan'];
+export const SHARE_STATE_KEY = 'nt_clipshare_state'; // estado da Ponte (só neste aparelho)
 export const NATIVE_HOST = 'com.neurotab.ponte';
 
-/** Configuração completa (com os padrões de cada caminho). */
+/** Configuração completa (com os padrões). Caminhos antigos (nuvem, ntfy, Telegram) são ignorados. */
 export function shareConfig(cfg) {
   const s = cfg?.share || {};
-  const out = { ...SHARE_DEFAULT, ...s };
-  for (const t of TRANSPORTS) out[t] = { ...SHARE_DEFAULT[t], ...(s[t] || {}) };
+  const lan = { ...SHARE_DEFAULT.lan, ...(s.lan || {}) };
+  lan.pass = { ...SHARE_DEFAULT.lan.pass, ...(s.lan?.pass || {}) };
+  if (!lan.pass.salt || !lan.pass.key) lan.pass.on = false;
+  if (lan.mode !== 'manual') lan.mode = 'auto';
+  const out = { enabled: !!s.enabled, what: s.what || 'manual', images: s.images || 'small', direction: s.direction || 'both', name: s.name || '', lan };
+  if (Array.isArray(s.targets)) out.targets = s.targets;
   return out;
 }
-export const anyTransport = (share) => TRANSPORTS.some((t) => share[t]?.on);
+export const anyTransport = (share) => !!share.lan?.on;
 
 /** Este item deve sair agora? (nunca devolve o que veio de outro aparelho) */
 export function shouldShare(item, share) {
@@ -92,26 +90,11 @@ export function cleanPayload(p) {
   return { id: String(p.id || crypto.randomUUID()).slice(0, 80), at: +p.at || Date.now(), from: { id: String(p.from?.id || '').slice(0, 80), name: String(p.from?.name || '').slice(0, 60) }, text, image: img };
 }
 
-// ---------- Chave do ntfy (vai só no link/QR de pareamento, nunca para o servidor) ----------
 const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-export const newShareKey = () => b64url(crypto.getRandomValues(new Uint8Array(32)));
-export const newTopic = () => 'nt-' + b64url(crypto.getRandomValues(new Uint8Array(18)));
 export const newToken = () => b64url(crypto.getRandomValues(new Uint8Array(24)));
-/** chave base64url → base64 (formato do sync-crypto) */
-export const keyB64 = (k) => { const s = k.replace(/-/g, '+').replace(/_/g, '/'); return s + '='.repeat((4 - (s.length % 4)) % 4); };
 
-export async function sealNtfy(payload, key) { return 'NT1:' + btoa(unescape(encodeURIComponent(JSON.stringify(await seal(payload, keyB64(key)))))); }
-export async function openNtfy(message, key) {
-  if (!message.startsWith('NT1:')) return null;
-  const env = JSON.parse(decodeURIComponent(escape(atob(message.slice(4)))));
-  return open(env, keyB64(key));
-}
-
-/** Link (e QR) que o celular abre para entrar no canal do ntfy. A chave vai no "#", que não sai do celular. */
-export function ntfyPairLink(share, base = 'https://mpjbiologo.github.io/NeuroTab/cola/') {
-  const q = new URLSearchParams({ s: share.ntfy.server, t: share.ntfy.topic, k: share.ntfy.key, n: share.name || '' });
-  return `${base}#ntfy&${q}`;
-}
+/** Assinatura do que exige reabrir a Ponte (código, porta, endereço, senha). */
+export const ponteSig = (share) => JSON.stringify([share.lan.token, share.lan.port, share.lan.mode === 'manual' ? share.lan.bind : '', share.lan.pass.on ? share.lan.pass.key : '']);
 
 // ---------- Registro de alvos extras (para quem quiser acrescentar caminhos sem mexer no widget) ----------
 const targets = new Map();

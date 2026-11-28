@@ -1,4 +1,4 @@
-// NeuroTab — mídias nos seus aparelhos (0.9.3.2, #80): a parte que age (fundo e Biblioteca de mídias).
+// NeuroTab — mídias no celular (0.9.3.2, #80; só rede local desde a 0.9.3.3): a parte que age.
 // Regras e formato ficam em media-share.js. Os bytes de um arquivo no disco vêm pela NeuroTab Ponte
 // (op "read", só dentro de Downloads); as imagens da biblioteca vêm do IndexedDB.
 import { loadItems } from './brain.js';
@@ -6,12 +6,10 @@ import { listCaptures, getCapture } from './image-index.js';
 import { saveCapture, MAX_IMAGE_BYTES } from './captures.js';
 import { clipConfig } from './clipboard.js';
 import { shareConfig } from './clipboard-share.js';
-import { transports, me, patchState, shareState } from './clipboard-sync.js';
+import { me } from './clipboard-sync.js';
 import { ponteDl } from './media-dl-run.js';
-import { ponteAllowed } from './net-ponte.js';
 import {
-  filesOf, entryKey, lanMediaEntries, mediaPayload, fitFiles, limitFor, mediaShareConfig, cleanMediaPayload, expiredCloudFiles,
-  inboxEntries, INBOX_KEY, INBOX_MAX, SHARED_KEY, RECEIVED_DIR, LIMITS, baseName,
+  filesOf, entryKey, lanMediaEntries, mediaPayload, cleanMediaPayload, inboxEntries, INBOX_KEY, INBOX_MAX, SHARED_KEY, RECEIVED_DIR, baseName,
 } from './media-share.js';
 
 const area = () => chrome.storage.local;
@@ -46,10 +44,6 @@ function entryFiles(e) {
     return [{ name, mime: c.blob.type, size: c.blob.size, blob: c.blob }];
   }
   return filesOf(e.item);
-}
-async function bytesOf(f, max) {
-  if (f.blob) return new Uint8Array(await f.blob.arrayBuffer());
-  return readDiskFile(f.path, max);
 }
 
 export async function sharedMap() { return (await area().get(SHARED_KEY))[SHARED_KEY] || {}; }
@@ -86,61 +80,21 @@ export async function lanMediaMessages(share, sent = new Set()) {
   return out;
 }
 
-// ---------- 📤 Mandar pela internet (o que a pessoa escolher) ----------
+// ---------- 📤 Mandar para o celular ----------
 /**
- * Manda uma entrada da biblioteca pelos caminhos ligados. Cada caminho leva o que cabe no seu limite
- * (nuvem: o configurado, 25 MB; ntfy: 15 MB; Telegram: 50 MB); o resto vai como link e resumo.
- * A rede local também passa a mostrar a entrada, mesmo antiga.
+ * O celular já vê as 20 mais recentes; 📤 põe também uma entrada antiga na página (e no topo dela).
+ * Só funciona com a página do celular ligada (Configurações → Celular).
  */
-export async function shareMedia(kind, id, { fetchFn = fetch, lan = null } = {}) {
+export async function shareMedia(kind, id, { lan = null } = {}) {
   const share = shareConfig(await clipConfig());
-  if (!share.enabled) throw new Error('Ligue o compartilhamento na Área de transferência (botão 📤) para mandar ao celular.');
-  if (share.direction === 'receive') throw new Error('Este computador está só recebendo. Mude em Área de transferência → 📤.');
+  if (!share.enabled || !share.lan.on) throw new Error('Ligue a página do celular em Configurações → Celular.');
+  if (share.direction === 'receive') throw new Error('Este computador está só recebendo. Mude em Configurações → Celular.');
+  if (share.lan.media === false) throw new Error('As mídias estão desligadas para o celular. Ligue em Configurações → Celular.');
   const e = await findEntry(kind, id);
   if (!e) throw new Error('Esta mídia não existe mais.');
-  const who = await me(share);
-  const ts = await transports(share, { fetchFn, who });
-  const files = entryFiles(e);
-  const canRead = files.every((f) => f.blob) || (await ponteAllowed());
-  const cache = new Map();
-  const getBytes = async (f, max) => { const k = f.path || f.name; if (!cache.has(k)) cache.set(k, await bytesOf(f, max)); return cache.get(k); };
-  const via = [];
-  const errors = [];
-  const skippedAll = new Set();
-  for (const [name, t] of Object.entries(ts)) {
-    try {
-      const max = limitFor(name, share);
-      const { fit, skipped } = canRead ? fitFiles(files, max) : { fit: [], skipped: files };
-      skipped.forEach((f) => skippedAll.add(f.name));
-      if (name === 'telegram') {
-        const withBytes = [];
-        for (const f of fit) withBytes.push({ ...f, bytes: await getBytes(f, max) });
-        await t.sendFiles(mediaPayload(e, who, [], { skipped }), withBytes);
-      } else {
-        const sent = [];
-        for (const [i, f] of fit.entries()) {
-          const r = await t.putFile(await getBytes(f, max));
-          if (r.sentId) { const s = (await shareState()).ntfy || {}; await patchState('ntfy', { sent: [r.sentId, ...(s.sent || [])].slice(0, 100) }); }
-          sent.push({ id: `${i}`, name: f.name, mime: f.mime, size: f.size, ...r });
-        }
-        const p = mediaPayload(e, who, sent, { skipped });
-        p.id = `${p.id}-${Date.now().toString(36)}`; // cada envio é novo (o celular mostra de novo no topo)
-        p.at = Date.now();
-        const r = await t.send(p);
-        if (name === 'ntfy' && r?.id) { const s = (await shareState()).ntfy || {}; await patchState('ntfy', { sent: [r.id, ...(s.sent || [])].slice(0, 100) }); }
-      }
-      via.push(name);
-      await patchState(name, { error: '', lastOk: Date.now() });
-    } catch (err) {
-      errors.push(`${name}: ${err.message}`);
-      await patchState(name, { error: err.message });
-    }
-  }
-  if (share.lan.on && lan) via.push('lan');
-  await markShared(entryKey(e), { via });
-  if (share.lan.on && lan) await lan().catch(() => {});
-  if (!via.length) throw new Error(errors[0] || 'Ligue um caminho (nuvem, ntfy, Telegram ou rede local) na Área de transferência → 📤.');
-  return { via, errors, skipped: [...skippedAll], noPonte: !canRead };
+  await markShared(entryKey(e), { via: ['lan'] });
+  if (lan) await lan().catch(() => {});
+  return { via: ['lan'], ponte: !!lan };
 }
 
 // ---------- 📥 Do celular ----------
@@ -154,18 +108,14 @@ export async function patchInbox(id, patch) {
 }
 export async function removeInbox(id) { await saveInbox((await inbox()).filter((x) => x.id !== id)); }
 
-/** Pega os bytes de um arquivo que chegou (disco pela Ponte, nuvem ou ntfy). */
-export async function inboxBytes(entry, { fetchFn = fetch } = {}) {
-  if (entry.path) return readDiskFile(entry.path, 500 * 1024 * 1024);
-  const share = shareConfig(await clipConfig());
-  const ts = await transports(share, { fetchFn, who: await me(share) });
-  const t = entry.drive ? ts.cloud : entry.ntfy ? ts.ntfy : null;
-  if (!t) throw new Error(entry.drive ? 'Ligue a nuvem na Área de transferência → 📤 para baixar.' : 'Ligue o ntfy na Área de transferência → 📤 para baixar.');
-  return t.getFile(entry);
+/** Bytes de um arquivo que chegou do celular (a Ponte já gravou no disco). */
+export async function inboxBytes(entry, max = 500 * 1024 * 1024) {
+  if (!entry.path) throw new Error('Este arquivo não está mais no computador.');
+  return readDiskFile(entry.path, max);
 }
 
 /** Uma mídia chegou de outro aparelho: entra na caixa "Do celular"; imagens também na biblioteca. */
-export async function receiveMedia(raw, via, { path = '', fetchFn = fetch } = {}) {
+export async function receiveMedia(raw, via, { path = '' } = {}) {
   const p = cleanMediaPayload(raw);
   if (!p) return null;
   const list = await inbox();
@@ -175,7 +125,7 @@ export async function receiveMedia(raw, via, { path = '', fetchFn = fetch } = {}
   for (const x of fresh) {
     if (!/^image\//.test(x.mime) || (x.size && x.size > MAX_IMAGE_BYTES)) continue;
     try {
-      const bytes = await inboxBytes(x, { fetchFn });
+      const bytes = await inboxBytes(x, MAX_IMAGE_BYTES);
       const rec = await saveCapture({ blob: new Blob([bytes], { type: x.mime }), fileName: x.name.replace(/\.[a-z0-9]{2,5}$/i, ''), pageTitle: `${x.from} · ${RECEIVED_DIR}`, source: 'phone' });
       await patchInbox(x.id, { captureId: rec?.id || '', imported: Date.now() });
     } catch (e) { await patchInbox(x.id, { error: e.message }); }
@@ -184,17 +134,4 @@ export async function receiveMedia(raw, via, { path = '', fetchFn = fetch } = {}
   return { media: fresh.length };
 }
 
-/** Apaga da nuvem as mídias que passaram do prazo (7 dias por padrão). Roda no máximo uma vez por hora. */
-export async function cleanupCloudMedia({ fetchFn = fetch, now = Date.now() } = {}) {
-  const share = shareConfig(await clipConfig());
-  if (!share.enabled || !share.cloud.on) return 0;
-  const st = (await shareState()).cloud || {};
-  if (now - (st.mediaCleanAt || 0) < 3600e3) return 0;
-  const ts = await transports(share, { fetchFn, who: await me(share) });
-  if (!ts.cloud) return 0;
-  const n = await ts.cloud.cleanup(expiredCloudFiles(await ts.cloud.list(), mediaShareConfig(share).cloudDays, now));
-  await patchState('cloud', { mediaCleanAt: now });
-  return n;
-}
-
-export { LIMITS, baseName };
+export { baseName };

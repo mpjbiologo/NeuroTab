@@ -58,6 +58,13 @@
   <div id="list"></div>
   <p class="muted" style="text-align:center">Funciona só neste Wi-Fi, enquanto o navegador estiver aberto no computador.</p>
 </main>
+<section class="card" id="lock" hidden>
+  <b>🔑 Senha</b>
+  <div class="muted" style="margin:6px 0">Este computador pede uma senha. Ela não passa pela rede: o celular só prova que sabe.</div>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Senha" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:#10162b;color:var(--text)">
+  <label class="muted" style="display:block;margin:8px 0"><input type="checkbox" id="remember" checked> Lembrar neste celular</label>
+  <button class="btn primary" id="unlock">Entrar</button>
+</section>
 <div id="st" role="status"></div>
 <script>
 (function () {
@@ -65,17 +72,60 @@
   var m = /[#&]t=([^&]+)/.exec(location.hash);
   if (m) { localStorage.setItem(KEY, decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname); }
   var token = localStorage.getItem(KEY) || '';
+  var SKEY = 'nt_ponte_s_' + location.host, KKEY = 'nt_ponte_k_' + location.host;
+  var session = sessionStorage.getItem(SKEY) || '';
+  // ---- SHA-256, HMAC e PBKDF2 em JavaScript puro: sem cadeado (http), o navegador não libera o crypto.subtle ----
+  var K = [], H0 = [];
+  (function () { var n = 2, c = 0; function frac(x) { return ((x - Math.floor(x)) * 4294967296) | 0; } while (c < 64) { var pr = true; for (var d = 2; d * d <= n; d++) if (n % d === 0) { pr = false; break; } if (pr) { if (c < 8) H0[c] = frac(Math.pow(n, 1 / 2)); K[c] = frac(Math.pow(n, 1 / 3)); c++; } n++; } })();
+  function sha256(bytes) {
+    var l = bytes.length, words = [], i;
+    var withPad = ((l + 9 + 63) >> 6) << 4;
+    for (i = 0; i < withPad; i++) words[i] = 0;
+    for (i = 0; i < l; i++) words[i >> 2] |= bytes[i] << (24 - (i % 4) * 8);
+    words[l >> 2] |= 0x80 << (24 - (l % 4) * 8);
+    words[withPad - 1] = l * 8;
+    var h = H0.slice(), w = [];
+    for (var j = 0; j < withPad; j += 16) {
+      var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], k = h[7];
+      for (i = 0; i < 64; i++) {
+        if (i < 16) w[i] = words[j + i] | 0;
+        else { var x = w[i - 15], y = w[i - 2]; w[i] = (((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3)) + w[i - 16] + (((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10)) + w[i - 7] | 0; }
+        var t1 = k + (((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))) + ((e & f) ^ (~e & g)) + K[i] + w[i] | 0;
+        var t2 = (((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) + ((a & b) ^ (a & c) ^ (b & c)) | 0;
+        k = g; g = f; f = e; e = d + t1 | 0; d = c; c = b; b = a; a = t1 + t2 | 0;
+      }
+      h[0] = h[0] + a | 0; h[1] = h[1] + b | 0; h[2] = h[2] + c | 0; h[3] = h[3] + d | 0; h[4] = h[4] + e | 0; h[5] = h[5] + f | 0; h[6] = h[6] + g | 0; h[7] = h[7] + k | 0;
+    }
+    var out = []; for (i = 0; i < 32; i++) out[i] = (h[i >> 2] >>> (24 - (i % 4) * 8)) & 255;
+    return out;
+  }
+  function hmac(key, msg) {
+    if (key.length > 64) key = sha256(key);
+    var ip = [], op = [], i; for (i = 0; i < 64; i++) { var b = key[i] || 0; ip[i] = b ^ 0x36; op[i] = b ^ 0x5c; }
+    return sha256(op.concat(sha256(ip.concat(msg))));
+  }
+  function utf8(str) { var s = unescape(encodeURIComponent(str)), o = []; for (var i = 0; i < s.length; i++) o.push(s.charCodeAt(i)); return o; }
+  function hex(b) { var s = ''; for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16); return s; }
+  function unhex(s) { var o = []; for (var i = 0; i < s.length; i += 2) o.push(parseInt(s.substr(i, 2), 16)); return o; }
+  function pbkdf2(pass, salt, iter) {
+    var u = hmac(pass, salt.concat([0, 0, 0, 1])), t = u.slice();
+    for (var i = 1; i < iter; i++) { u = hmac(pass, u); for (var j = 0; j < 32; j++) t[j] ^= u[j]; }
+    return t;
+  }
+  window.ntPonteCrypto = { sha256: sha256, hmac: hmac, pbkdf2: pbkdf2, utf8: utf8, hex: hex, unhex: unhex }; // para os testes
   var me = localStorage.getItem('nt_ponte_me') || ('cel-' + Math.random().toString(36).slice(2));
   localStorage.setItem('nt_ponte_me', me);
   var $ = function (id) { return document.getElementById(id); };
   var timer;
   function say(t, ms) { var s = $('st'); s.textContent = t; s.style.display = 'block'; clearTimeout(timer); timer = setTimeout(function () { s.style.display = 'none'; }, ms || 2500); }
-  if (!token) { $('list').innerHTML = '<p class="card">Abra esta página pelo QR code da NeuroTab no computador (widget Área de transferência → 📤 → Rede local).</p>'; return; }
+  if (!token) { $('list').innerHTML = '<p class="card">Abra esta página pelo QR code da NeuroTab no computador (Configurações → Celular).</p>'; return; }
+  var authing = null;
   function api(path, opts) {
     opts = opts || {};
-    opts.headers = Object.assign({ 'X-NT-Token': token }, opts.headers || {});
+    opts.headers = Object.assign({ 'X-NT-Token': token, 'X-NT-Session': session }, opts.headers || {});
     return fetch(path, opts).then(function (r) {
       if (r.status === 401) throw new Error('Código de acesso inválido. Leia o QR de novo.');
+      if (r.status === 403) { session = ''; sessionStorage.removeItem(SKEY); needAuth(); throw new Error('🔑 Digite a senha do computador.'); }
       if (!r.ok) throw new Error('Erro ' + r.status);
       return r.json();
     });
@@ -96,7 +146,7 @@
     $('composeT').hidden = t !== 'T'; $('composeM').hidden = t !== 'M';
     render(last);
   }
-  function fileUrl(f, dl) { return '/api/file/' + encodeURIComponent(f.id) + '?t=' + encodeURIComponent(token) + (dl ? '&dl=1' : ''); }
+  function fileUrl(f, dl) { return '/api/file/' + encodeURIComponent(f.id) + '?t=' + encodeURIComponent(token) + (session ? '&s=' + encodeURIComponent(session) : '') + (dl ? '&dl=1' : ''); }
   function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
   function mediaCard(p) {
     var c = el('article', 'card'), m = p.media || {};
@@ -170,6 +220,7 @@
     bar.style.display = 'block'; bar.firstChild.style.width = '0';
     x.open('POST', '/api/upload');
     x.setRequestHeader('X-NT-Token', token);
+    x.setRequestHeader('X-NT-Session', session);
     x.setRequestHeader('X-NT-Name', encodeURIComponent(f.name || 'arquivo'));
     x.setRequestHeader('X-NT-From-Id', encodeURIComponent(me));
     x.setRequestHeader('X-NT-From-Name', encodeURIComponent(localStorage.getItem('nt_ponte_name') || 'Celular'));
@@ -180,14 +231,77 @@
     x.send(f);
   }
   $('fileM').onchange = function () { var fs = Array.prototype.slice.call(this.files); this.value = ''; if (fs.length) upload(fs, 0); };
-  setTab(tab);
-  load();
-  try {
-    var es = new EventSource('/api/events?t=' + encodeURIComponent(token));
-    es.onopen = function () { $('live').textContent = '● ao vivo'; };
-    es.onmessage = function () { load(); };
-    es.onerror = function () { $('live').textContent = ''; };
-  } catch (e) { setInterval(load, 5000); }
+  // ---- senha (0.9.3.3): desafio → HMAC(chave, desafio) → sessão ----
+  function authJSON(opts) {
+    return fetch('/api/auth', Object.assign({ headers: { 'X-NT-Token': token } }, opts || {})).then(function (r) {
+      if (r.status === 401) throw new Error('Código de acesso inválido. Leia o QR de novo.');
+      return r.json().then(function (j) { j.status = r.status; return j; });
+    });
+  }
+  function prove(keyBytes) {
+    return authJSON().then(function (c) {
+      if (c.status === 429) throw new Error('Muitas tentativas erradas. Espere ' + Math.ceil(c.wait / 60) + ' min.');
+      if (!c.need) return '';
+      return authJSON({ method: 'POST', body: JSON.stringify({ nonce: c.nonce, proof: hex(hmac(keyBytes, utf8(c.nonce))) }) }).then(function (r) {
+        if (r.session) return r.session;
+        if (r.status === 429) throw new Error('Muitas tentativas erradas. Espere alguns minutos.');
+        throw new Error(r.left > 0 ? 'Senha errada. Restam ' + r.left + ' tentativas.' : 'Senha errada. Espere alguns minutos para tentar de novo.');
+      });
+    });
+  }
+  function ready(s) {
+    session = s || ''; if (session) sessionStorage.setItem(SKEY, session);
+    $('lock').hidden = true;
+    if (started) { openEvents(); load(); } else start();
+  }
+  function needAuth() {
+    if (authing) return;
+    var saved = localStorage.getItem(KKEY);
+    if (saved) { authing = prove(unhex(saved)).then(ready, function (e) { localStorage.removeItem(KKEY); authing = null; showLock(e.message); }).then(function () { authing = null; }); return; }
+    showLock();
+  }
+  function showLock(msg) {
+    $('lock').hidden = false; $('composeT').hidden = true; $('composeM').hidden = true; $('list').innerHTML = '';
+    if (msg) say('⚠️ ' + msg, 6000);
+    setTimeout(function () { $('pw').focus(); }, 50);
+  }
+  $('unlock').onclick = function () {
+    var pw = $('pw').value; if (!pw) return;
+    say('Conferindo…', 20000); $('unlock').disabled = true;
+    authJSON().then(function (c) {
+      if (c.status === 429) throw new Error('Muitas tentativas erradas. Espere ' + Math.ceil(c.wait / 60) + ' min.');
+      if (!c.need) return { s: '', k: null };
+      var k = pbkdf2(utf8(pw), unhex(c.salt), c.iter || 20000);
+      return prove(k).then(function (s) { return { s: s, k: k }; });
+    }).then(function (r) {
+      $('pw').value = '';
+      if (r.k && $('remember').checked) localStorage.setItem(KKEY, hex(r.k));
+      say('✓', 800); ready(r.s);
+    }, function (e) { say('⚠️ ' + e.message, 6000); }).then(function () { $('unlock').disabled = false; });
+  };
+  $('pw').onkeydown = function (e) { if (e.key === 'Enter') $('unlock').click(); };
+  var started = false;
+  function start() {
+    started = true;
+    setTab(tab);
+    load();
+    openEvents();
+  }
+  var es = null;
+  function openEvents() {
+    try {
+      if (es) es.close();
+      es = new EventSource('/api/events?t=' + encodeURIComponent(token) + (session ? '&s=' + encodeURIComponent(session) : ''));
+      es.onopen = function () { $('live').textContent = '● ao vivo'; };
+      es.onmessage = function () { load(); };
+      es.onerror = function () { $('live').textContent = ''; };
+    } catch (e) { setInterval(load, 5000); }
+  }
+  authJSON().then(function (c) {
+    if (!c.need) return ready('');
+    if (session) return ready(session);
+    needAuth();
+  }, function (e) { $('list').innerHTML = ''; say('⚠️ ' + e.message, 8000); });
 })();
 </script>
 </body>

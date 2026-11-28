@@ -14,6 +14,7 @@ export const NAV = [
   { id: 'midia', icon: '🎞️', label: 'Mídia', pages: ['imagens', 'salvar-midia'] },
   { id: 'captura', icon: '📥', label: 'Captura', pages: ['botao-direito'] },
   { id: 'notas', icon: '📝', label: 'Notas', pages: ['keep', 'exportar-notas', 'limpeza', 'integracoes'] },
+  { id: 'celular', icon: '📱', label: 'Celular', pages: ['celular', 'celular-manual', 'celular-senha'] },
   { id: 'contas', icon: '☁️', label: 'Contas e sincronização', pages: ['contas', 'sync'] },
   { id: 'privacidade', icon: '🔒', label: 'Privacidade', pages: ['permissoes'] },
   { id: 'backup', icon: '💾', label: 'Backup', pages: ['importar', 'exportar'] },
@@ -22,7 +23,7 @@ export const NAV = [
 ];
 
 // Endereços das abas antigas (#ia, #contas…) continuam funcionando.
-export const LEGACY = { geral: 'tema', fundo: 'fundo', ia: 'ia', midia: 'imagens', notas: 'keep', contas: 'contas', backup: 'importar', apoie: 'apoie', 'reset-tema': 'editor', videos: 'salvar-midia', sobre: 'creditos', ponte: 'apps', 'apps-externos': 'apps', aparencia: 'editor', tarefas: 'ia-tarefas' };
+export const LEGACY = { geral: 'tema', fundo: 'fundo', ia: 'ia', midia: 'imagens', notas: 'keep', contas: 'contas', backup: 'importar', apoie: 'apoie', 'reset-tema': 'editor', videos: 'salvar-midia', sobre: 'creditos', ponte: 'apps', 'apps-externos': 'apps', aparencia: 'editor', tarefas: 'ia-tarefas', compartilhar: 'celular', 'rede-local': 'celular' };
 const FIRST = 'tema';
 
 const $ = (s) => document.querySelector(s);
