@@ -18,7 +18,7 @@ export const NAV = [
   { id: 'contas', icon: '☁️', label: 'Contas e sincronização', pages: ['contas', 'sync'] },
   { id: 'privacidade', icon: '🔒', label: 'Privacidade', pages: ['permissoes'] },
   { id: 'backup', icon: '💾', label: 'Backup', pages: ['importar', 'exportar'] },
-  { id: 'sistema', icon: '⚙️', label: 'Sistema', pages: ['teclado', 'armazenamento', 'atualizacoes', 'apps', 'creditos'] },
+  { id: 'sistema', icon: '⚙️', label: 'Sistema', pages: ['teclado', 'armazenamento', 'lixeira', 'atualizacoes', 'apps', 'creditos'] },
   { id: 'apoie', icon: '❤', label: 'Apoie', pages: ['apoie'], heart: true },
 ];
 

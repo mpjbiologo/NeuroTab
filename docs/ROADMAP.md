@@ -58,6 +58,9 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.3.1 — Biblioteca de mídias** (resto da #45): imagens, posts salvos e arquivos baixados numa tela só; pasta de destino; outros sites de áudio e vídeo (Kora), sem contornar DRM nem restrições.
 - ✅ **0.9.3.2 — Mídias nos seus aparelhos** (#80): mídias pelos caminhos da área de transferência (rede local com o arquivo inteiro, nuvem e ntfy cifrados, Telegram), aba Mídias na página do celular, do celular para o PC.
 - ✅ **0.9.3.3 — Celular só pela rede local:** nuvem, ntfy e Telegram saíram do compartilhamento (nada passa por servidores de terceiros); nova seção Configurações → 📱 Celular com QR, endereço e porta manuais, troca do código e senha opcional que nunca passa pela rede.
+- ✅ **0.9.3.4 — Seleção e ações em lote** (#86): ☑ Selecionar no Meu cérebro, lembretes e tarefas, área de transferência, agenda própria, Biblioteca de mídias, atalhos e Finanças, com Shift para intervalos, "selecionar os visíveis", confirmação, falhas parciais com Tentar de novo, 🧠 Analisar com o cérebro e lixeira de 30 dias em todos (página Configurações → Lixeira).
+- **0.9.3.5 — Travar o layout e galeria de widgets** (#87, partes 1 e 2).
+- **0.9.3.6 — Dock de atalhos no Modo Clean** (#87, parte 3).
 - **0.9.4 — NeuroPilot:** sugestões proativas locais, sem IA (#8).
 - **0.9.5 — Modo Estudante:** projetos de estudo, flashcards e questionários ligados às fontes (#11), já usando a central de IA da 0.8.0.
 - **0.9.6 — Open Notebook:** adaptador opcional para uma instância própria (#10), sobre a camada de fontes da 0.9.3.

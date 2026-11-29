@@ -334,6 +334,10 @@
         <div><b>Blocos por linha no widget "Atalhos"</b><small>Formato, cores e tamanho: Aparência → Estilo dos atalhos.</small></div>
         <select data-k="columns" data-num id="cols"></select>
       </div>
+      <div class="opt-block">
+        <b>Gerenciar atalhos</b><small class="muted"> Marque vários (Shift marca um intervalo) para mover de grupo ou mandar para a lixeira.</small>
+        <div id="linksManage"></div>
+      </div>
       <h2 data-page="paginas">Páginas</h2>
       <p class="hint">Organize os widgets em várias páginas (ex.: Início, Trabalho, Estudos). Relógio, busca e atalhos são os mesmos em todas. Na nova aba: pontinhos sob o relógio, setas ao passar o mouse, deslizar para o lado no touchpad ou <b>Alt+1…9</b>. No modo de edição (🧩), cada widget tem ⇄ para mudar de página.</p>
       <div id="pagesList" class="pages-list"></div>
@@ -1080,6 +1084,11 @@
         <li><a id="issueLink" target="_blank">Sugira ideias ou relate problemas</a></li>
         <li>Indique para amigos 🙂</li>
       </ul>
+    </section>
+    <section>
+      <h2 data-page="lixeira">Lixeira</h2>
+      <p>O que você exclui na NeuroTab fica 30 dias aqui antes de sair de vez. Restaure ou apague de vez, um por um ou vários de uma vez.</p>
+      <div id="trashAll"></div>
     </section>
     <section>
       <h2 data-page="celular">Automático</h2>

@@ -6,7 +6,11 @@ import { saveCapture } from '../lib/captures.js';
 import {
   CLIP_KEY, CLIP_CFG_KEY, KINDS, RETENTION, DEFAULT_IGNORE, loadClips, clipConfig, setClipConfig, addClip, updateClip,
   removeClip, clearClips, pruneClips, searchClips, shrinkImage, dataUrlToBlob, hostOf,
+  trashClips, restoreClips, loadClipTrash, purgeClipTrash, CLIP_TRASH_KEY,
 } from '../lib/clipboard.js';
+import { selection } from '../lib/bulk.js';
+import { bulkBar, analyzeAction, pickBox } from './bulk-ui.js';
+import { addItem } from '../lib/brain.js';
 import { shareConfig } from '../lib/clipboard-share.js';
 import { openPhone, qrDialog, QR_MAX } from './clipboard-share-ui.js';
 import { t } from '../lib/i18n.js';
@@ -16,7 +20,7 @@ const hasRead = () => perms()?.contains({ permissions: ['clipboardRead'] }).catc
 const hasSites = () => perms()?.contains({ origins: ['https://*/*'] }).catch(() => false) ?? false;
 const continuousHere = () => !!globalThis.chrome?.offscreen; // Chrome/Edge: acompanha mesmo sem a nova aba aberta
 
-const FILTERS = [['', 'Tudo'], ['link', 'Links'], ['text', 'Textos'], ['code', 'Código'], ['image', 'Imagens'], ['pinned', '⭐ Fixados']];
+const FILTERS = [['', 'Tudo'], ['link', 'Links'], ['text', 'Textos'], ['code', 'Código'], ['image', 'Imagens'], ['pinned', '⭐ Fixados'], ['trash', '🗑 Lixeira']];
 
 /** PNG para devolver uma imagem à área de transferência (a API só aceita PNG). */
 async function toPng(dataUrl) {
@@ -38,6 +42,40 @@ export default {
     let q = '';
     let filter = ctx.widget.filter || '';
     let pollTimer = null;
+    let selecting = false;
+    let trash = [];
+    let shownIds = [];
+    const sel = selection();
+    const byIds = (ids) => { const set = new Set(ids); return items.filter((i) => set.has(i.id)); };
+    const canSendNow = () => { const sh = shareConfig(cfg); return sh.enabled && sh.lan.on && sh.direction !== 'receive'; };
+    const bar = bulkBar({
+      sel, toast: ctx.toast,
+      visible: () => shownIds,
+      onChange: () => render(),
+      onClose: () => { selecting = false; render(); },
+      actions: [
+        { icon: '⭐', label: 'Fixar', done: 'atualizado(s)', title: 'Fixa os selecionados (ou desafixa, se todos já estão fixados)',
+          run: async (ids) => { const its = byIds(ids); const pin = !its.every((i) => i.pinned); const ok = []; for (const i of its) if (await updateClip(i.id, { pinned: pin })) ok.push(i.id); return { ok, failed: [] }; } },
+        { icon: '📤', label: 'Mandar para o celular', done: 'na fila do celular', hidden: () => !canSendNow(),
+          run: async (ids) => { const ok = []; for (const i of byIds(ids).filter((x) => x.origin !== 'remote')) if (await updateClip(i.id, { shareRequested: true, sharedAt: null, shareError: '' })) ok.push(i.id); return { ok, failed: ids.filter((x) => !ok.includes(x)).map((id) => ({ id, error: t('veio do celular') })) }; } },
+        { icon: '📝', label: 'Juntar numa nota', done: 'numa nota', title: 'Uma nota no cérebro com os textos selecionados',
+          run: async (ids) => {
+            const its = byIds(ids).filter((i) => i.kind !== 'image');
+            if (!its.length) return { ok: [], failed: ids.map((id) => ({ id, error: t('imagem') })) };
+            await addItem({ type: 'note', title: `${t('Da área de transferência')} (${its.length})`, text: its.map((i) => i.text.trim()).join('\n\n---\n\n'), source: 'clipboard' });
+            return { ok: its.map((i) => i.id), failed: ids.filter((x) => !its.some((i) => i.id === x)).map((id) => ({ id, error: t('imagem') })) };
+          }, keep: true },
+        analyzeAction({
+          getSettings: () => ctx.settings, toast: ctx.toast,
+          entries: async (ids) => byIds(ids).filter((i) => i.kind !== 'image').map((i) => ({ title: (i.text || '').trim().slice(0, 80), text: i.text, meta: [KINDS[i.kind]?.label, i.source?.url && hostOf(i.source.url)].filter(Boolean).join(' · ') })),
+          onSaveNote: (text, ents) => addItem({ type: 'note', title: `${t('Análise de')} ${ents.length} ${t('itens copiados')}`, text, tags: ['analise'] }),
+        }),
+        { icon: '🗑', label: 'Excluir', danger: true, done: 'na lixeira', confirm: (n) => `${t('Mandar')} ${n} ${t(n === 1 ? 'item' : 'itens')} ${t('para a lixeira da área de transferência?')}`,
+          run: async (ids) => { const ok = (await trashClips(ids)).map((m) => m.id); return { ok, failed: ids.filter((x) => !ok.includes(x)).map((id) => ({ id, error: 'não encontrado' })) }; },
+          undo: (ids) => restoreClips(ids) },
+      ],
+    });
+    const trashBar = h('div', { class: 'sel-bar clip-trash-bar', hidden: true });
 
     const status = h('button', { class: 'clip-status', type: 'button', onclick: () => togglePause() });
     const search = h('input', { type: 'search', class: 'clip-search', placeholder: 'Pesquisar no que você copiou', oninput: () => { q = search.value; render(); } });
@@ -45,13 +83,15 @@ export default {
       ...FILTERS.map(([v, l]) => h('option', { value: v, selected: v === filter }, l)));
     const list = h('ul', { class: 'clip-list' });
     const drop = h('div', { class: 'clip-drop', tabindex: '0', title: 'Clique aqui e cole (Ctrl+V)' }, '⌨️ Clique aqui e cole (Ctrl+V)');
+    const selBtn = h('button', { title: 'Selecionar vários', 'aria-pressed': 'false', onclick: () => { selecting = !selecting; sel.clear(); render(); } }, '☑');
     ctx.actions.append(
+      selBtn,
       h('button', { title: 'Abrir no celular (rede local)', onclick: () => openPhone() }, '📤'),
       h('button', { title: 'Colar o que está copiado agora', onclick: () => pasteNow() }, '📋'),
       h('button', { title: 'Configurar a área de transferência', onclick: () => settings() }, '⚙️'),
     );
     el.classList.add('clip-w');
-    el.append(h('div', { class: 'clip-bar' }, status, h('div', { class: 'clip-tools' }, search, kinds)), list, drop);
+    el.append(h('div', { class: 'clip-bar' }, status, h('div', { class: 'clip-tools' }, search, kinds)), bar.el, trashBar, list, drop);
 
     // ---------- Captura manual ----------
     async function addFromPaste(dt, via = 'paste') {
@@ -127,6 +167,12 @@ export default {
       ].filter(Boolean).join(' · ');
       const canSend = share.enabled && share.direction !== 'receive' && it.origin !== 'remote';
       const btn = (title, label, fn) => h('button', { class: 'chip', type: 'button', title, onclick: (e) => { e.stopPropagation(); fn().catch((err) => ctx.toast(err.message)); } }, label);
+      if (selecting) {
+        return h('li', { class: 'clip-item' + (it.pinned ? ' pinned' : '') + (sel.has(it.id) ? ' picked' : ''), 'data-kind': it.kind },
+          h('div', { class: 'clip-main clip-pick' }, pickBox(sel, it.id, { order: () => shownIds, onChange: render }),
+            h('span', { class: 'clip-ico', 'aria-hidden': 'true' }, icon), preview(it)),
+          h('div', { class: 'clip-meta' }, h('small', { class: 'muted' }, meta)));
+      }
       return h('li', { class: 'clip-item' + (it.pinned ? ' pinned' : ''), 'data-kind': it.kind },
         h('button', { class: 'clip-main', type: 'button', title: t('Clique para copiar de novo'), onclick: () => copyBack(it) },
           h('span', { class: 'clip-ico', 'aria-hidden': 'true' }, icon), preview(it)),
@@ -148,7 +194,14 @@ export default {
       status.className = 'clip-status ' + (cfg.paused ? 'paused' : on.length ? 'on' : 'manual');
       status.textContent = cfg.paused ? t('⏸ Pausado · clique para retomar') : on.length ? `● ${t('Capturando')}: ${on.join(' · ')}` : t('Só o que você colar aqui');
       status.title = cfg.paused ? t('Retomar a captura') : on.length ? t('Pausar a captura') : t('Ligue a captura automática em ⚙️');
+      selBtn.classList.toggle('sel', selecting);
+      selBtn.setAttribute('aria-pressed', String(selecting));
+      if (filter === 'trash') return renderTrash();
+      trashBar.hidden = true;
       const shown = searchClips(filter === 'pinned' ? items.filter((x) => x.pinned) : items, q, filter === 'pinned' ? '' : filter);
+      shownIds = shown.map((x) => x.id);
+      bar.el.hidden = !selecting;
+      if (selecting) bar.paint();
       list.replaceChildren(...shown.map(row));
       if (!items.length) {
         list.append(h('li', { class: 'clip-empty muted' },
@@ -156,6 +209,31 @@ export default {
           h('p', {}, 'Cole aqui embaixo ou ligue a captura automática em ⚙️. Tudo fica só neste computador.'),
           h('button', { class: 'btn', type: 'button', onclick: () => settings() }, '⚙️ Configurar')));
       } else if (!shown.length) list.append(h('li', { class: 'clip-empty muted' }, 'Nada encontrado.'));
+    }
+    // ---------- Lixeira (0.9.3.4) ----------
+    async function renderTrash() {
+      bar.el.hidden = true;
+      trash = await loadClipTrash();
+      const vis = searchClips(trash.map((e) => ({ ...e.item, _del: e.deletedAt })), q).map((x) => x.id);
+      sel.keepOnly(vis);
+      const n = sel.size;
+      trashBar.hidden = false;
+      trashBar.replaceChildren(
+        h('span', { class: 'muted' }, `🗑 ${t(cfg.retention === 'session' ? 'Some ao fechar o navegador.' : 'Fica pelo mesmo prazo do histórico (no máximo 30 dias).')}`),
+        h('span', { class: 'grow' }),
+        h('button', { class: 'chip', type: 'button', disabled: !vis.length, onclick: () => { if (sel.allOn(vis)) sel.clear(); else sel.all(vis); render(); } }, sel.allOn(vis) ? t('Desmarcar todos') : `${t('Selecionar os')} ${vis.length} ${t('visíveis')}`),
+        h('button', { class: 'chip', type: 'button', disabled: !n, onclick: async () => { const back = await restoreClips(sel.ids()); sel.clear(); ctx.toast(`↩ ${back.length} ${t('restaurado(s)')}`); render(); } }, `↩ ${t('Restaurar')}${n ? ` (${n})` : ''}`),
+        h('button', { class: 'chip danger', type: 'button', disabled: !trash.length, onclick: async () => {
+          if (!confirm(n ? `${t('Apagar de vez')} ${n} ${t(n === 1 ? 'item' : 'itens')}? ${t('Não dá para desfazer.')}` : `${t('Esvaziar a lixeira')} (${trash.length})? ${t('Não dá para desfazer.')}`)) return;
+          await purgeClipTrash(n ? sel.ids() : null);
+          sel.clear();
+          render();
+        } }, n ? `${t('Apagar de vez')} (${n})` : t('Esvaziar a lixeira')));
+      const order = vis;
+      list.replaceChildren(...trash.filter((e) => vis.includes(e.item.id)).map((e) => h('li', { class: 'clip-item' + (sel.has(e.item.id) ? ' picked' : ''), 'data-kind': e.item.kind },
+        h('div', { class: 'clip-main clip-pick' }, pickBox(sel, e.item.id, { order: () => order, onChange: render }), h('span', { class: 'clip-ico', 'aria-hidden': 'true' }, KINDS[e.item.kind]?.icon || '📄'), preview(e.item)),
+        h('div', { class: 'clip-meta' }, h('small', { class: 'muted' }, `${t('apagado')} ${relTime(e.deletedAt)}`)))));
+      if (!trash.length) list.append(h('li', { class: 'clip-empty muted' }, t('A lixeira está vazia.')));
     }
     async function togglePause() {
       if (!cfg.sites && !cfg.monitor && !cfg.paused) return settings();
@@ -185,7 +263,7 @@ export default {
       });
       const dlg = h('dialog', { class: 'dlg clip-dlg' }, h('form', { method: 'dialog' },
         h('h2', {}, '📋 Área de transferência'),
-        h('p', { class: 'muted' }, 'Tudo fica só neste computador: não sincroniza, não vai para o backup e não é enviado à IA. Só vira nota se você pedir.'),
+        h('p', { class: 'muted' }, 'Tudo fica só neste computador: não sincroniza, não vai para o backup e não é enviado à IA. Só vira nota, ou vai para a IA (☑ → 🧠 Analisar), se você pedir.'),
         h('h3', {}, 'O que capturar'),
         h('label', { class: 'clip-opt' }, h('input', { type: 'checkbox', checked: true, disabled: true }),
           h('span', {}, h('b', {}, 'O que você colar aqui'), h('small', { class: 'muted' }, 'Sempre ligado: clique no quadro do widget e cole, ou use o botão 📋.'))),
@@ -251,9 +329,9 @@ export default {
       render();
       syncPolling();
     }
-    const onStore = (changes, areaName) => { if (areaName === 'local' && (changes[CLIP_KEY] || changes[CLIP_CFG_KEY])) reload(); };
+    const onStore = (changes, areaName) => { if (areaName === 'local' && (changes[CLIP_KEY] || changes[CLIP_CFG_KEY] || changes[CLIP_TRASH_KEY])) reload(); };
     chrome.storage.onChanged.addListener(onStore);
-    ctx.onCleanup(() => { chrome.storage.onChanged.removeListener(onStore); clearInterval(pollTimer); });
+    ctx.onCleanup(() => { chrome.storage.onChanged.removeListener(onStore); clearInterval(pollTimer); bar.destroy(); });
     ctx.every(60_000, render); // "há 2 min" anda
     pruneClips().finally(reload);
     return {};

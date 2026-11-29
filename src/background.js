@@ -30,6 +30,10 @@ import { sanitizeMediaDl, canDownload } from './lib/media-download.js';
 import { NET_KEY, sanitizeNet, sanitizeStore, serverBase, originOf, measureLatency, median, SAMPLES_MAX } from './lib/net.js';
 import { dispatchShares, receivePayload, patchState, me as shareMe, setMediaReceiver } from './lib/clipboard-sync.js';
 import { migrateShareLanOnly } from './lib/share-migrate.js';
+import { pruneCaptureTrash } from './lib/image-index.js';
+import { pruneInboxTrash } from './lib/media-inbox.js';
+import { pruneCalendarTrash } from './lib/calendar.js';
+import { pruneLinksTrash } from './lib/links-trash.js';
 import { lanMediaMessages, shareMedia, receiveMedia, removeInbox } from './lib/media-share-run.js';
 import { ponteDl } from './lib/media-dl-run.js';
 import { sitePatterns } from './lib/media-sites.js';
@@ -404,7 +408,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === 'timer') return fireTimer();
   if (alarm.name === 'pomo') return firePomo();
   if (alarm.name === 'update-check') return runUpdateCheck();
-  if (alarm.name === 'daily') return purgeOldTrash();
+  if (alarm.name === 'daily') return pruneAllTrash();
   if (alarm.name === 'dhalerts') return runDataAlerts().catch((e) => console.warn('NeuroTab: alertas de cotações e clima', e));
   if (alarm.name === 'finbills') return runFinBills().catch((e) => console.warn('NeuroTab: contas a pagar', e));
   if (!alarm.name.startsWith('rem-')) return;
@@ -780,6 +784,11 @@ let mediaMirrorTimer = null;
 function scheduleMediaMirror() { clearTimeout(mediaMirrorTimer); mediaMirrorTimer = setTimeout(() => mirrorLanMedia(), 1500); }
 
 setMediaReceiver((p, via) => receiveMedia(p, via));
+
+/** Lixeiras (0.9.3.4): o que passou de 30 dias sai de vez, em todos os módulos. */
+async function pruneAllTrash() {
+  await Promise.allSettled([purgeOldTrash(), pruneCaptureTrash(), pruneInboxTrash(), pruneCalendarTrash(), pruneLinksTrash(), pruneClips()]);
+}
 
 let ponteOn = ''; // assinatura do que a Ponte aberta está usando (código, porta, endereço, senha)
 async function syncPonte() {

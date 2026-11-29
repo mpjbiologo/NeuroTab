@@ -1254,3 +1254,11 @@ body.editing.has-pages .wpage { display: inline-flex; }
 .pg-menu button:hover:not(:disabled) { background: var(--tint-2); }
 .pg-menu button:disabled { opacity: .45; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .pg-dot, .pg-arrow { transition: none; } }
+
+/* Seleção múltipla (0.9.3.4, #86) */
+.clip-item.picked, .items .item.picked { background: color-mix(in oklch, var(--accent) 14%, transparent); }
+.clip-pick { display: flex; align-items: center; gap: 6px; cursor: default; }
+.ag-pickrow { display: flex; align-items: center; gap: 4px; }
+.ag-pickrow.off { opacity: .55; padding-left: 26px; }
+.ag-pickrow > .ag-ev { flex: 1; min-width: 0; }
+.ag-pickrow.picked > .ag-ev { outline: 2px solid var(--accent); }

@@ -5,8 +5,12 @@ import { h, toast } from './lib/ui.js';
 import { loadData } from './lib/store.js';
 import { initI18n, t } from './lib/i18n.js';
 import { startIconizer } from './lib/icons.js';
-import { loadItems, trashItems, displayTitle } from './lib/brain.js';
-import { listCaptures, deleteCapture } from './lib/image-index.js';
+import { loadItems, trashItems, displayTitle, loadTrash, restoreFromTrash, purgeTrash, addItem } from './lib/brain.js';
+import { listCaptures, trashCaptures, restoreCaptures, listTrashedCaptures, purgeCaptures } from './lib/image-index.js';
+import { trashInbox, restoreInbox, inboxTrash, purgeInboxTrash, INBOX_TRASH_KEY } from './lib/media-inbox.js';
+import { selection } from './lib/bulk.js';
+import { bulkBar, analyzeAction, pickBox } from './widgets/bulk-ui.js';
+import { daysLeft } from './lib/trash.js';
 import { PLATFORMS } from './lib/media-links.js';
 import { sanitizeMediaDl, canDownload, canDownloadAudio, canDownloadPhotos, dlKey, DL_ERRORS, DL_STATE_KEY } from './lib/media-download.js';
 import { dlSiteOf, safeFileName } from './lib/media-sites.js';
@@ -22,14 +26,19 @@ const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); 
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif', 'image/bmp': 'bmp', 'image/svg+xml': 'svg' };
 
 let data;
-let tab = ['tudo', 'imagens', 'posts', 'arquivos', 'celular'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'tudo';
+let tab = ['tudo', 'imagens', 'posts', 'arquivos', 'celular', 'lixeira'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'tudo';
 let q = '';
 let cat = '';
 let images = [];
 let posts = [];
 let urls = [];
 let inbox = [];
-const selected = new Set();
+let trash = []; // entradas da lixeira (imagens, posts, do celular)
+let selecting = false;
+const sel = selection(); // chaves 'image:id', 'post:id', 'inbox:id'
+const keyOf = (e) => `${e.kind}:${e.id}`;
+const split = (keys) => { const out = { image: [], post: [], inbox: [] }; for (const k of keys) { const i = k.indexOf(':'); out[k.slice(0, i)]?.push(k.slice(i + 1)); } return out; };
+const asResult = (keys, okIds) => { const ok = keys.filter((k) => okIds.has(k)); return { ok, failed: keys.filter((k) => !okIds.has(k)).map((id) => ({ id, error: t('não encontrado') })) }; };
 const progress = new Map(); // chave do download → estado
 
 const cfg = () => sanitizeMediaDl(data.settings.mediaDl);
@@ -39,7 +48,13 @@ async function load() {
   urls.forEach((u) => URL.revokeObjectURL(u));
   urls = [];
   data = await loadData();
-  const [caps, items, ib] = await Promise.all([listCaptures().catch(() => []), loadItems(), chrome.storage.local.get(INBOX_KEY).catch(() => ({}))]);
+  const [caps, items, ib, tCaps, tBrain, tInbox] = await Promise.all([listCaptures().catch(() => []), loadItems(), chrome.storage.local.get(INBOX_KEY).catch(() => ({})),
+    listTrashedCaptures().catch(() => []), loadTrash(), inboxTrash()]);
+  trash = [
+    ...tCaps.map((rec) => ({ kind: 'image', id: rec.id, at: rec.deletedAt, rec, title: rec.fileName || rec.pageTitle || t('Imagem'), hay: fold([rec.fileName, rec.pageTitle].join(' ')) })),
+    ...tBrain.filter((it) => it.type === 'media').map((it) => ({ kind: 'post', id: it.id, at: it.deletedAt, it, title: displayTitle(it), hay: fold([it.title, it.url, it.summary].join(' ')) })),
+    ...tInbox.map((e) => ({ kind: 'inbox', id: e.item.id, at: e.deletedAt, x: e.item, title: e.item.name, hay: fold([e.item.name, e.item.from].join(' ')) })),
+  ];
   inbox = (ib[INBOX_KEY] || []).map((x) => ({ kind: 'inbox', id: x.id, at: x.at || 0, x, title: x.name, hay: fold([x.name, x.title, x.from, x.via].join(' ')) }));
   images = caps.map((rec) => ({ kind: 'image', id: rec.id, at: rec.capturedAt || 0, rec, title: rec.pageTitle || rec.fileName || t('Imagem'), hay: fold([rec.fileName, rec.pageTitle, rec.url, rec.pageUrl, rec.text, rec.description].join(' ')) }));
   posts = items.filter((it) => it.type === 'media').map((it) => ({ kind: 'post', id: it.id, at: it.createdAt || 0, it, title: displayTitle(it), hay: fold([it.title, it.pageTitle, it.url, it.summary, it.media?.caption, it.media?.category, it.media?.author, (it.tags || []).join(' ')].join(' ')) }));
@@ -65,6 +80,7 @@ function entries() {
   if (tab === 'tudo' || tab === 'posts') list.push(...posts);
   if (tab === 'arquivos') list = posts.filter((p) => hasFiles(p.it));
   if (tab === 'celular') list = [...inbox];
+  if (tab === 'lixeira') list = [...trash];
   if (cat) list = list.filter((e) => e.kind === 'post' && e.it.media?.category === cat);
   return list.filter(match).sort((a, b) => b.at - a.at);
 }
@@ -78,18 +94,110 @@ function render() {
   const c = cfg();
   $('#count').textContent = `${list.length} ${t(list.length === 1 ? 'item' : 'itens')}`;
   $('#folders').replaceChildren(t('Pastas em Downloads:'), ' ', h('b', {}, c.folder), ' · ', h('b', {}, c.imageFolder), ' · ', h('b', {}, c.audioFolder), ' · ', h('a', { href: OPTIONS_MEDIA(), target: '_blank' }, t('Alterar')));
-  const imgsShown = list.filter((e) => e.kind === 'image');
-  $('#saveSel').hidden = !selected.size;
-  $('#saveSel').textContent = `⬇ ${t('Salvar as selecionadas')} (${selected.size})`;
-  $('#selAll').hidden = !imgsShown.length;
+  shownKeys = list.slice(0, 400).map(keyOf);
+  const inTrash = tab === 'lixeira';
+  $('#selBtn').hidden = inTrash;
+  $('#selBtn').classList.toggle('sel', selecting);
+  $('#selBtn').setAttribute('aria-pressed', String(selecting));
+  bulk.el.hidden = !(selecting || inTrash);
+  trashBulk.el.hidden = !inTrash;
+  if (inTrash) { bulk.el.hidden = true; trashBulk.paint(); } else if (selecting) bulk.paint();
   if (!list.length) {
     $('#grid').replaceChildren(h('div', { class: 'empty' }, q || cat ? t('Nada encontrado com esse filtro.')
+      : inTrash ? t('A lixeira está vazia. O que você exclui aqui fica 30 dias antes de sair de vez.')
       : tab === 'celular' ? t('Nada chegou do celular ainda. Na página do celular, use 📎 Mídias → 📤 Enviar foto, vídeo ou áudio.')
       : tab === 'arquivos' ? t('Nada baixado ainda. Nos posts e vídeos salvos, use ⬇ Vídeo, 🎧 Áudio ou 🖼 Fotos.')
         : t('Sua biblioteca está vazia. Salve imagens pelo botão direito (NeuroTab → Salvar imagem na biblioteca) e posts ou vídeos com "Salvar no cérebro com resumo".')));
     return;
   }
-  $('#grid').replaceChildren(...list.slice(0, 400).map((e) => (e.kind === 'image' ? imageCard(e) : e.kind === 'inbox' ? inboxCard(e) : postCard(e))));
+  $('#grid').replaceChildren(...list.slice(0, 400).map((e) => (inTrash ? trashCard(e) : e.kind === 'image' ? imageCard(e) : e.kind === 'inbox' ? inboxCard(e) : postCard(e))));
+}
+
+// ---------- seleção e lixeira (0.9.3.4, #86) ----------
+let shownKeys = [];
+const pickFor = (e) => (selecting || tab === 'lixeira' ? pickBox(sel, keyOf(e), { order: () => shownKeys, onChange: render }) : null);
+const entryOf = (k) => [...images, ...posts, ...inbox, ...trash].find((e) => keyOf(e) === k);
+function analyzeEntries(keys) {
+  return keys.map(entryOf).filter(Boolean).map((e) => (e.kind === 'image'
+    ? { title: e.rec.ai?.title || e.rec.fileName || t('Imagem'), text: [e.rec.ai?.description, e.rec.ocrText].filter(Boolean).join('\n'), meta: [t('imagem'), hostOf(e.rec.pageUrl || '')].filter(Boolean).join(' · ') }
+    : e.kind === 'post'
+      ? { title: e.title, text: [e.it.summary, e.it.media?.caption, e.it.text].filter(Boolean).join('\n'), meta: [e.it.media?.platform, e.it.media?.category, e.it.url && hostOf(e.it.url)].filter(Boolean).join(' · ') }
+      : { title: e.x.name, text: e.x.title || '', meta: `${t('do celular')} · ${e.x.from || ''}` }));
+}
+const bulk = bulkBar({
+  sel, toast,
+  visible: () => shownKeys,
+  onChange: () => render(),
+  onClose: () => { selecting = false; render(); },
+  actions: [
+    { icon: '⬇', label: 'Salvar imagens', keep: true, silent: true, hidden: () => !sel.ids().some((k) => k.startsWith('image:')), run: async (keys) => { await saveImages(split(keys).image.map((id) => images.find((e) => e.id === id)?.rec).filter(Boolean)); } },
+    { icon: '📤', label: 'Mandar para o celular', done: 'no celular', hidden: () => !sel.ids().some((k) => !k.startsWith('inbox:')),
+      run: async (keys) => {
+        const ok = new Set();
+        let err = '';
+        for (const k of keys) {
+          const [kind, id] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)];
+          if (kind === 'inbox') continue;
+          const r = await chrome.runtime.sendMessage({ type: 'media:share', kind, id }).catch((e) => ({ error: e.message }));
+          if (r?.error) err = r.error; else ok.add(k);
+        }
+        return { ok: keys.filter((k) => ok.has(k)), failed: keys.filter((k) => !ok.has(k)).map((id) => ({ id, error: t(err || 'veio do celular') })) };
+      } },
+    analyzeAction({ getSettings: () => data.settings, entries: async (keys) => analyzeEntries(keys), toast,
+      onSaveNote: (text, ents) => addItem({ type: 'note', title: `${t('Análise de')} ${ents.length} ${t('mídias')}`, text, tags: ['analise'] }) }),
+    { icon: '🗑', label: 'Excluir', danger: true, done: 'na lixeira',
+      confirm: (n) => `${t('Mandar')} ${n} ${t(n === 1 ? 'item' : 'itens')} ${t('para a lixeira')} (30 ${t('dias')})? ${t('Os arquivos já baixados continuam na pasta.')}`,
+      run: async (keys) => {
+        const g = split(keys);
+        const ok = new Set();
+        for (const id of await trashCaptures(g.image)) ok.add('image:' + id);
+        for (const it of await trashItems(g.post)) ok.add('post:' + it.id);
+        for (const x of await trashInbox(g.inbox)) ok.add('inbox:' + x.id);
+        await load();
+        return asResult(keys, ok);
+      },
+      undo: async (keys) => { await restoreKeys(keys); await load(); } },
+  ],
+});
+async function restoreKeys(keys) {
+  const g = split(keys);
+  const ok = new Set();
+  for (const id of await restoreCaptures(g.image)) ok.add('image:' + id);
+  if (g.post.length) { await restoreFromTrash(g.post); g.post.forEach((id) => ok.add('post:' + id)); }
+  for (const x of await restoreInbox(g.inbox)) ok.add('inbox:' + x.id);
+  return ok;
+}
+const trashBulk = bulkBar({
+  sel, toast,
+  visible: () => shownKeys,
+  onChange: () => render(),
+  onClose: () => render(),
+  actions: [
+    { icon: '↩', label: 'Restaurar', done: 'restaurado(s)', run: async (keys) => { const ok = await restoreKeys(keys); await load(); return asResult(keys, ok); } },
+    { icon: '🔥', label: 'Apagar de vez', danger: true, done: 'apagado(s) de vez', confirm: (n) => `${t('Apagar de vez')} ${n} ${t(n === 1 ? 'item' : 'itens')}? ${t('Não dá para desfazer.')}`,
+      run: async (keys) => {
+        const g = split(keys);
+        await purgeCaptures(g.image);
+        await purgeTrash(g.post);
+        await purgeInboxTrash(g.inbox);
+        await load();
+        return { ok: keys, failed: [] };
+      } },
+  ],
+});
+function trashCard(e) {
+  const k = keyOf(e);
+  const icon = e.kind === 'image' ? '🖼' : e.kind === 'post' ? '🎬' : '📥';
+  let thumb = h('div', { class: 'thumb icon' }, h('span', { class: 'big' }, icon));
+  if (e.kind === 'image' && e.rec.blob) { const url = URL.createObjectURL(e.rec.blob); urls.push(url); thumb = h('div', { class: 'thumb' }, h('img', { src: url, alt: '', loading: 'lazy' })); }
+  thumb.append(pickBox(sel, k, { order: () => shownKeys, onChange: render }), h('span', { class: 'kind' }, icon));
+  return h('article', { class: 'card trashed' + (sel.has(k) ? ' sel' : ''), 'data-id': e.id },
+    thumb,
+    h('div', { class: 'body' },
+      h('b', { title: e.title }, e.title),
+      h('div', { class: 'meta' }, h('span', {}, `${t('apagado em')} ${fmtDate(e.at)}`), h('span', {}, `· ${t('sai em')} ${daysLeft(e.at)} ${t('dias')}`))),
+    h('div', { class: 'acts' },
+      h('button', { class: 'btn sm', type: 'button', onclick: async () => { await restoreKeys([k]); await load(); toast(`↩ ${t('Restaurado')}`); } }, '↩ ', t('Restaurar'))));
 }
 
 // ---------- imagens ----------
@@ -97,9 +205,8 @@ function imageCard(e) {
   const rec = e.rec;
   const url = URL.createObjectURL(rec.blob);
   urls.push(url);
-  const pick = h('input', { type: 'checkbox', class: 'pick', title: t('Selecionar'), checked: selected.has(rec.id), onchange: () => { if (pick.checked) selected.add(rec.id); else selected.delete(rec.id); card.classList.toggle('sel', pick.checked); render(); } });
-  const card = h('article', { class: 'card' + (selected.has(rec.id) ? ' sel' : ''), 'data-id': rec.id },
-    h('div', { class: 'thumb' }, h('a', { href: url, target: '_blank', rel: 'noopener', title: t('Abrir imagem') }, h('img', { src: url, alt: rec.fileName || t('Imagem salva'), loading: 'lazy' })), pick, h('span', { class: 'kind' }, '🖼')),
+  const card = h('article', { class: 'card' + (sel.has(keyOf(e)) ? ' sel' : ''), 'data-id': rec.id },
+    h('div', { class: 'thumb' }, h('a', { href: url, target: '_blank', rel: 'noopener', title: t('Abrir imagem') }, h('img', { src: url, alt: rec.fileName || t('Imagem salva'), loading: 'lazy' })), pickFor(e), h('span', { class: 'kind' }, '🖼')),
     h('div', { class: 'body' },
       h('b', {}, rec.fileName || t('Imagem')),
       h('div', { class: 'meta' }, h('span', {}, fmtDate(rec.capturedAt)), h('span', {}, fmtMB(rec.size)), rec.pageUrl || rec.url ? h('a', { href: rec.pageUrl || rec.url, target: '_blank', rel: 'noopener noreferrer', title: rec.pageTitle || '' }, hostOf(rec.pageUrl || rec.url)) : null)),
@@ -107,12 +214,10 @@ function imageCard(e) {
       h('button', { class: 'btn sm', type: 'button', title: t('Ler o texto, descrever e perguntar sobre a imagem'), onclick: () => chrome.windows.create({ url: chrome.runtime.getURL('src/analyze.html?id=' + encodeURIComponent(rec.id)), type: 'popup', width: 560, height: 760 }) }, '🔍 ', t('Analisar')),
       h('button', { class: 'btn sm', type: 'button', title: t('Salvar na pasta de imagens do computador'), onclick: () => saveImages([rec]) }, '⬇ ', t('Salvar')),
       shareBtn('image', rec.id),
-      h('button', { class: 'btn sm danger', type: 'button', title: t('Excluir imagem'), onclick: async () => {
-        if (!confirm(t('Excluir esta imagem da biblioteca? O que o cérebro leu dela também sai.'))) return;
-        await deleteCapture(rec.id);
-        selected.delete(rec.id);
-        chrome.runtime.sendMessage({ type: 'imageDeleted', id: rec.id }).catch(() => {});
+      h('button', { class: 'btn sm danger', type: 'button', title: t('Mandar para a lixeira (30 dias)'), onclick: async () => {
+        await trashCaptures([rec.id]);
         await load();
+        toast(t('Imagem na lixeira (30 dias)'), t('Desfazer'), async () => { await restoreCaptures([rec.id]); load(); });
       } }, '🗑')));
   return card;
 }
@@ -176,10 +281,10 @@ function postCard(e) {
       }
     }
     btns.push(shareBtn('post', it.id));
-    btns.push(h('button', { class: 'btn sm danger', type: 'button', title: t('Mandar para a lixeira do cérebro (30 dias)'), onclick: async () => {
-      if (!confirm(t('Mandar este item para a lixeira? Os arquivos já baixados continuam na pasta.'))) return;
+    btns.push(h('button', { class: 'btn sm danger', type: 'button', title: t('Mandar para a lixeira (30 dias). Os arquivos já baixados continuam na pasta.'), onclick: async () => {
       await trashItems([it.id]);
       await load();
+      toast(t('Na lixeira (30 dias)'), t('Desfazer'), async () => { await restoreFromTrash([it.id]); load(); });
     } }, '🗑'));
     acts.replaceChildren(...btns);
   };
@@ -203,8 +308,8 @@ function postCard(e) {
     st.textContent = t(r?.error || DL_ERRORS[r?.code] || 'Não deu para baixar.');
     paint();
   }
-  const card = h('article', { class: 'card', 'data-id': it.id },
-    h('div', { class: 'thumb icon' }, h('span', { class: 'big' }, plat.icon || '🎬'), h('span', { class: 'kind' }, m.platform && m.platform !== 'web' ? plat.label : site.label || hostOf(it.url) || plat.label)),
+  const card = h('article', { class: 'card' + (sel.has(keyOf(e)) ? ' sel' : ''), 'data-id': it.id },
+    h('div', { class: 'thumb icon' }, h('span', { class: 'big' }, plat.icon || '🎬'), pickFor(e), h('span', { class: 'kind' }, m.platform && m.platform !== 'web' ? plat.label : site.label || hostOf(it.url) || plat.label)),
     h('div', { class: 'body' },
       h('b', { title: e.title }, e.title),
       h('div', { class: 'meta' }, h('span', {}, fmtDate(it.createdAt)), m.author ? h('span', {}, m.author) : null, m.category ? h('span', {}, '· ' + m.category) : null, h('span', {}, '· ' + hostOf(it.url))),
@@ -240,8 +345,8 @@ function inboxCard(e) {
     acts.push(h('button', { class: 'btn sm', type: 'button', onclick: async () => { const r = await chrome.runtime.sendMessage({ type: 'media:reveal-path', path: x.path }).catch(() => null); if (r?.error) toast(t(r.error)); } }, '📂 ', t('Mostrar na pasta')));
   }
   acts.push(h('button', { class: 'btn sm danger', type: 'button', title: t('Tirar da lista (o arquivo no computador continua)'), onclick: async () => { await chrome.runtime.sendMessage({ type: 'media:inbox-remove', id: x.id }).catch(() => {}); await load(); } }, '🗑'));
-  return h('article', { class: 'card', 'data-id': x.id },
-    h('div', { class: 'thumb icon' }, h('span', { class: 'big' }, icon), h('span', { class: 'kind' }, '📥 ' + (x.from || ''))),
+  return h('article', { class: 'card' + (sel.has(keyOf(e)) ? ' sel' : ''), 'data-id': x.id },
+    h('div', { class: 'thumb icon' }, h('span', { class: 'big' }, icon), pickFor(e), h('span', { class: 'kind' }, '📥 ' + (x.from || ''))),
     h('div', { class: 'body' },
       h('b', { title: x.name }, x.name),
       h('div', { class: 'meta' }, h('span', {}, fmtDate(x.at)), h('span', {}, fmtMB(x.size)), h('span', {}, '· ' + viaLabel(x.via))),
@@ -258,7 +363,7 @@ chrome.storage.onChanged.addListener((ch, area) => {
     for (const [k, v] of Object.entries(ch[DL_STATE_KEY].newValue || {})) progress.set(k, v);
     for (const c of document.querySelectorAll('.card[data-id]')) c._paint?.();
   }
-  if (area === 'local' && (ch.nt_brain || ch.nt_data || ch[INBOX_KEY])) { clearTimeout(load.t); load.t = setTimeout(load, 500); }
+  if (area === 'local' && (ch.nt_brain || ch.nt_data || ch[INBOX_KEY] || ch.nt_trash || ch[INBOX_TRASH_KEY])) { clearTimeout(load.t); load.t = setTimeout(load, 500); }
 });
 chrome.runtime.onMessage.addListener((m) => { if (['imageCaptured', 'imageDeleted'].includes(m?.type)) { clearTimeout(load.t); load.t = setTimeout(load, 400); } });
 
@@ -269,6 +374,7 @@ async function init() {
   $('#tabs').addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-tab]');
     if (!b) return;
+    if ((b.dataset.tab === 'lixeira') !== (tab === 'lixeira')) { sel.clear(); selecting = false; }
     tab = b.dataset.tab;
     history.replaceState(null, '', '#' + tab);
     render();
@@ -276,8 +382,8 @@ async function init() {
   let tm;
   $('#q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { q = $('#q').value; render(); }, 150); });
   $('#cat').addEventListener('change', () => { cat = $('#cat').value; render(); });
-  $('#saveSel').addEventListener('click', () => saveImages(images.filter((e) => selected.has(e.id)).map((e) => e.rec)));
-  $('#selAll').addEventListener('click', () => { for (const e of entries()) if (e.kind === 'image') selected.add(e.id); render(); });
+  $('#selBtn').addEventListener('click', () => { selecting = !selecting; sel.clear(); render(); });
+  $('#bulkSlot').append(bulk.el, trashBulk.el);
   const st = (await chrome.storage.session.get(DL_STATE_KEY).catch(() => ({})))[DL_STATE_KEY] || {};
   for (const [k, v] of Object.entries(st)) if (Date.now() - (v.at || 0) < 120000) progress.set(k, v);
   await load();

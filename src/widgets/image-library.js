@@ -1,6 +1,6 @@
 // Widget: biblioteca local de imagens capturadas pelo menu de contexto.
 import { h } from '../lib/ui.js';
-import { listCaptures, deleteCapture, captureStatus } from '../lib/image-index.js';
+import { listCaptures, trashCaptures, restoreCaptures, captureStatus } from '../lib/image-index.js';
 
 const STATUS = {
   pending: ['⏳ Ainda não lida', 'O texto será lido aqui no computador em instantes.'],
@@ -48,9 +48,9 @@ export default {
           const date = new Date(item.capturedAt).toLocaleDateString();
           const size = (item.size / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB';
           const remove = h('button', { class: 'chip danger', type: 'button', title: 'Excluir imagem', onclick: async () => {
-            if (!confirm('Excluir esta imagem da biblioteca? O que o cérebro leu dela também sai.')) return;
-            await deleteCapture(item.id);
+            await trashCaptures([item.id]);
             await load();
+            ctx.toast('Imagem na lixeira (30 dias)', 'Desfazer', async () => { await restoreCaptures([item.id]); load(); });
           } }, '🗑 Excluir');
           list.append(h('article', { class: 'nt-image-card' },
             h('a', { class: 'nt-image-preview', href: url, target: '_blank', rel: 'noopener noreferrer', title: 'Abrir imagem' }, img),

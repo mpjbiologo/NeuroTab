@@ -52,6 +52,7 @@ export function emptyFinance() {
     budgets: {},
     imports: [],
     templates: { csv: {}, pdf: {} },
+    trash: [], // lançamentos excluídos (0.9.3.4): [{ at, tx }], 30 dias, dentro do cofre
   };
 }
 
@@ -119,6 +120,7 @@ export function sanitizeFinance(raw) {
     tx: arr(raw.tx).map(cleanTx).filter(Boolean),
     bills, budgets, imports,
     templates: { csv: tpl.csv && typeof tpl.csv === 'object' ? tpl.csv : {}, pdf: tpl.pdf && typeof tpl.pdf === 'object' ? tpl.pdf : {} },
+    trash: arr(raw.trash).map((e) => ({ at: int(e?.at), tx: cleanTx(e?.tx) })).filter((e) => e.tx && e.at).slice(0, 5000),
   };
 }
 
@@ -310,6 +312,31 @@ export function removeTx(fin, id, { all = false } = {}) {
   const gone = new Set(all && t.inst ? fin.tx.filter((x) => x.inst?.group === t.inst.group).map((x) => x.id) : [id]);
   const bills = fin.bills.map((b) => ({ ...b, paid: Object.fromEntries(Object.entries(b.paid).filter(([, v]) => !gone.has(v))) }));
   return { ...fin, tx: fin.tx.filter((x) => !gone.has(x.id)), bills };
+}
+
+// ── Lixeira (0.9.3.4, #86): 30 dias dentro do cofre ────────────────────────
+export const TX_TRASH_DAYS = 30;
+/** Manda lançamentos para a lixeira (tira as marcas de "pago" que apontavam para eles). */
+export function trashTx(fin, ids, now = Date.now()) {
+  const gone = new Set(ids);
+  const moved = fin.tx.filter((x) => gone.has(x.id));
+  const bills = fin.bills.map((b) => ({ ...b, paid: Object.fromEntries(Object.entries(b.paid).filter(([, v]) => !gone.has(v))) }));
+  return { ...fin, tx: fin.tx.filter((x) => !gone.has(x.id)), bills, trash: [...moved.map((tx) => ({ at: now, tx })), ...(fin.trash || []).filter((e) => !gone.has(e.tx.id))] };
+}
+export function restoreTx(fin, ids) {
+  const set = new Set(ids);
+  const have = new Set(fin.tx.map((x) => x.id));
+  const back = (fin.trash || []).filter((e) => set.has(e.tx.id) && !have.has(e.tx.id)).map((e) => e.tx);
+  return { ...fin, tx: [...fin.tx, ...back], trash: (fin.trash || []).filter((e) => !set.has(e.tx.id)) };
+}
+export function purgeTxTrash(fin, ids = null) {
+  if (!ids) return { ...fin, trash: [] };
+  const set = new Set(ids);
+  return { ...fin, trash: (fin.trash || []).filter((e) => !set.has(e.tx.id)) };
+}
+export function pruneTxTrash(fin, now = Date.now()) {
+  const keep = (fin.trash || []).filter((e) => now - e.at < TX_TRASH_DAYS * 864e5);
+  return keep.length === (fin.trash || []).length ? fin : { ...fin, trash: keep };
 }
 
 // Desfaz uma importação: apaga tudo o que veio dela.

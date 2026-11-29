@@ -9,8 +9,11 @@ import { fmtMoney, parseMoney } from './lib/finance/money.js';
 import {
   today, monthOf, shiftMonth, makeTx, accountBalance, monthSummary, monthSeries, budgetStatus, upcomingBills, payBill,
   cardInvoices, cardUsed, invoiceFor, filterTx, removeTx, undoImport, newId, ACCOUNT_KINDS, cleanTx,
+  trashTx, restoreTx, purgeTxTrash, pruneTxTrash, TX_TRASH_DAYS,
 } from './lib/finance/model.js';
 import { suggestCategory, learnRule, isBillPayment } from './lib/finance/categorize.js';
+import { openAnalyze } from './widgets/bulk-ui.js';
+import { addItem } from './lib/brain.js';
 import { markDuplicates, fixBillPayments } from './lib/finance/dedupe.js';
 import { parseOfx, toOfx } from './lib/finance/import-ofx.js';
 import { parseCsv, guessTemplate, applyTemplate, headerSignature, shouldInvert, toCsv } from './lib/finance/import-csv.js';
@@ -23,7 +26,7 @@ import {
 const $ = (s) => document.querySelector(s);
 const TABS = [
   ['resumo', 'Resumo'], ['lancamentos', 'Lançamentos'], ['contas', 'Contas e cartões'], ['pagar', 'Contas a pagar'],
-  ['orcamento', 'Orçamento'], ['importar', 'Importar'], ['dados', 'Dados e segurança'],
+  ['orcamento', 'Orçamento'], ['importar', 'Importar'], ['dados', 'Dados e segurança'], ['lixeira', '🗑 Lixeira'],
 ];
 const KIND_LABEL = { saida: 'Saída', entrada: 'Entrada', transferencia: 'Transferência' };
 const ACC_LABEL = { corrente: 'Conta corrente', poupanca: 'Poupança', carteira: 'Dinheiro / carteira', investimento: 'Investimentos', outro: 'Outra' };
@@ -35,6 +38,7 @@ let month = monthOf(today());
 let reveal = false; // modo discreto: "mostrar" só nesta página, até fechar
 let filters = { q: '', account: '', cat: '', kind: '', all: false };
 let selected = new Set();
+let lastPick = null;
 let imp = null; // importação em andamento
 let saving = 0;
 
@@ -78,12 +82,13 @@ function render() {
   $('#monthLabel').textContent = monthName(month);
   if (!open) { $('#banner').replaceChildren(); $('#view').replaceChildren(lockView()); return; }
   if (!TABS.some(([k]) => k === tab)) tab = 'resumo';
+  if (st.fin?.trash?.length && !saving) { const pruned = pruneTxTrash(st.fin); if (pruned !== st.fin) { save(pruned); return; } }
   $('#tabs').replaceChildren(...TABS.map(([k, label]) => h('button', {
     role: 'tab', 'aria-selected': String(k === tab), 'data-tab': k,
     onclick: () => { tab = k; history.replaceState(null, '', '#' + k); render(); },
   }, label)));
   $('#banner').replaceChildren(...banners());
-  const views = { resumo: summaryView, lancamentos: txView, contas: accountsView, pagar: billsView, orcamento: budgetView, importar: importView, dados: dataView };
+  const views = { resumo: summaryView, lancamentos: txView, contas: accountsView, pagar: billsView, orcamento: budgetView, importar: importView, dados: dataView, lixeira: trashView };
   $('#view').replaceChildren(...[].concat(views[tab]()));
 }
 
@@ -285,13 +290,27 @@ function txView() {
     h('span', { class: 'spacer' }),
     h('button', { class: 'btn sm', id: 'expCsv', onclick: () => download(toCsv(list, fin.categories), `financas-${filters.all ? 'tudo' : month}.csv`, 'text/csv') }, '⬇ CSV'),
     h('button', { class: 'btn sm', id: 'expOfx', onclick: () => download(toOfx(list.filter((t) => !t.card && t.kind !== 'transferencia'), { currency: prefs().currency }), `financas-${filters.all ? 'tudo' : month}.ofx`, 'application/x-ofx') }, '⬇ OFX'));
-  const bulk = h('div', { class: 'row small', hidden: !selected.size },
-    h('b', {}, `${selected.size} selecionado(s)`), bulkCat,
+  const shownIds = list.slice(0, 500).map((t) => t.id);
+  const allOn = shownIds.length > 0 && shownIds.every((id) => selected.has(id));
+  const bulk = h('div', { class: 'row small bulk-bar', role: 'toolbar', hidden: !selected.size },
+    h('b', {}, `${selected.size} selecionado(s)`),
+    h('button', { class: 'btn sm', onclick: () => { selected = allOn ? new Set() : new Set(shownIds); render(); } }, allOn ? 'Desmarcar todos' : `Selecionar os ${shownIds.length} visíveis`),
+    bulkCat,
+    h('button', { class: 'btn sm', title: 'Usar o cérebro (a IA) para analisar os lançamentos selecionados. Descrições, valores e categorias vão para a IA escolhida.', onclick: () => {
+      const sel = fin.tx.filter((t) => selected.has(t.id));
+      openAnalyze({
+        getSettings: () => data.settings, toast,
+        entries: sel.map((t) => ({ title: t.desc || '—', text: '', meta: [fmtDate(t.date), KIND_LABEL[t.kind], money(t.kind === 'transferencia' ? t.amount : signed(t), { sign: true }), fin.categories.find((c) => c.id === t.cat)?.name].filter(Boolean).join(' · ') })),
+        onSaveNote: (text, ents) => addItem({ type: 'note', title: `Análise de ${ents.length} lançamentos`, text, tags: ['financas', 'analise'] }),
+      });
+    } }, '🧠 Analisar'),
+    h('button', { class: 'btn sm', onclick: () => { selected = new Set(); render(); } }, 'Cancelar'),
     h('button', { class: 'btn sm danger', onclick: async () => {
-      if (!confirm(`Apagar ${selected.size} lançamento(s)?`)) return;
-      let f = fin; for (const id of selected) f = removeTx(f, id); selected = new Set();
-      await save(f, 'Lançamentos apagados.');
-    } }, '🗑 Apagar'));
+      const n = selected.size;
+      if (!confirm(`Mandar ${n} lançamento(s) para a lixeira (${TX_TRASH_DAYS} dias)?`)) return;
+      const ids = [...selected]; selected = new Set();
+      if (await save(trashTx(fin, ids), null) !== false) toast(`${n} lançamento(s) na lixeira.`, 'Desfazer', () => save(restoreTx(st.fin, ids)));
+    } }, '🗑 Excluir'));
   const rows = list.slice(0, 500).map((t) => {
     const cat = h('select', { 'aria-label': 'Categoria', onchange: async (e) => {
       let f = { ...fin, tx: fin.tx.map((x) => (x.id === t.id ? { ...x, cat: e.target.value } : x)) };
@@ -300,7 +319,13 @@ function txView() {
     } }, ...catOptions(t.cat, t.kind === 'transferencia' ? '' : t.kind));
     const where = t.card ? `💳 ${cardName(t.card)}` : t.kind === 'transferencia' ? `${accName(t.account)} → ${t.to ? (st.fin.cards.some((c) => c.id === t.to) ? '💳 ' + cardName(t.to) : accName(t.to)) : '?'}` : accName(t.account);
     return h('tr', { 'data-id': t.id },
-      h('td', {}, h('input', { type: 'checkbox', checked: selected.has(t.id), 'aria-label': 'Selecionar', onchange: (e) => { e.target.checked ? selected.add(t.id) : selected.delete(t.id); bulk.hidden = !selected.size; bulk.firstChild.textContent = `${selected.size} selecionado(s)`; } })),
+      h('td', {}, h('input', { type: 'checkbox', checked: selected.has(t.id), 'aria-label': 'Selecionar', onclick: (e) => {
+        // Shift+clique marca o intervalo desde o último marcado
+        if (e.shiftKey && lastPick && shownIds.includes(lastPick)) { const [a, b] = [shownIds.indexOf(lastPick), shownIds.indexOf(t.id)].sort((x, y) => x - y); for (const id of shownIds.slice(a, b + 1)) selected.add(id); }
+        else if (e.target.checked) selected.add(t.id); else selected.delete(t.id);
+        lastPick = t.id;
+        render();
+      } })),
       h('td', {}, fmtDate(t.date)),
       h('td', {}, t.desc || '—', t.inst ? h('span', { class: 'tag', style: { marginLeft: '6px' } }, `${t.inst.n}/${t.inst.of}`) : null, t.source !== 'manual' ? h('span', { class: 'tag', style: { marginLeft: '6px' }, title: 'Origem' }, t.source) : null),
       h('td', {}, cat),
@@ -319,10 +344,42 @@ function txView() {
 
 async function deleteTx(t) {
   let all = false;
-  if (t.inst) all = confirm(`Esta é a parcela ${t.inst.n} de ${t.inst.of}. Apagar TODAS as parcelas? (Cancelar apaga só esta.)`);
-  const before = st.fin;
-  await save(removeTx(st.fin, t.id, { all }));
-  toast(all ? 'Parcelas apagadas.' : 'Lançamento apagado.', 'Desfazer', () => save(before));
+  if (t.inst) all = confirm(`Esta é a parcela ${t.inst.n} de ${t.inst.of}. Mandar TODAS as parcelas para a lixeira? (Cancelar = só esta.)`);
+  const ids = all ? st.fin.tx.filter((x) => x.inst?.group === t.inst.group).map((x) => x.id) : [t.id];
+  await save(trashTx(st.fin, ids));
+  toast(all ? 'Parcelas na lixeira.' : 'Lançamento na lixeira.', 'Desfazer', () => save(restoreTx(st.fin, ids)));
+}
+
+// ── Lixeira (0.9.3.4, #86) ──────────────────────────────────────────────────
+let trashSel = new Set();
+function trashView() {
+  const fin = st.fin;
+  const list = (fin.trash || []).slice().sort((a, b) => b.at - a.at);
+  trashSel = new Set([...trashSel].filter((id) => list.some((e) => e.tx.id === id)));
+  const ids = list.map((e) => e.tx.id);
+  const allOn = ids.length > 0 && ids.every((id) => trashSel.has(id));
+  const left = (at) => Math.max(0, Math.ceil((at + TX_TRASH_DAYS * 864e5 - Date.now()) / 864e5));
+  const bar = h('div', { class: 'row small bulk-bar', role: 'toolbar' },
+    h('b', {}, trashSel.size ? `${trashSel.size} selecionado(s)` : `${list.length} na lixeira`),
+    h('button', { class: 'btn sm', disabled: !ids.length, onclick: () => { trashSel = allOn ? new Set() : new Set(ids); render(); } }, allOn ? 'Desmarcar todos' : `Selecionar os ${ids.length}`),
+    h('span', { class: 'spacer' }),
+    h('button', { class: 'btn sm', disabled: !trashSel.size, onclick: async () => { const sel = [...trashSel]; trashSel = new Set(); await save(restoreTx(st.fin, sel), `${sel.length} lançamento(s) restaurado(s).`); } }, '↩ Restaurar'),
+    h('button', { class: 'btn sm danger', disabled: !list.length, onclick: async () => {
+      const sel = [...trashSel];
+      if (!confirm(sel.length ? `Apagar de vez ${sel.length} lançamento(s)? Não dá para desfazer.` : `Esvaziar a lixeira (${list.length})? Não dá para desfazer.`)) return;
+      trashSel = new Set();
+      await save(purgeTxTrash(st.fin, sel.length ? sel : null), 'Apagado de vez.');
+    } }, trashSel.size ? '🔥 Apagar de vez' : 'Esvaziar a lixeira'));
+  return [h('section', {},
+    h('p', { class: 'small muted' }, `Lançamentos excluídos ficam ${TX_TRASH_DAYS} dias aqui, dentro do cofre, antes de sair de vez.`),
+    bar,
+    list.length ? h('table', { class: 'tx' },
+      h('thead', {}, h('tr', {}, h('th', {}), h('th', {}, 'Data'), h('th', {}, 'Descrição'), h('th', { class: 'money' }, 'Valor'), h('th', {}, 'Sai em'))),
+      h('tbody', {}, ...list.map((e) => h('tr', { 'data-id': e.tx.id },
+        h('td', {}, h('input', { type: 'checkbox', checked: trashSel.has(e.tx.id), 'aria-label': 'Selecionar', onchange: (ev) => { ev.target.checked ? trashSel.add(e.tx.id) : trashSel.delete(e.tx.id); render(); } })),
+        h('td', {}, fmtDate(e.tx.date)), h('td', {}, e.tx.desc || '—'),
+        h('td', { class: 'money' }, e.tx.kind === 'transferencia' ? money(e.tx.amount) : money(signed(e.tx), { sign: true })),
+        h('td', { class: 'small muted' }, `${left(e.at)} dias`))))) : h('p', { class: 'muted' }, 'A lixeira está vazia.'))];
 }
 
 function txDialog(t = null) {

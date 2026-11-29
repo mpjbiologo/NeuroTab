@@ -8,9 +8,12 @@
 // Nada daqui sincroniza, vai para o backup ou para a IA. Só vira dado do cérebro quando a pessoa converte um item.
 // O compartilhamento com outros aparelhos fica preparado em clipboard-share.js (deviceId, origem, alvos).
 
+import { trashStore, TRASH_DAYS } from './trash.js';
+
 export const CLIP_KEY = 'nt_clipboard';
 export const CLIP_CFG_KEY = 'nt_clipboard_cfg';
 export const DEVICE_KEY = 'nt_device';
+export const CLIP_TRASH_KEY = 'nt_clipboard_trash'; // lixeira (0.9.3.4): segue o prazo do histórico, no máximo 30 dias
 
 export const RETENTION = {
   session: { label: 'Ao fechar o navegador ou desligar o computador', ms: null },
@@ -156,8 +159,45 @@ export async function pruneClips({ startup = false, now = Date.now() } = {}) {
     const [items, cfg] = await Promise.all([loadClips(), clipConfig()]);
     const next = pruneList(items, cfg, now, { startup });
     if (next.length !== items.length) await saveClips(next);
+    await pruneClipTrash(cfg, now, { startup });
     return next;
   });
+}
+
+// ---------- Lixeira (0.9.3.4, #86) ----------
+// O que sai da área de transferência fica na lixeira pelo mesmo prazo do histórico (no máximo 30 dias);
+// com "até fechar o navegador", a lixeira também some ao fechar. "Limpar tudo" continua apagando de vez.
+const clipTrash = () => trashStore(CLIP_TRASH_KEY, { area, max: 300 });
+export const loadClipTrash = () => clipTrash().list();
+export async function trashClips(ids) {
+  return locked(async () => {
+    const set = new Set(ids);
+    const items = await loadClips();
+    const moved = items.filter((it) => set.has(it.id));
+    if (!moved.length) return [];
+    await clipTrash().put(moved);
+    await saveClips(items.filter((it) => !set.has(it.id)));
+    return moved;
+  });
+}
+export async function restoreClips(ids) {
+  return locked(async () => {
+    const back = (await clipTrash().take(ids)).map((e) => e.item);
+    if (back.length) {
+      const now = await loadClips();
+      const have = new Set(now.map((i) => i.id));
+      await saveClips([...back.filter((i) => !have.has(i.id)), ...now].sort((a, b) => b.updatedAt - a.updatedAt));
+    }
+    return back;
+  });
+}
+export const purgeClipTrash = (ids = null) => clipTrash().purge(ids);
+async function pruneClipTrash(cfg, now, { startup = false } = {}) {
+  if (startup && cfg.retention === 'session') return clipTrash().purge();
+  const ms = Math.min(RETENTION[cfg.retention]?.ms || Infinity, TRASH_DAYS * 864e5);
+  const list = await clipTrash().list();
+  const keep = list.filter((e) => now - (e.deletedAt || 0) < ms);
+  if (keep.length !== list.length) await area().set({ [CLIP_TRASH_KEY]: keep });
 }
 
 /**
@@ -209,11 +249,9 @@ export async function updateClip(id, patch) {
     return items[i];
   });
 }
-export async function removeClip(id) {
-  return locked(async () => saveClips((await loadClips()).filter((it) => it.id !== id)));
-}
+export async function removeClip(id) { return trashClips([id]); }
 export async function clearClips({ keepPinned = true } = {}) {
-  return locked(async () => saveClips(keepPinned ? (await loadClips()).filter((it) => it.pinned) : []));
+  return locked(async () => { await saveClips(keepPinned ? (await loadClips()).filter((it) => it.pinned) : []); await clipTrash().purge(); });
 }
 
 /** Pesquisa simples, sem acentos. */

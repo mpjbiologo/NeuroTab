@@ -85,11 +85,10 @@ test('Biblioteca de mídias: abas, busca, fotos do post, salvar imagem e DRM', a
     await cards.first().locator('button:has-text("Salvar")').click();
     await lib.waitForFunction(() => globalThis.__dl.length === 1);
     assert.deepEqual(await lib.evaluate(() => globalThis.__dl), ['NeuroTab/Imagens/grafico.png']);
-    let asked = '';
-    lib.once('dialog', (d) => { asked = d.message(); });
-    await cards.first().locator('button[title="Excluir imagem"]').click();
+    // 0.9.3.4: excluir vai para a lixeira (30 dias), sem pergunta e com Desfazer
+    await cards.first().locator('button[title="Mandar para a lixeira (30 dias)"]').click();
     await lib.locator('#grid .empty').waitFor();
-    assert.match(asked, /Excluir esta imagem/);
+    await lib.locator('#toast:has-text("lixeira")').waitFor();
     if (process.env.NT_SHOTS) { await lib.click('#tabs button[data-tab="tudo"]'); await lib.waitForTimeout(300); await lib.screenshot({ path: 'test-results/media-lib.png' }); }
     await page.close();
     assert.deepEqual(x.errors, []);

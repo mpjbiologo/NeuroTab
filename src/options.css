@@ -477,3 +477,10 @@ kbd.off { color: var(--text-3); border-style: dashed; }
 .phone-ponte { margin: 8px 0; }
 .phone-ponte .row, #phoneManual .row, #phonePass .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .phone-notice { border-left: 3px solid var(--accent); padding-left: 10px; }
+/* Seleção múltipla e lixeira (0.9.3.4) */
+.opt-block { display: grid; gap: 8px; padding: 12px 0; }
+#linksManage .row, #trashAll .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+#linksManage .trash-list, #trashAll .trash-list { max-height: 360px; overflow: auto; }
+.trash-sec { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 12px; margin: 8px 0; }
+.trash-sec summary { cursor: pointer; font-weight: 600; }
+.trash-row { cursor: pointer; }
