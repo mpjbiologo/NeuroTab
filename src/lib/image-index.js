@@ -4,7 +4,7 @@
 // Excluir a imagem exclui o item; o item guarda só o texto, a imagem continua na biblioteca.
 import { openDB } from './idb.js';
 import { discardTempCapture } from './captures.js';
-import { loadItems, saveItems, makeItem } from './brain.js';
+import { loadItems, saveItems, makeItem, trashItems, loadTrash, restoreFromTrash, purgeTrash, TRASH_DAYS } from './brain.js';
 import { readText, describeImage, findAddress, visionNeedsConsent } from './vision.js';
 
 const STORE = 'captures';
@@ -23,10 +23,67 @@ async function tx(mode, fn) {
 }
 const req = (r) => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
 
-/** Imagens da biblioteca (sem as temporárias, abertas só para análise, a menos que peça). */
-export async function listCaptures({ withTemp = false } = {}) {
+/** Imagens da biblioteca (sem as temporárias, abertas só para análise, e sem as da lixeira, a menos que peça). */
+export async function listCaptures({ withTemp = false, withTrash = false } = {}) {
   const all = await tx('readonly', (s) => req(s.getAll()));
-  return (all || []).filter((r) => withTemp || !r.temp).sort((a, b) => b.capturedAt - a.capturedAt);
+  return (all || []).filter((r) => (withTemp || !r.temp) && (withTrash || !r.deletedAt)).sort((a, b) => b.capturedAt - a.capturedAt);
+}
+
+// ---------- Lixeira das imagens (0.9.3.4, #86) ----------
+// A imagem fica no IndexedDB com `deletedAt` por 30 dias; o que o cérebro leu dela vai para a lixeira do cérebro junto.
+export async function listTrashedCaptures() {
+  const all = await tx('readonly', (s) => req(s.getAll()));
+  return (all || []).filter((r) => r.deletedAt).sort((a, b) => b.deletedAt - a.deletedAt);
+}
+export async function trashCaptures(ids) {
+  const set = new Set(ids);
+  const now = Date.now();
+  const moved = await tx('readwrite', async (s) => {
+    const out = [];
+    for (const id of set) {
+      const r = await req(s.get(id));
+      if (!r || r.deletedAt) continue;
+      r.deletedAt = now;
+      s.put(r);
+      out.push(id);
+    }
+    return out;
+  });
+  const linked = (await loadItems()).filter((it) => it.captureId && moved.includes(it.captureId)).map((it) => it.id);
+  if (linked.length) await trashItems(linked);
+  try { chrome.runtime.sendMessage({ type: 'imageDeleted', ids: moved }).catch(() => {}); } catch { /* sem fundo (testes) */ }
+  return moved;
+}
+export async function restoreCaptures(ids) {
+  const set = new Set(ids);
+  const back = await tx('readwrite', async (s) => {
+    const out = [];
+    for (const id of set) {
+      const r = await req(s.get(id));
+      if (!r?.deletedAt) continue;
+      delete r.deletedAt;
+      s.put(r);
+      out.push(id);
+    }
+    return out;
+  });
+  const linked = (await loadTrash()).filter((it) => it.captureId && back.includes(it.captureId)).map((it) => it.id);
+  if (linked.length) await restoreFromTrash(linked);
+  return back;
+}
+/** Apaga de vez da lixeira (todas com ids = null). */
+export async function purgeCaptures(ids = null) {
+  const list = await listTrashedCaptures();
+  const gone = (ids ? list.filter((r) => ids.includes(r.id)) : list).map((r) => r.id);
+  if (!gone.length) return 0;
+  await tx('readwrite', (s) => { for (const id of gone) s.delete(id); });
+  const linked = (await loadTrash()).filter((it) => it.captureId && gone.includes(it.captureId)).map((it) => it.id);
+  if (linked.length) await purgeTrash(linked);
+  return gone.length;
+}
+export async function pruneCaptureTrash(now = Date.now(), days = TRASH_DAYS) {
+  const old = (await listTrashedCaptures()).filter((r) => now - r.deletedAt >= days * 864e5).map((r) => r.id);
+  return old.length ? purgeCaptures(old) : 0;
 }
 
 /** Guarda na biblioteca uma imagem aberta só para análise (e já leva o que foi lido para o cérebro). */
@@ -166,7 +223,7 @@ export async function analyzeCapture(settings, id, { ocr = true, ai = false, all
 
 /** Remove do cérebro itens de imagens que não existem mais (ex.: biblioteca limpa por fora). */
 export async function pruneOrphans() {
-  const ids = new Set((await listCaptures({ withTemp: true })).map((r) => r.id));
+  const ids = new Set((await listCaptures({ withTemp: true, withTrash: true })).map((r) => r.id));
   const items = await loadItems();
   const left = items.filter((it) => it.type !== 'image' || !it.captureId || ids.has(it.captureId));
   if (left.length !== items.length) await saveItems(left);

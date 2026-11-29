@@ -10,6 +10,10 @@ import { listAccounts, connectGoogle, requestIdentity, providerReady } from '../
 import { toICS } from '../lib/ics.js';
 import { LOCAL_TZ, todayYmd, addDays, parseYmd, dayStart, weekday, daysInMonth, ymd, pad } from '../lib/tz.js';
 import { t, LANG } from '../lib/i18n.js';
+import { trashEvents, restoreEvents, CAL_TRASH_KEY } from '../lib/calendar.js';
+import { selection } from '../lib/bulk.js';
+import { bulkBar, analyzeAction, pickBox } from './bulk-ui.js';
+import { addItem } from '../lib/brain.js';
 
 const VIEWS = [['list', 'Próximos'], ['day', 'Dia'], ['week', 'Semana'], ['month', 'Mês']];
 const REPEATS = [['', 'Não repete'], ['DAILY', 'Todo dia'], ['WEEKDAYS', 'Dias úteis (seg. a sex.)'], ['WEEKLY', 'Toda semana'], ['MONTHLY', 'Todo mês'], ['YEARLY', 'Todo ano']];
@@ -44,6 +48,25 @@ export default {
     let view = ctx.widget.view || 'list';
     let anchor = todayYmd();
     let cal = null;
+    let selecting = false;
+    let shownIds = []; // compromissos da agenda própria à vista (para selecionar)
+    const sel = selection();
+    const evOf = (id) => cal?.events.find((e) => e.id === id);
+    const bulk = bulkBar({
+      sel, toast: ctx.toast,
+      visible: () => shownIds,
+      onChange: () => render(),
+      onClose: () => { selecting = false; render(); },
+      actions: [
+        analyzeAction({ getSettings: () => ctx.settings, toast: ctx.toast,
+          entries: async (ids) => ids.map(evOf).filter(Boolean).map((e) => ({ title: e.title, text: [e.description, e.location].filter(Boolean).join('\n'), meta: [e.allDay ? e.start?.slice(0, 10) : String(e.start || '').replace('T', ' '), e.rrule ? t('repete') : ''].filter(Boolean).join(' · ') })),
+          onSaveNote: (text, ents) => addItem({ type: 'note', title: `${t('Análise de')} ${ents.length} ${t('compromissos')}`, text, tags: ['analise'] }) }),
+        { icon: '🗑', label: 'Excluir', danger: true, done: 'na lixeira',
+          confirm: (n) => `${t('Mandar')} ${n} ${t(n === 1 ? 'compromisso' : 'compromissos')} ${t('para a lixeira')} (30 ${t('dias')})? ${t('Os que se repetem saem com todas as repetições.')}`,
+          run: async (ids) => { const ok = (await trashEvents(ids)).map((e) => e.id); return { ok, failed: ids.filter((x) => !ok.includes(x)).map((id) => ({ id, error: t('não encontrado') })) }; },
+          undo: (ids) => restoreEvents(ids) },
+      ],
+    });
 
     // ---------- Barra ----------
     const title = h('b', { class: 'ag-title' });
@@ -55,11 +78,13 @@ export default {
       title);
     const body = h('div', { class: 'ag-body' });
     const status = h('p', { class: 'ag-status muted', role: 'status' });
+    const selBtn = h('button', { title: 'Selecionar vários (só a agenda própria)', 'aria-pressed': 'false', onclick: () => { selecting = !selecting; sel.clear(); if (selecting) { view = 'list'; } render(); } }, '☑');
     ctx.actions.append(
+      selBtn,
       h('button', { title: 'Agendas, conta Google, links do Outlook/iCloud e importar .ics', onclick: () => manage() }, '⚙️'),
       h('button', { title: 'Novo compromisso', onclick: () => edit(null, { date: anchor }) }, '＋'),
     );
-    el.append(h('div', { class: 'ag-bar' }, nav, seg), body, status);
+    el.append(h('div', { class: 'ag-bar' }, nav, seg), bulk.el, body, status);
 
     function move(dir) {
       if (view === 'day') anchor = addDays(anchor, dir);
@@ -69,7 +94,13 @@ export default {
     }
 
     // ---------- Itens ----------
-    const chip = (o, { time = true } = {}) => h('button', {
+    const chip = (o, opts = {}) => {
+      if (!selecting || view !== 'list') return chipBtn(o, opts);
+      if (o.calendar.id !== LOCAL_CAL) return h('div', { class: 'ag-pickrow off', title: t('Agendas do Google e por link: exclua no próprio serviço.') }, chipBtn(o, opts));
+      if (!shownIds.includes(o.ev.id)) shownIds.push(o.ev.id);
+      return h('div', { class: 'ag-pickrow' + (sel.has(o.ev.id) ? ' picked' : '') }, pickBox(sel, o.ev.id, { order: () => shownIds, onChange: render }), chipBtn(o, opts));
+    };
+    const chipBtn = (o, { time = true } = {}) => h('button', {
       class: 'ag-ev' + (o.calendar.id === LOCAL_CAL ? '' : ' ext'), type: 'button', style: `--c:${o.calendar.color || COLORS[0]}`,
       title: [o.ev.title, o.ev.location, o.calendar.name].filter(Boolean).join(' · '),
       onclick: () => open(o),
@@ -96,6 +127,11 @@ export default {
 
     function render() {
       if (!cal) return;
+      if (selecting && view !== 'list') selecting = false;
+      shownIds = [];
+      selBtn.classList.toggle('sel', selecting);
+      selBtn.setAttribute('aria-pressed', String(selecting));
+      bulk.el.hidden = !selecting;
       seg.querySelectorAll('button').forEach((b) => b.classList.toggle('sel', b.dataset.v === view));
       el.dataset.view = view;
       body.replaceChildren();
@@ -107,6 +143,7 @@ export default {
         const days = [...map].filter(([, l]) => l.length);
         if (!days.length) body.append(h('p', { class: 'empty' }, '📅 Nada marcado nos próximos dias. Toque em ＋ para criar, ou em ⚙️ para trazer o Google Agenda.'));
         for (const [d, l] of days) body.append(dayBlock(d, l));
+        if (selecting) bulk.paint();
       } else if (view === 'day') {
         title.textContent = fmtDay(anchor);
         const occ = eventsBetween(cal, dayStart(anchor), dayStart(addDays(anchor, 1)));
@@ -370,7 +407,7 @@ export default {
     const reload = async () => { cal = await loadCalendar(); render(); };
     const onStore = (changes, area) => { if (area === 'local' && (changes[CAL_KEY] || changes[CAL_CACHE_KEY])) reload(); };
     chrome.storage.onChanged.addListener(onStore);
-    ctx.onCleanup(() => chrome.storage.onChanged.removeListener(onStore));
+    ctx.onCleanup(() => { chrome.storage.onChanged.removeListener(onStore); bulk.destroy(); });
     ctx.every(60_000, render); // "agora" anda; eventos passados saem de "Próximos"
     reload().then(() => refreshFeeds().catch(() => {}));
     return {};

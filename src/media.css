@@ -27,7 +27,9 @@ nav.tabs button[aria-selected="true"] { background: var(--tint-2, var(--tint-1))
 .thumb { position: relative; aspect-ratio: 4 / 3; background: var(--tint-1); display: grid; place-items: center; overflow: hidden; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .thumb .big { font-size: 44px; opacity: .85; }
-.thumb .pick { position: absolute; top: 8px; left: 8px; width: 18px; height: 18px; }
+.thumb .pick, .thumb .bulk-pick { position: absolute; top: 8px; left: 8px; width: 20px; height: 20px; z-index: 2; }
+.card.trashed { opacity: .85; }
+.card.trashed .thumb img { filter: grayscale(.6); }
 .thumb .kind { position: absolute; top: 8px; right: 8px; background: var(--surface); border-radius: 999px; padding: 1px 8px; font-size: var(--fs-xs, 12px); border: 1px solid var(--border); }
 .body { padding: 10px 12px 6px; display: grid; gap: 4px; min-width: 0; }
 .body b { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

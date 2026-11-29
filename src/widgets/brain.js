@@ -9,6 +9,9 @@ import {
 import { hostOf } from '../lib/store.js';
 import { SOURCE_KINDS, sourceMeta, linkedItems, listSources, projectsOf, uncitedLinks, isSource } from '../lib/sources.js';
 import { pickSourceFile } from '../lib/source-files.js';
+import { selection } from '../lib/bulk.js';
+import { bulkBar, analyzeAction } from './bulk-ui.js';
+import { addItem } from '../lib/brain.js';
 
 const FILTERS = [
   ['all', 'Tudo'], ['sources', '📚 Fontes'], ['note', '📝 Notas'], ['task', '☑️ Tarefas'], ['clip', '✂️ Trechos'], ['page', '🔖 Páginas'], ['idea', '💡 Ideias'], ['image', '🖼️ Imagens'], ['media', '🎬 Mídia'], ['pinned', '📌'], ['trash', '🗑'],
@@ -27,7 +30,7 @@ export function itemRow(it, ctx, { checkbox = false, select = null, semantic = f
   }
   let lead;
   if (select) {
-    lead = h('input', { type: 'checkbox', class: 'sel-box', checked: select.has(it.id), onclick: (e) => e.stopPropagation(), onchange: (e) => select.toggle(it.id, e.target.checked) });
+    lead = h('input', { type: 'checkbox', class: 'sel-box bulk-pick', checked: select.has(it.id), 'aria-label': t('Selecionar'), onclick: (e) => { e.stopPropagation(); select.toggle(it.id, e.target.checked, e.shiftKey); } });
   } else if (checkbox) {
     lead = h('input', { type: 'checkbox', checked: it.done, onclick: (e) => e.stopPropagation(), onchange: (e) => updateItem(it.id, { done: e.target.checked }) });
   } else {
@@ -52,7 +55,7 @@ export function itemRow(it, ctx, { checkbox = false, select = null, semantic = f
   }
   return h('div', {
     class: 'item' + (it.done ? ' done' : '') + (select?.has(it.id) ? ' picked' : ''),
-    onclick: () => (select ? select.toggle(it.id) : it.deletedAt ? null : ctx.openItem(it)),
+    onclick: (e) => (select ? select.toggle(it.id, undefined, e.shiftKey) : it.deletedAt ? null : ctx.openItem(it)),
   },
   lead,
   h('div', { class: 'body' },
@@ -77,11 +80,56 @@ export default {
     let srcKind = '';
     let srcProject = '';
     let semTimer;
-    const picked = new Set();
+    const picked = selection(); // seleção múltipla compartilhada (0.9.3.4)
     const select = {
       has: (id) => picked.has(id),
-      toggle: (id, on) => { (on ?? !picked.has(id)) ? picked.add(id) : picked.delete(id); render(); },
+      toggle: (id, on, range = false) => { picked.toggle(id, { on: on ?? !picked.has(id), range, order: visible().map((i) => i.id) }); render(); },
     };
+    const byIds = (ids) => { const set = new Set(ids); return ctx.items.filter((i) => set.has(i.id)); };
+    const bulk = bulkBar({
+      sel: picked, noun: 'itens', toast: ctx.toast,
+      visible: () => visible().map((i) => i.id),
+      onChange: () => render(),
+      onClose: () => { selecting = false; render(); },
+      actions: [
+        { icon: '✓', label: 'Concluir', done: 'concluído(s)', each: (id) => updateItem(id, { done: true }).then((r) => !!r) },
+        { icon: '📌', label: 'Fixar', done: 'atualizado(s)', title: 'Fixa os selecionados (ou desafixa, se todos já estão fixados)',
+          run: async (ids) => { const its = byIds(ids); const pin = !its.every((i) => i.pinned); let ok = []; for (const i of its) if (await updateItem(i.id, { pinned: pin })) ok.push(i.id); return { ok, failed: ids.filter((x) => !ok.includes(x)).map((id) => ({ id, error: 'não encontrado' })) }; } },
+        { icon: '#️⃣', label: 'Tag', done: 'com a tag', run: async (ids) => {
+          const tag = prompt(t('Adicionar qual tag aos itens selecionados?'));
+          if (!tag) return { ok: [], failed: [] };
+          const tg = tag.trim().replace(/^#/, '').toLowerCase();
+          const ok = [];
+          for (const it of byIds(ids)) if (await updateItem(it.id, { tags: [...new Set([...(it.tags || []), tg])] })) ok.push(it.id);
+          return { ok, failed: [] };
+        } },
+        { icon: '📁', label: 'Projeto', done: 'no projeto', hidden: () => filter !== 'sources', title: 'Mover as fontes selecionadas para um projeto', run: async (ids) => {
+          const name = prompt(t('Mover para qual projeto? (vazio = sem projeto)'), srcProject && srcProject !== '-' ? srcProject : '');
+          if (name == null) return { ok: [], failed: [] };
+          const ok = [];
+          for (const it of byIds(ids)) if (await updateItem(it.id, { src: { ...(it.src || {}), project: name.trim().slice(0, 80) } })) ok.push(it.id);
+          return { ok, failed: [] };
+        } },
+        { icon: '⬇', label: '.md', keep: true, silent: true, title: 'Baixar os selecionados em Markdown', run: async (ids) => {
+          const md = toMarkdown(byIds(ids));
+          const a = h('a', { href: URL.createObjectURL(new Blob([md], { type: 'text/markdown' })), download: `neurotab-selecao-${new Date().toISOString().slice(0, 10)}.md` });
+          a.click();
+        } },
+        analyzeAction({
+          getSettings: () => ctx.settings, toast: ctx.toast,
+          entries: async (ids) => byIds(ids).map((i) => ({ title: displayTitle(i), text: i.text || i.summary || i.url || '', meta: [TYPES[i.type]?.label, i.url && hostOf(i.url), i.tags?.length && '#' + i.tags.join(' #')].filter(Boolean).join(' · ') })),
+          onSaveNote: (text, ents) => addItem({ type: 'note', title: `${t('Análise de')} ${ents.length} ${t('itens')}`, text, tags: ['analise'] }),
+        }),
+        { icon: '🗑', label: 'Excluir', danger: true, done: 'na lixeira',
+          confirm: (n) => {
+            const its = byIds(picked.ids());
+            const linked = its.filter(isSource).reduce((a, s) => a + linkedItems(s, ctx.items).filter((x) => !picked.has(x.id)).length, 0);
+            return `${t('Mandar')} ${n} ${t(n === 1 ? 'item' : 'itens')} ${t('para a lixeira')} (${TRASH_DAYS} ${t('dias')})?${linked ? `\n\n${linked} ${t('trechos e notas citam essas fontes; eles ficam no cérebro.')}` : ''}`;
+          },
+          run: async (ids) => { const moved = await trashItems(ids); const ok = moved.map((m) => m.id); return { ok, failed: ids.filter((x) => !ok.includes(x)).map((id) => ({ id, error: 'não encontrado' })) }; },
+          undo: (ids) => restoreFromTrash(ids) },
+      ],
+    });
 
     const search = h('input', { type: 'search', placeholder: 'Buscar no cérebro…' });
     const chips = FILTERS.map(([k, label]) => h('button', { class: 'chip' + (k === filter ? ' sel' : ''), type: 'button', title: k === 'trash' ? `Lixeira (${TRASH_DAYS} dias)` : k === 'pinned' ? 'Fixados' : null, onclick: () => setFilter(k) }, label));
@@ -109,7 +157,7 @@ export default {
       projSel.value = srcProject;
     };
     const list = h('div', { class: 'items' });
-    const selBtn = h('button', { title: 'Selecionar vários', onclick: () => { selecting = !selecting; picked.clear(); render(); } }, '☑');
+    const selBtn = h('button', { title: 'Selecionar vários', 'aria-pressed': 'false', onclick: () => { selecting = !selecting; picked.clear(); render(); } }, '☑');
     ctx.actions.append(selBtn, h('button', { title: 'Nova nota', onclick: () => ctx.newItem({}) }, '＋'));
     search.addEventListener('input', () => { q = search.value; limit = 25; render(); askSemantic(); });
 
@@ -131,7 +179,7 @@ export default {
     }
 
     function setFilter(k) {
-      if ((k === 'trash') !== (filter === 'trash')) selecting = false;
+      if ((k === 'trash') !== (filter === 'trash')) selecting = false; // a lixeira tem a barra dela
       filter = k;
       limit = 25;
       picked.clear();
@@ -165,11 +213,14 @@ export default {
       const inTrash = filter === 'trash';
       bar.hidden = !(selecting || inTrash);
       selBtn.classList.toggle('sel', selecting);
+      selBtn.setAttribute('aria-pressed', String(selecting));
       if (bar.hidden) return;
       const n = picked.size;
-      const ids = () => [...picked];
-      const all = h('button', { class: 'chip', onclick: () => { if (picked.size === arr.length) picked.clear(); else arr.forEach((i) => picked.add(i.id)); render(); } }, picked.size && picked.size === arr.length ? 'Nenhum' : 'Todos');
+      const ids = () => picked.ids();
       if (inTrash) {
+        picked.keepOnly(arr.map((i) => i.id));
+        const all = h('button', { class: 'chip', onclick: () => { if (picked.allOn(arr.map((i) => i.id))) picked.clear(); else picked.all(arr.map((i) => i.id)); render(); } }, picked.allOn(arr.map((i) => i.id)) ? t('Desmarcar todos') : `${t('Selecionar os')} ${arr.length} ${t('visíveis')}`);
+        bar.className = 'sel-bar';
         bar.replaceChildren(
           h('span', { class: 'muted' }, `🗑 Itens apagados ficam ${TRASH_DAYS} dias aqui.`),
           h('span', { class: 'grow' }),
@@ -177,7 +228,7 @@ export default {
           h('button', { class: 'chip', disabled: !n, onclick: async () => { const c = await restoreFromTrash(ids()); picked.clear(); trash = await loadTrash(); ctx.toast(`${c} item(ns) restaurado(s)`); render(); } }, `↩ Restaurar${n ? ` (${n})` : ''}`),
           h('button', { class: 'chip danger', disabled: !trash.length, onclick: async () => {
             const target = n ? ids() : null;
-            if (!confirm(target ? `Apagar definitivamente ${n} item(ns)?` : `Esvaziar a lixeira (${trash.length} itens)? Não dá para desfazer.`)) return;
+            if (!confirm(target ? `Apagar definitivamente ${n} item(ns)? Não dá para desfazer.` : `Esvaziar a lixeira (${trash.length} itens)? Não dá para desfazer.`)) return;
             await purgeTrash(target);
             picked.clear();
             trash = await loadTrash();
@@ -185,29 +236,9 @@ export default {
           } }, n ? `Apagar de vez (${n})` : 'Esvaziar lixeira'));
         return;
       }
-      bar.replaceChildren(
-        h('span', { class: 'muted' }, n ? `${n} selecionado(s)` : 'Toque nos itens para selecionar'),
-        h('span', { class: 'grow' }),
-        all,
-        h('button', { class: 'chip', disabled: !n, onclick: async () => { for (const id of ids()) await updateItem(id, { done: true }); ctx.toast('Marcados como concluídos'); } }, '✓ Concluir'),
-        h('button', { class: 'chip', disabled: !n, onclick: async () => {
-          const tag = prompt('Adicionar qual tag aos itens selecionados?');
-          if (!tag) return;
-          const t = tag.trim().replace(/^#/, '').toLowerCase();
-          for (const it of ctx.items.filter((i) => picked.has(i.id))) await updateItem(it.id, { tags: [...new Set([...(it.tags || []), t])] });
-          ctx.toast(`Tag #${t} adicionada`);
-        } }, '#️⃣ Tag'),
-        h('button', { class: 'chip', disabled: !n, onclick: () => {
-          const md = toMarkdown(ctx.items.filter((i) => picked.has(i.id)));
-          const a = h('a', { href: URL.createObjectURL(new Blob([md], { type: 'text/markdown' })), download: `neurotab-selecao-${new Date().toISOString().slice(0, 10)}.md` });
-          a.click();
-        } }, '⬇ .md'),
-        h('button', { class: 'chip danger', disabled: !n, onclick: async () => {
-          const moved = await trashItems(ids());
-          picked.clear();
-          ctx.toast(`${moved.length} item(ns) na lixeira`, 'Desfazer', () => restoreFromTrash(moved.map((m) => m.id)));
-        } }, '🗑 Excluir'),
-        h('button', { class: 'chip', onclick: () => { selecting = false; picked.clear(); render(); } }, 'Fechar'));
+      bar.className = '';
+      bar.replaceChildren(bulk.el);
+      bulk.paint();
     }
 
     function render() {
@@ -241,10 +272,11 @@ export default {
     }
 
     el.append(search, h('div', { class: 'toolbar' }, ...chips), srcBar, bar, list);
+    ctx.onCleanup?.(() => bulk.destroy());
     render();
     const off = ctx.on('brain', async () => {
       if (filter === 'trash') trash = await loadTrash();
-      for (const id of [...picked]) if (!(filter === 'trash' ? trash : ctx.items).some((i) => i.id === id)) picked.delete(id);
+      picked.keepOnly((filter === 'trash' ? trash : ctx.items).map((i) => i.id));
       sem = null;
       if (filter === 'sources') paintProjects();
       render();

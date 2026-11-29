@@ -28,6 +28,7 @@ import { applyLook, themeOf, THEMES } from './lib/theme.js';
 import { setupLook, refreshLook } from './options-look.js';
 import { setupMediaSave } from './options-media.js';
 import { setupPhone } from './options-phone.js';
+import { setupTrash, setupLinksManager } from './options-trash.js';
 import { setupStorage } from './options-storage.js';
 import { setupDatahub } from './options-datahub.js';
 import { setupKeysAndPages } from './options-keys.js';
@@ -36,6 +37,7 @@ import { setupMenuOptions } from './options-menu.js';
 import { icon, startIconizer } from './lib/icons.js';
 import { configureSpeech, deviceLangFor, deviceStatus, deviceSupported, installDevice, currentEngine, speechAvailable, ENGINE_ERRORS, WHISPER_PRESETS, encodeWav, transcribeRequest } from './lib/speech-engine.js';
 
+let linksManager = null;
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 let data;
@@ -70,6 +72,8 @@ async function init() {
   setupLook({ data: () => data, toast, afterTheme: () => paintThemePicker() });
   setupMediaSave({ data: () => data, toast });
   setupPhone({ toast });
+  setupTrash({ data: () => data, save: (d) => saveData(d), toast });
+  linksManager = setupLinksManager({ data: () => data, save: (d) => saveData(d), toast });
   setupStorage({ data: () => data });
   setupDatahub({ data: () => data, toast });
   setupKeysAndPages({ data: () => data, toast });
@@ -83,7 +87,7 @@ async function init() {
   startIconizer();
 
   chrome.storage.onChanged.addListener(async (c, area) => {
-    if (area === 'local' && c[DATA_KEY]) { data = await loadData(); applyLook(data.settings); paintThemePicker(); fillSettings(); showStats(); renderPlaces(); refreshLook(); repaintAi(); }
+    if (area === 'local' && c[DATA_KEY]) { data = await loadData(); applyLook(data.settings); paintThemePicker(); fillSettings(); showStats(); renderPlaces(); refreshLook(); repaintAi(); linksManager?.paint(); }
   });
 }
 

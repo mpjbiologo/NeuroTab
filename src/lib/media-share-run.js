@@ -7,9 +7,10 @@ import { saveCapture, MAX_IMAGE_BYTES } from './captures.js';
 import { clipConfig } from './clipboard.js';
 import { shareConfig } from './clipboard-share.js';
 import { me } from './clipboard-sync.js';
+import { inbox, saveInbox, patchInbox } from './media-inbox.js';
 import { ponteDl } from './media-dl-run.js';
 import {
-  filesOf, entryKey, lanMediaEntries, mediaPayload, cleanMediaPayload, inboxEntries, INBOX_KEY, INBOX_MAX, SHARED_KEY, RECEIVED_DIR, baseName,
+  filesOf, entryKey, lanMediaEntries, mediaPayload, cleanMediaPayload, inboxEntries, SHARED_KEY, RECEIVED_DIR, baseName,
 } from './media-share.js';
 
 const area = () => chrome.storage.local;
@@ -98,15 +99,7 @@ export async function shareMedia(kind, id, { lan = null } = {}) {
 }
 
 // ---------- 📥 Do celular ----------
-export async function inbox() { return (await area().get(INBOX_KEY))[INBOX_KEY] || []; }
-async function saveInbox(list) { await area().set({ [INBOX_KEY]: list.slice(0, INBOX_MAX) }); }
-export async function patchInbox(id, patch) {
-  const list = await inbox();
-  const i = list.findIndex((x) => x.id === id);
-  if (i >= 0) { list[i] = { ...list[i], ...patch }; await saveInbox(list); }
-  return list[i];
-}
-export async function removeInbox(id) { await saveInbox((await inbox()).filter((x) => x.id !== id)); }
+export { inbox, patchInbox, removeInbox } from './media-inbox.js';
 
 /** Bytes de um arquivo que chegou do celular (a Ponte já gravou no disco). */
 export async function inboxBytes(entry, max = 500 * 1024 * 1024) {

@@ -6,6 +6,7 @@ import { zonedToUtc, wallParts, normTz, LOCAL_TZ, pad, ymd, parseYmd, addDays, w
 import { parseICS } from './ics.js';
 import { listCalendars, fetchEvents, insertEvent, patchEvent, removeEvent } from './gcal.js';
 
+import { trashStore } from './trash.js';
 export const CAL_KEY = 'nt_calendar'; // { calendars: [...], events: [...] }  (eventos da agenda local)
 export const CAL_CACHE_KEY = 'nt_calendar_cache'; // { [calId]: { events, fetchedAt } }  (agendas por link)
 export const LOCAL_CAL = 'local';
@@ -62,6 +63,34 @@ export async function deleteEvent(id, { occurrence } = {}) {
   } else cal.events = cal.events.filter((e) => e.id !== id);
   await saveCalendar(cal);
 }
+
+// ---------- Lixeira da agenda própria (0.9.3.4, #86) ----------
+// Só a agenda própria: as do Google e as por link são de outro lugar (excluir lá).
+export const CAL_TRASH_KEY = 'nt_calendar_trash';
+const calBin = () => trashStore(CAL_TRASH_KEY, { area: store, max: 1000 });
+export async function trashEvents(ids) {
+  const set = new Set(ids);
+  const cal = await loadCalendar();
+  const moved = cal.events.filter((e) => set.has(e.id));
+  if (!moved.length) return [];
+  await calBin().put(moved);
+  cal.events = cal.events.filter((e) => !set.has(e.id));
+  await saveCalendar(cal);
+  return moved;
+}
+export async function restoreEvents(ids) {
+  const back = (await calBin().take(ids)).map((e) => e.item);
+  if (back.length) {
+    const cal = await loadCalendar();
+    const have = new Set(cal.events.map((e) => e.id));
+    cal.events.push(...back.filter((e) => !have.has(e.id)));
+    await saveCalendar(cal);
+  }
+  return back;
+}
+export const calendarTrash = () => calBin().list();
+export const purgeCalendarTrash = (ids = null) => calBin().purge(ids);
+export const pruneCalendarTrash = (now) => calBin().prune(now);
 
 /** Deixa um evento coerente: datas, fim depois do início, fuso, título. */
 export function normalizeEvent(ev) {

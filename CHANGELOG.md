@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.9.3.4
+**Selecionar vários: excluir, organizar e analisar de uma vez, com lixeira em tudo.**
+
+- ☑ **Selecionar** em todas as listas: Meu cérebro, lembretes e tarefas, área de transferência, agenda própria, Biblioteca de mídias, atalhos (Configurações → Atalhos) e Finanças
+  - **Shift+clique** marca um intervalo; **Esc** ou **Cancelar** sai sem mudar nada
+  - "**Selecionar os N visíveis**" pega só o que o filtro e a busca mostram. O que ficou escondido sai da seleção, para nada sumir sem você ver
+  - Excluir pede confirmação com o número. Se algo falhar, a mensagem diz quantos deram certo, o motivo e oferece **Tentar de novo**
+- 🧩 **Ações de cada lista:** concluir, reabrir e "para amanhã" (lembretes); fixar, tag, mover para um projeto e baixar em Markdown (Meu cérebro); fixar, mandar para o celular e juntar numa nota (área de transferência); salvar e mandar para o celular (mídias); mover de grupo (atalhos); mudar a categoria (Finanças)
+- 🧠 **Analisar com o cérebro:** os selecionados vão para a IA para **resumir**, achar **temas e ligações**, listar **o que fazer** ou responder **uma pergunta**, citando [1], [2]. Só eles vão, e só quando você clica. O resultado pode virar nota
+- 🗑 **Lixeira de 30 dias em todos os módulos**, com Desfazer na hora:
+  - Imagens da biblioteca, área de transferência (segue o prazo do histórico), agenda, atalhos, Do celular e Finanças (dentro do cofre) ganharam lixeira, como o Meu cérebro já tinha
+  - Nova página **Configurações → Lixeira** com todas num lugar só: restaurar ou apagar de vez, um por um ou vários
+  - Aba **🗑 Lixeira** na Biblioteca de mídias e nas Finanças
+- 📄 Política de privacidade atualizada (a análise e a lixeira)
+
 ## v0.9.3.3
 **Celular só pela rede local: mais privacidade, menos caminhos.**
 
