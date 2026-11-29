@@ -35,10 +35,10 @@ export function addGridCard(w, idx) {
   if (!WIDGETS[w.id]) return;
   const parts = buildCard(w, idx);
   const { card, grip } = parts;
-  card.draggable = S.editing;
+  card.draggable = S.editing && !S.data.settings.layoutLock;
   applyWidgetSize(card, w);
   setupResize(card, grip, idx);
-  card.addEventListener('dragstart', (e) => { if (!S.editing || e.target !== card) return e.preventDefault(); S.drag = { type: 'widget', id: idx }; card.classList.add('dragging'); });
+  card.addEventListener('dragstart', (e) => { if (!S.editing || S.data.settings.layoutLock || e.target !== card) return e.preventDefault(); S.drag = { type: 'widget', id: idx }; card.classList.add('dragging'); });
   card.addEventListener('dragend', () => { S.drag = null; card.classList.remove('dragging'); clearDropMarks(); });
   card.addEventListener('dragover', (e) => { if (S.drag?.type === 'widget' && S.drag.id !== idx) { e.preventDefault(); card.classList.add('drop-target'); } });
   card.addEventListener('dragleave', () => card.classList.remove('drop-target'));

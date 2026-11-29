@@ -1,5 +1,6 @@
 // NeuroTab — Modo livre: widgets posicionados em qualquer lugar da tela (arrastar, redimensionar, camadas, encaixe).
 import { saveData } from '../lib/store.js';
+import { t } from '../lib/i18n.js';
 import { $, $$, h, toast } from '../lib/ui.js';
 import { WIDGETS } from '../widgets/index.js';
 import { bringToFront } from '../lib/window-manager.js';
@@ -208,6 +209,7 @@ function attachFree(frame, { handles, grip, fixedHeight, minW = 200, minH = 110,
   const box = $('#widgets');
   const begin = (e, mode) => {
     if (e.button !== 0) return;
+    if (isLocked()) return; // 🔒 layout travado: o conteúdo funciona, a posição e o tamanho não mudam
     if (frame.classList.contains('maximized')) return; // maximizado não se arrasta nem redimensiona
     if (mode === 'move' && e.target.closest('button, input, select, textarea, a, label, .wact, .wtools')) return;
     if (mode === 'move' && frame.classList.contains('free-fixed') && !S.editing) return;
@@ -393,9 +395,9 @@ export function applyWidgetSize(card, w) {
 }
 
 export function setupResize(card, grip, idx) {
-  grip.addEventListener('dblclick', () => setWidget(idx, { hpx: null }));
+  grip.addEventListener('dblclick', () => { if (!isLocked()) setWidget(idx, { hpx: null }); });
   grip.addEventListener('pointerdown', (e) => {
-    if (S.gridCols === 1) return;
+    if (S.gridCols === 1 || isLocked()) return;
     e.preventDefault();
     grip.setPointerCapture(e.pointerId);
     const box = $('#widgets');
@@ -444,6 +446,7 @@ export async function setWidget(idx, patch, silent) {
 }
 
 export async function removeWidget(idx) {
+  if (isLocked()) return;
   S.data.settings.widgets.splice(idx, 1);
   await saveWidgets();
   renderWidgets();
@@ -462,6 +465,37 @@ export function setEditing(on) {
     if (!S.barObserver && 'ResizeObserver' in window) { S.barObserver = new ResizeObserver(fit); S.barObserver.observe(bar); }
   }
   $('#editLayout').classList.toggle('on', on);
-  $$('.widget:not(.free-item)').forEach((w) => { w.draggable = on; });
+  $$('.widget:not(.free-item)').forEach((w) => { w.draggable = on && !isLocked(); });
   if (on) { renderLayoutPicker(); paintModeButtons(); }
+  paintLock();
+}
+
+// ---------- 🔒 Travar o layout (0.9.3.5, #87) ----------
+export const isLocked = () => !!S.data?.settings?.layoutLock;
+/** Botão da barra, aviso no ícone 🧩 e o que fica desligado com o layout travado. */
+export function paintLock() {
+  const on = isLocked();
+  document.body.classList.toggle('layout-locked', on);
+  const b = $('#layoutLock');
+  if (b) {
+    b.textContent = t(on ? '🔒 Travado' : '🔓 Travar');
+    b.setAttribute('aria-pressed', String(on));
+    b.title = t(on ? 'Layout travado: nada se move nem muda de tamanho. Clique para destravar.' : 'Travar o layout para não mover nem redimensionar nada sem querer');
+    b.classList.toggle('on', on);
+  }
+  for (const id of ['modeGrid', 'modeAuto', 'modeFree', 'rearrange', 'addWidget']) { const el = $('#' + id); if (el) el.disabled = on; }
+  $$('#pageEdit button').forEach((x) => { x.disabled = on; });
+  const lockHint = $('#lockHint');
+  if (lockHint) lockHint.hidden = !on || !S.editing;
+  const ed = $('#editLayout');
+  if (ed) { ed.classList.toggle('locked', on); ed.title = t(on ? 'Organizar widgets (layout travado 🔒)' : 'Organizar widgets'); }
+  $$('.widget:not(.free-item)').forEach((w) => { w.draggable = S.editing && !on; });
+}
+export async function setLocked(on) {
+  const s = S.data.settings;
+  s.layoutLock = !!on;
+  const cur = s.layouts.find((l) => l.id === s.activeLayout);
+  if (cur) cur.locked = !!on; // vale para o layout salvo que está aberto
+  await saveWidgets();
+  paintLock();
 }

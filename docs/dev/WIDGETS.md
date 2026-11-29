@@ -1,6 +1,6 @@
 # Contrato dos widgets
 
-Cada widget é um arquivo em `src/widgets/` registrado em `src/widgets/index.js`. Ele **não importa** módulos da nova aba (`src/newtab/*`): tudo o que precisa chega pelo `ctx`. Bibliotecas de `src/lib/` podem ser importadas à vontade.
+Cada widget é um arquivo em `src/widgets/` registrado em `src/widgets/index.js` e com uma linha em `src/widgets/catalog.js` (categoria, palavras para a busca, prévia em texto e o que precisa: aparece na galeria ＋ Widget; um teste confere que todo widget está lá). Ele **não importa** módulos da nova aba (`src/newtab/*`): tudo o que precisa chega pelo `ctx`. Bibliotecas de `src/lib/` podem ser importadas à vontade.
 
 ## Definição
 
@@ -95,3 +95,9 @@ A nova aba junta as respostas (`ctx.brainExtras(pergunta)`) e envia à IA junto 
 ## Lógica de domínio fora da tela
 
 Regras que o cérebro, a voz ou o NeuroPilot (v0.9) também usam ficam em `src/lib/`, com testes de unidade, e o widget só as exibe. Exemplos: `lib/places.js` (mapas), `lib/weather.js` (clima), `lib/brain.js` (itens), `lib/wake-word.js` (voz), `lib/layout-geometry.js` (painel).
+
+
+## Layout travado (0.9.3.5)
+`settings.layoutLock` (e `locked` em cada layout salvo). Com ele ligado, `src/newtab/free.js` ignora arrastar e redimensionar
+(`isLocked()` em `attachFree`, `setupResize` e `removeWidget`), a grade não deixa arrastar e o CSS (`body.layout-locked`) esconde
+alças e botões de tamanho. O widget em si não precisa fazer nada: o conteúdo continua funcionando.

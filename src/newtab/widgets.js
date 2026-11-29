@@ -6,7 +6,7 @@ import { S, bus, heroEl, omniEl } from './state.js';
 import { createScope } from '../lib/widget-scope.js';
 import { windowButtons, restoreMax } from './wincontrols.js';
 import { ctx } from './context.js';
-import { paintModeButtons, removeWidget, renderFree, setWidget } from './free.js';
+import { paintModeButtons, removeWidget, renderFree, setWidget, paintLock } from './free.js';
 import { pageMenu } from './pages.js';
 import { renderGrid } from './grid.js';
 
@@ -85,6 +85,7 @@ export function renderWidgets() {
   document.body.classList.toggle('free', free);
   document.body.classList.toggle('auto-layout', !free && isAuto());
   if (S.editing) paintModeButtons();
+  paintLock();
   if (free) renderFree();
   else renderGrid();
   bus.emit('widgets.rendered'); // o Modo Clean leva a busca de volta para o lugar dele
