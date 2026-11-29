@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.9.3.5
+**Layout travado e uma galeria de widgets de verdade.**
+
+- 🔒 **Travar o layout**, na barra de organizar (🧩):
+  - Com o layout travado, nada se move, arrasta ou muda de tamanho sem querer, nem no modo Livre. Somem as alças e os botões de tamanho e de remover
+  - Os widgets continuam funcionando normalmente: escrever, marcar, abrir, minimizar
+  - Um 🔒 no botão 🧩 mostra que está travado; destrava na própria barra, com um clique
+  - Vale **por layout salvo**: o "Trabalho" pode ficar travado e o "Casa" solto
+- ➕ **Galeria nova do ＋ Widget**:
+  - **Busca** por nome, para que serve, categoria ou palavras ("pomodoro", "gmail", "cotações"); Enter adiciona o primeiro
+  - **Categorias:** Meu dia, Conhecimento, Informação, Ferramentas e Bem-estar e finanças, mais "Na tela"
+  - **Cartões** com ícone, descrição, uma **prévia** do que aparece e **o que o widget precisa** (permissão, conta, IA ou internet). Nada é pedido só por adicionar
+  - Mostra o que **já está na tela**, com **Remover** ali mesmo
+  - Uma coluna no celular, sem ocupar a tela toda no computador
+
 ## v0.9.3.4
 **Selecionar vários: excluir, organizar e analisar de uma vez, com lixeira em tudo.**
 

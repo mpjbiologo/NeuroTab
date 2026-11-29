@@ -71,7 +71,7 @@ test('páginas: criar, trocar (pontinhos, setas, teclado, deslizar, voz), mover 
     await p.locator('#widgets .widget').first().waitFor({ state: 'detached' }); // página nova, vazia
     // adicionar um widget nesta página
     await p.click('#addWidget');
-    await p.locator('#widgetList button', { hasText: 'Agenda' }).first().click();
+    await p.locator('#widgetList .wcard[data-id=agenda] button:has-text("Adicionar")').click();
     await p.locator('#widgets .widget[data-id=agenda]').waitFor();
     await p.click('#doneEdit');
     // pontinhos

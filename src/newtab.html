@@ -71,7 +71,9 @@
     </span>
     <button id="rearrange" class="btn" title="Organizar em linhas simétricas (dá para mover depois)" hidden>✨ Organizar</button>
     <span id="pageEdit" class="page-edit" role="group" aria-label="Páginas"></span>
+    <span id="lockHint" class="lock-hint" hidden>🔒 Destrave para mover, redimensionar ou adicionar</span>
     <span class="grow"></span>
+    <button id="layoutLock" class="btn" aria-pressed="false" title="Travar o layout para não mover nem redimensionar nada sem querer">🔓 Travar</button>
     <select id="layoutSel" class="layout-sel" title="Layouts salvos"></select>
     <button id="layoutSave" class="btn" title="Salvar estes widgets como um layout">💾 Salvar layout</button>
     <button id="layoutDel" class="btn danger" title="Excluir layout" hidden>🗑</button>
@@ -188,11 +190,16 @@
   </dialog>
 
   <!-- Escolher widget -->
-  <dialog id="widgetDlg" class="dlg">
+  <dialog id="widgetDlg" class="dlg widget-dlg" aria-labelledby="widgetDlgTitle">
     <form method="dialog">
-      <h2>Adicionar widget</h2>
-      <div id="widgetList" class="widget-list"></div>
-      <div class="actions"><button value="cancel" class="btn">Fechar</button></div>
+      <div class="wpick-top">
+        <h2 id="widgetDlgTitle">Adicionar widget</h2>
+        <input id="widgetSearch" type="search" placeholder="Buscar por nome, para que serve ou categoria" aria-label="Buscar widgets" autocomplete="off">
+      </div>
+      <div id="widgetCats" class="wpick-cats" role="group" aria-label="Categorias"></div>
+      <p id="widgetLockNote" class="hint" hidden>🔒 O layout está travado: destrave na barra de organizar para adicionar ou remover.</p>
+      <div id="widgetList" class="wpick-list"></div>
+      <div class="actions"><small class="muted">Nada é pedido só por adicionar: permissões e contas só quando você usar.</small><button value="cancel" class="btn">Fechar</button></div>
     </form>
   </dialog>
 

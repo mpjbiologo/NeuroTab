@@ -156,7 +156,8 @@ export const DEFAULT_SETTINGS = {
   // Layouts salvos
   layoutMode: 'grid', // grid | auto (linhas simétricas, 0.9.2.2) | free
   freeFixed: {}, // posições do relógio e da busca no modo livre
-  layouts: [], // [{ id, name, widgets, mode, freeFixed }]
+  layouts: [], // [{ id, name, widgets, mode, freeFixed, locked }]
+  layoutLock: false, // 🔒 layout travado (0.9.3.5): nada se move nem muda de tamanho; vale por layout salvo
   activeLayout: '',
   // Atualizações
   checkUpdates: true,
