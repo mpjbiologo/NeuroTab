@@ -14,6 +14,8 @@ import { parseMoneyPhrase } from './finance/phrases.js';
 const FIN_ASK = /^(quanto (eu )?(ja )?(gastei|recebi)|meus gastos|minhas financas|como (estao|andam) (minhas|as) financas|resumo (das|de) financas|how much (did|have) i (spend|spent)|my (spending|finances)|cuanto (he )?gaste|mis (gastos|finanzas))\b/;
 
 const strip = (s, re) => s.replace(re, '').trim();
+// Pesquisa na web: pelo buscador padrão do navegador quando a tela oferece (api.search); senão, por endereço.
+const webSearch = (api, q) => (api.search ? api.search(q) : api.open(api.searchUrl(q)));
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 // ---------- Números por extenso (para durações) ----------
@@ -292,7 +294,7 @@ export async function runCommand(raw, api, lang = 'pt', opts = {}) {
 
   // Pesquisa
   if (L.search.test(t)) {
-    api.open(api.searchUrl(strip(text, L.searchStrip)));
+    webSearch(api, strip(text, L.searchStrip));
     return { reply: 'Pesquisando.' };
   }
 
@@ -333,7 +335,7 @@ export async function runCommand(raw, api, lang = 'pt', opts = {}) {
     }
   }
 
-  api.open(api.searchUrl(text));
+  webSearch(api, text);
   return { reply: `Pesquisando "${text}".` };
 }
 
@@ -367,7 +369,7 @@ function doOpen(api, target, L) {
     api.open(url);
     return { reply: `Abrindo ${hostOf(url)}.` };
   }
-  api.open(api.searchUrl(target + L.officialSite));
+  webSearch(api, target + L.officialSite);
   return { reply: `Não encontrei "${target}" nos atalhos. Pesquisando.` };
 }
 
@@ -396,7 +398,7 @@ async function runIntent(it, api, text, L) {
     case 'pomodoro': await startPomo(); return { reply: 'Pomodoro iniciado. Bom foco!' };
     case 'stop': await stopSound(); return { reply: 'Som parado.' };
     case 'open': return s(it.target) ? doOpen(api, s(it.target), L) : null;
-    case 'search': api.open(api.searchUrl(s(it.query) || text)); return { reply: 'Pesquisando.' };
+    case 'search': webSearch(api, s(it.query) || text); return { reply: 'Pesquisando.' };
     case 'route': {
       const r = api.routeTo?.(s(it.target));
       if (r) return { reply: r };

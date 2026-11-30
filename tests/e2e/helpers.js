@@ -68,16 +68,17 @@ async function mockNetwork(ctx, { ai } = {}) {
     return r.fulfill({ json: { candidates: [{ content: { parts: [{ text }] } }] }, headers: CORS });
   });
   // Pacotes de idioma do leitor de texto: servidos da cópia em node_modules (devDependencies).
-  await ctx.route(/cdn\.jsdelivr\.net\/npm\/@tesseract\.js-data\//, (r) => {
-    const m = r.request().url().match(/@tesseract\.js-data\/(\w+)@[\d.]+\/(.+)$/);
-    const file = m && join(EXT, 'node_modules/@tesseract.js-data', m[1], m[2]);
+  // (o mesmo arquivo do repositório naptha/tessdata no GitHub, de onde a extensão baixa desde a 0.9.3.6)
+  await ctx.route(/raw\.githubusercontent\.com\/naptha\/tessdata\/gh-pages\/4\.0\.0_best_int\//, (r) => {
+    const m = r.request().url().match(/4\.0\.0_best_int\/(\w+)\.(traineddata(?:\.gz)?)$/);
+    const file = m && join(EXT, 'node_modules/@tesseract.js-data', m[1], '4.0.0_best_int', `${m[1]}.${m[2]}`);
     if (!file || !existsSync(file)) return r.fulfill({ status: 404, headers: CORS, body: '' });
     return r.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'application/octet-stream' }, body: readFileSync(file) });
   });
   // Qualquer outro endereço externo responde vazio (sem internet nos testes).
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => {
     const u = r.request().url();
-    if (/generativelanguage|open-meteo|@tesseract\.js-data/.test(u)) return r.fallback();
+    if (/generativelanguage|open-meteo|naptha\/tessdata/.test(u)) return r.fallback();
     return r.fulfill({ json: {}, headers: CORS });
   });
   return calls;

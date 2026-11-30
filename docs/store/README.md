@@ -131,6 +131,7 @@ Privacidad: sin cuenta, sin servidor, sin analítica. Tus datos se quedan en el 
 | favicon | Shows site icons for shortcuts. |
 | alarms | Fires reminders, alarms, timers and pomodoro, and the periodic update check. |
 | notifications | Shows reminder, alarm and timer notifications. |
+| search | Sends web searches to the user's default search engine (chrome.search.query), respecting the browser's settings. |
 | offscreen | Plays the alarm/timer sound from the background. |
 | topSites, sessions, tabs (optional) | "Browsing" widget: most-visited sites and recently closed tabs. Requested only when the user enables the widget. |
 | Host: open-meteo.com | Weather and city search. |

@@ -57,7 +57,7 @@ Política de privacidade: https://mpjbiologo.github.io/NeuroTab/privacy.html
 ### Single purpose (finalidade única)
 
 ```
-NeuroTab replaces the browser's new tab page with a personal dashboard: speed-dial shortcuts, notes, tasks and reminders, with optional widgets and an optional AI assistant (using the user's own API key) that searches and summarizes the user's own notes. Every feature lives on the new tab page or saves content to it.
+NeuroTab replaces the browser's new tab page with a personal dashboard: speed-dial shortcuts, notes, tasks and reminders, with optional widgets and an optional AI assistant (using the user's own API key) that searches and summarizes the user's own notes. Every feature lives on the new tab page or saves content to it. The search box does not provide its own search experience: web searches are handed to the user's default search engine through the Chrome Search API (chrome.search.query), so the browser's search settings are always respected.
 ```
 
 ### Permission justification (uma caixa por permissão)
@@ -73,6 +73,7 @@ NeuroTab replaces the browser's new tab page with a personal dashboard: speed-di
 | alarms | Fires the user's reminders, alarms, timers and pomodoro sessions, and a daily check for a new version (notice only). |
 | notifications | Shows the user's reminder, alarm and timer notifications. |
 | offscreen | Plays the alarm/timer sound from the background when the new tab is not open. |
+| search | Web searches typed in the new tab bar, said by voice or chosen in the right-click menu are sent to the user's default search engine with chrome.search.query, respecting the browser's search settings. The extension does not choose or change the search engine. |
 | Host permission | open-meteo.com: weather widget and city search. api.github.com: shows a notice when a new version exists (it never downloads code). All other hosts are optional and requested at runtime only when the user turns on the related feature: quotes widget (awesomeapi.com.br, brapi.dev), traffic address search (nominatim.openstreetmap.org), routes drawn inside the traffic widget (routing.openstreetmap.de, valhalla1.openstreetmap.de, router.project-osrm.org — free OpenStreetMap routers, tried in order), Bing/NASA background photos, the AI provider the user configures (Gemini, OpenAI, Anthropic, OpenRouter, local Ollama) and https://*/* for an RSS feed or a custom AI endpoint the user adds, or to save an image from a site. The user can revoke them in Settings > Permissions. |
 
 As permissões opcionais **topSites**, **sessions** e **tabs** também têm caixa própria:
@@ -90,7 +91,7 @@ As permissões opcionais **topSites**, **sessions** e **tabs** também têm caix
 Justificativa (se pedir):
 
 ```
-All JavaScript is included in the package. The extension does not load or eval external scripts; network requests only fetch data (weather, quotes, RSS, AI responses as text).
+All JavaScript and WebAssembly is included in the package, including the Tesseract.js text reader (src/vendor/tesseract), whose default CDN addresses were removed. The extension does not load or eval external scripts; network requests only fetch data (weather, quotes, RSS, AI responses as text, and the OCR language model data file, downloaded once from github.com/naptha/tessdata).
 ```
 
 ### Data usage (o que a extensão "coleta")
@@ -146,6 +147,8 @@ Clique em **Submit for review**. Na janela de confirmação, deixe marcado **pub
 
 O e-mail traz um código de violação. Os mais prováveis:
 
+- **Blue Argon** (código remoto, MV3): nenhum arquivo do pacote pode citar endereço de código fora (CDN). O teste `tests/unit/vision.test.js` confere o `src/` inteiro e `scripts/vendor-tesseract.mjs` limpa o Tesseract ao atualizar.
+- **Red Argon** (finalidade única, nova aba + pesquisa): a pesquisa precisa ir pelo buscador padrão do navegador com `chrome.search.query` (permissão `search`); nunca reintroduzir escolha própria de buscador. Corrigido na 0.9.3.6.
 - **Purple Potassium** (permissões em excesso): responda com a tabela de justificativas acima, lembrando que `https://*/*` é **opcional** e só é pedida em tempo de uso.
 - **Yellow Zinc** (ficha incompleta): falta captura, ícone ou descrição em algum idioma adicionado.
 - **Purple Lithium / Purple Nickel** (privacidade): confira se as caixas de *Data usage* batem com a política de privacidade e se a URL abre.

@@ -48,7 +48,7 @@ Third-party library (unmodified, from npm): src/vendor/tesseract/ = tesseract.js
 dist/worker.min.js) and tesseract.js-core 7.0.0 (tesseract-core-simd-lstm.js/.wasm), Apache-2.0. It reads text in
 images locally; 'wasm-unsafe-eval' in the CSP is for its WebAssembly. The Function() calls flagged by the linter are
 unused fallbacks inside these libraries (eval is blocked by the extension CSP). The OCR language data
-(@tesseract.js-data, jsDelivr) is downloaded once on first use; no image is sent anywhere for OCR.
+(naptha/tessdata on GitHub, raw.githubusercontent.com) is downloaded once on first use; no image is sent anywhere for OCR.
 
 Data collection (data_collection_permissions): required "none"; optional "locationInfo" (city coordinates sent to
 Open-Meteo for weather, addresses sent to OpenStreetMap Nominatim for the Traffic widget) and "websiteContent"

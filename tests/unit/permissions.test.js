@@ -29,8 +29,8 @@ test('sem acesso amplo obrigatório e sem http://*/*', () => {
 });
 
 test('permissões de API usadas no código', () => {
-  const used = execFileSync('grep', ['-rhoE', 'chrome\\.(contextMenus|alarms|notifications|offscreen|scripting|topSites|sessions|tabs|storage|identity|downloads|cookies)\\b', 'src'], { cwd: root.pathname }).toString();
-  for (const p of ['contextMenus', 'alarms', 'notifications', 'offscreen', 'scripting', 'storage']) {
+  const used = execFileSync('grep', ['-rhoE', 'chrome\\.(contextMenus|alarms|notifications|offscreen|scripting|topSites|sessions|tabs|storage|identity|downloads|cookies|search)\\b', 'src'], { cwd: root.pathname }).toString();
+  for (const p of ['contextMenus', 'alarms', 'notifications', 'offscreen', 'scripting', 'storage', 'search']) {
     assert.ok(manifest.permissions.includes(p), `falta ${p}`);
     assert.ok(used.includes('chrome.' + p), `${p} declarada mas não usada`);
   }

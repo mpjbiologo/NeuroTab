@@ -1,5 +1,5 @@
 // NeuroTab — service worker: menus do botão direito, lembretes e notificações.
-import { DATA_KEY, BRAIN_KEY, loadData, saveData, uid, hostOf, inspectFavicon, SEARCH_ENGINES } from './lib/store.js';
+import { DATA_KEY, BRAIN_KEY, loadData, saveData, uid, hostOf, inspectFavicon } from './lib/store.js';
 import { menuPlan } from './lib/menu-actions.js';
 import { startSnip as runSnip } from './lib/snip-run.js';
 import { loadItems, addItem, updateItem, displayTitle, purgeOldTrash } from './lib/brain.js';
@@ -83,13 +83,16 @@ async function pageText(tab) {
 
 async function searchSelection(text, tab) {
   const { settings } = await loadData();
-  const eng = SEARCH_ENGINES[settings.searchEngine] || SEARCH_ENGINES.google;
-  const url = eng.url + encodeURIComponent(String(text).trim().slice(0, 300));
+  // Sempre pelo buscador padrão do navegador (API chrome.search), como pede a Chrome Web Store.
+  const q = String(text).trim().slice(0, 300);
+  if (!q) return;
   if (settings.searchNewTab !== false) {
     // ao lado da aba de origem; se o navegador recusar a posição (janela diferente, aba fechada), no fim
-    await chrome.tabs.create({ url, index: (tab?.index ?? -2) + 1, openerTabId: tab?.id }).catch(() => chrome.tabs.create({ url }));
+    const url = 'about:blank';
+    const t = await chrome.tabs.create({ url, index: (tab?.index ?? -2) + 1, openerTabId: tab?.id }).catch(() => chrome.tabs.create({ url }));
+    await chrome.search.query({ text: q, tabId: t.id });
   }
-  else await chrome.tabs.update(tab.id, { url });
+  else await chrome.search.query({ text: q, tabId: tab.id });
 }
 
 const fileName = (u) => { try { return decodeURIComponent(new URL(u).pathname.split('/').pop() || u); } catch { return u; } };

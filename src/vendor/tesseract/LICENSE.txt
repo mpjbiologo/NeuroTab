@@ -1,5 +1,5 @@
 Tesseract.js 7.0.0 e tesseract.js-core 7.0.0
-https://github.com/naptha/tesseract.js — copiados sem alterações (scripts/vendor-tesseract.mjs).
+https://github.com/naptha/tesseract.js — copiados por scripts/vendor-tesseract.mjs; a única mudança é tirar os endereços de CDN padrão (a extensão passa os caminhos do próprio pacote).
 
                                  Apache License
                            Version 2.0, January 2004
