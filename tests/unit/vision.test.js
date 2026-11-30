@@ -24,7 +24,17 @@ test('idioma do leitor e pacote com versão fixa', () => {
   assert.equal(ocrLangFor('en'), 'eng');
   assert.equal(ocrLangFor('es'), 'spa');
   assert.equal(ocrLangFor('fr'), 'por');
-  assert.match(OCR_DATA('por'), /@tesseract\.js-data\/por@\d+\.\d+\.\d+\/4\.0\.0_best_int$/);
+  assert.equal(OCR_DATA('por'), 'https://raw.githubusercontent.com/naptha/tessdata/gh-pages/4.0.0_best_int', 'só dados vêm de fora, do GitHub');
+});
+
+test('Chrome Web Store (Blue Argon): nenhum código do pacote cita CDN de código', async () => {
+  const { readdirSync, readFileSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const root = new URL('../../src/', import.meta.url).pathname;
+  const bad = [];
+  const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(m?js|html)$/.test(f) && /cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|esm\.sh|cdn\.skypack/.test(readFileSync(p, 'utf8'))) bad.push(p.slice(root.length)); } };
+  walk(root);
+  assert.deepEqual(bad, []);
 });
 
 test('consentimento: IA local não pergunta; serviço na internet pergunta até ser liberado', () => {

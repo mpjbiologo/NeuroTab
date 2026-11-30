@@ -1,7 +1,7 @@
 // NeuroTab — Busca universal (Ctrl+K): atalhos, notas, web, calculadora e perguntas ao cérebro.
-import { openUrl } from './open.js';
+import { openUrl, webSearch } from './open.js';
 import { registerHotkey } from './keys.js';
-import { SEARCH_ENGINES, saveData, hostOf, normalizeUrl } from '../lib/store.js';
+import { saveData, hostOf, normalizeUrl } from '../lib/store.js';
 import * as Brain from '../lib/brain.js';
 import { parseReminder, fmtDateTime } from '../lib/brain.js';
 import { $, $$, h, toast, micButton } from '../lib/ui.js';
@@ -48,7 +48,6 @@ export function setupOmni() {
     const fq = Brain.fold(q);
     const links = S.data.links.filter((l) => Brain.fold(l.title + ' ' + l.url).includes(fq)).slice(0, 6);
     const notes = omniSem?.q === q ? omniSem.list : Brain.searchItems(S.items, q, 5);
-    const eng = SEARCH_ENGINES[S.data.settings.searchEngine] || SEARCH_ENGINES.google;
     results = [];
     const sections = [];
     if (links.length) sections.push(['Atalhos', links.map((l) => ({ icon: h('img', { src: ctx.faviconFor(l), alt: '' }), label: l.title, sub: hostOf(l.url), action: () => openUrl(l.url) }))]);
@@ -70,7 +69,7 @@ export function setupOmni() {
       }).catch(() => { calcItem.label = `${q} = ?`; });
     }
     if (/^(https?:\/\/|www\.)|^[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(q) && !/\s/.test(q)) acts.push({ icon: '↗', label: `Abrir ${q}`, action: () => { location.href = normalizeUrl(q); } });
-    const web = { kind: 'web', icon: '🔎', label: `Pesquisar "${q}" no ${eng.name}`, action: () => openUrl(eng.url + encodeURIComponent(q), { search: true }) };
+    const web = { kind: 'web', icon: '🔎', label: `Pesquisar "${q}" na internet`, action: () => webSearch(q) };
     const ask = { kind: 'ask', icon: '🤖', label: `Perguntar ao cérebro: "${q}"`, action: () => askBrain(q) };
     const note = { kind: 'note', icon: '📝', label: 'Salvar como nota', sub: 'Shift+Enter', action: () => saveAs('note', q) };
     const task = { kind: 'task', icon: '☑️', label: 'Salvar como tarefa', action: () => saveAs('task', q) };

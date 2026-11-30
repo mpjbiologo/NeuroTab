@@ -1,5 +1,5 @@
 // NeuroTab — Assistente de voz: ouvir um comando, executar e responder (falando e na tela).
-import { SEARCH_ENGINES, hostOf } from '../lib/store.js';
+import { hostOf } from '../lib/store.js';
 import { registerHotkey } from './keys.js';
 import { voicePage } from './pages.js';
 import * as Brain from '../lib/brain.js';
@@ -23,7 +23,7 @@ import { greetingFor, isGoodbye, silenceClock, silenceMs, FAREWELL, STATE_LABEL 
 import { createViz, openMeter, vizStyle } from '../lib/voice-viz.js';
 import { newHistory, addTurn, historyMessages, conversationNote, isSaveThat, modeRequest } from '../lib/chat-history.js';
 import { openMeeting, meetingLive, paintModeFabs } from './modes.js';
-import { openUrl } from './open.js';
+import { openUrl, webSearch } from './open.js';
 
 // Tela de voz: estado atual, visual (canvas) e microfone do visual; conversa em andamento (#39, #40).
 const V = { viz: null, meter: null, meterP: null, conv: null };
@@ -101,7 +101,6 @@ async function bargeIn(done) {
 }
 
 export function voiceApi(o = {}) {
-  const eng = SEARCH_ENGINES[S.data.settings.searchEngine] || SEARCH_ENGINES.google;
   return {
     capture: (p) => ctx.capture(p),
     aiReady: () => isConfigured(S.data.settings),
@@ -117,9 +116,9 @@ export function voiceApi(o = {}) {
       return placesText(lang).showing(a.trip.to.name);
     },
     interpret: (text) => interpretCommand(S.data.settings, text),
-    // Pesquisa (endereço do buscador) abre em nova aba (#70); site/atalho segue a opção dos atalhos.
-    open: (url) => openUrl(url, { search: url.startsWith(eng.url) }),
-    searchUrl: (q) => eng.url + encodeURIComponent(q),
+    // Site/atalho segue a opção dos atalhos; pesquisa vai ao buscador padrão do navegador (nova aba por padrão, #70).
+    open: (url) => openUrl(url),
+    search: (q) => webSearch(q),
     findLink: (name) => {
       const f = Brain.fold(name).replace(/\s+/g, '');
       return S.data.links.find((l) => Brain.fold(l.title).replace(/\s+/g, '') === f)

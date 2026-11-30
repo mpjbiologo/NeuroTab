@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9.3.6
+**Ajustes pedidos pela Chrome Web Store: pesquisa pelo buscador do navegador e leitor de texto 100% no pacote.**
+
+- 🔎 **As pesquisas na internet usam o buscador padrão do seu navegador** (barra da nova aba, comandos de voz e "Pesquisar" no botão direito). A NeuroTab não escolhe mais o buscador: para trocar entre Google, Bing, DuckDuckGo etc., use as configurações do próprio navegador. A opção "Buscador padrão" das Configurações saiu; "Pesquisas em nova aba" continua valendo
+- 🔤 **Leitor de texto em imagens sem código de fora:** o motor (Tesseract.js) já vinha no pacote, mas o código copiado ainda citava endereços de CDN que a NeuroTab nunca usava. Foram removidos. Só o **pacote do idioma** (dados, não código) é baixado uma vez, agora do repositório público de dados do Tesseract.js no **GitHub**, em vez do jsDelivr
+- 🔐 Nova permissão **"search"** (sem aviso na instalação), usada só para entregar a pesquisa ao buscador do navegador
+- 📄 Política de privacidade atualizada (pt, en, es)
+
 ## v0.9.3.5
 **Layout travado e uma galeria de widgets de verdade.**
 

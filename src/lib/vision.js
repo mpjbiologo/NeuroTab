@@ -8,9 +8,10 @@ import { LANG, aiLanguageName } from './i18n.js';
 import { findAddress } from './address.js';
 
 const VENDOR = '/src/vendor/tesseract/';
-const DATA_VERSION = '1.0.0';
 /** Pacotes de idioma do leitor de texto (versão fixa, formato compacto "best_int"). */
-export const OCR_DATA = (code) => `https://cdn.jsdelivr.net/npm/@tesseract.js-data/${code}@${DATA_VERSION}/4.0.0_best_int`;
+// Só o pacote do idioma (dados do modelo, não código) vem de fora, uma vez: o repositório público de dados do
+// Tesseract.js no GitHub. O motor (JS e WebAssembly) está todo no pacote da extensão (src/vendor/tesseract).
+export const OCR_DATA = () => 'https://raw.githubusercontent.com/naptha/tessdata/gh-pages/4.0.0_best_int';
 export const OCR_LANGS = { pt: 'por', en: 'eng', es: 'spa' };
 export const ocrLangFor = (lang = LANG) => OCR_LANGS[String(lang || 'pt').slice(0, 2)] || 'por';
 const url = (p) => (globalThis.chrome?.runtime?.getURL ? chrome.runtime.getURL(p.replace(/^\//, '')) : p);

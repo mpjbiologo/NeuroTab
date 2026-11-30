@@ -2606,6 +2606,11 @@ export default {
     "Organizar widgets (layout travado 🔒)": "Organize widgets (layout locked 🔒)",
     "🔒 Layout travado: os widgets funcionam, mas não se movem nem mudam de tamanho.": "🔒 Layout locked: widgets work, but don't move or resize.",
     "🔓 Layout destravado": "🔓 Layout unlocked",
+    // Pesquisa pelo buscador do navegador (0.9.3.6)
+    "As pesquisas na internet usam o buscador padrão do seu navegador. Para trocar (Google, Bing, DuckDuckGo…), mude nas configurações do navegador, em “Mecanismo de pesquisa”.": "Web searches use your browser's default search engine. To change it (Google, Bing, DuckDuckGo…), go to your browser's settings, under “Search engine”.",
+    "Buscador": "Search engine",
+    "Padrão do navegador": "Browser's default",
+    "Pesquisar atalhos, notas ou na internet…  (Ctrl+K)": "Search shortcuts, notes or the web…  (Ctrl+K)",
   },
   // Textos com partes variáveis: {0}, {1}… (a ordem pode mudar na tradução)
   patterns: [
@@ -2659,7 +2664,7 @@ export default {
     ['Lixeira ({0} dias)', 'Trash ({0} days)'], ['Movido para {0}', 'Moved to {0}'], ['Nada com horário para hoje. Você tem {0} tarefa(s) sem data.', 'Nothing scheduled for today. You have {0} task(s) without a date.'],
     ['NeuroTab {0} disponível', 'NeuroTab {0} available'], ['Não conheço "{0}"', 'Unknown "{0}"'], ['Não encontrei "{0}" nos atalhos. Pesquisando.', 'I didn\'t find "{0}" in your shortcuts. Searching.'], ['Otimizando {0}…', 'Optimizing {0}…'],
     ['Pausa terminou. Hora de focar por {0} min.', 'Break is over. Time to focus for {0} min.'], ['Perguntar ao cérebro: "{0}"', 'Ask your brain: "{0}"'], ['Pergunte qualquer coisa sobre o que você salvou. Usando {0}.', 'Ask anything about what you saved. Using {0}.'],
-    ['Pesquisando "{0}".', 'Searching "{0}".'], ['Pesquisar "{0}" no {1}', 'Search "{0}" on {1}'], ['Pesquisar atalhos, notas ou no {0}…  (Ctrl+K)', 'Search shortcuts, notes or {0}…  (Ctrl+K)'],
+    ['Pesquisando "{0}".', 'Searching "{0}".'], ['Pesquisar "{0}" no {1}', 'Search "{0}" on {1}'], ['Pesquisar "{0}" na internet', 'Search the web for "{0}"'], ['Pesquisar atalhos, notas ou no {0}…  (Ctrl+K)', 'Search shortcuts, notes or {0}…  (Ctrl+K)'],
     ['Salvo com lembrete para {0} ⏰', 'Saved with a reminder for {0} ⏰'], ['Sensação {0} · Umidade {1} · Chuva hoje {2}', 'Feels like {0} · Humidity {1} · Rain today {2}'], ['São {0}.', 'It\'s {0}.'], ['Símbolo inválido: {0}', 'Invalid symbol: {0}'],
     ['Tag #{0} adicionada', 'Tag #{0} added'], ['Timer de {0} iniciado.', '{0} timer started.'], ['Ver mais ({0})', 'Show more ({0})'], ['Volta {0}', 'Lap {0}'], ['em {0} dia(s)', 'in {0} day(s)'], ['em {0} min', 'in {0} min'], ['em {0} h {1} min', 'in {0} h {1} min'], ['em {0} h', 'in {0} h'],
     ['fator de atividade {0}', 'activity factor {0}'], ['↻ Continuar: {0}', '↻ Continue: {0}'], ['⏰ Lembrete: {0}', '⏰ Reminder: {0}'], ['✓ {0} tarefa(s) concluída(s) movida(s) para a lixeira.', '✓ {0} completed task(s) moved to trash.'],

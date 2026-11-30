@@ -1,5 +1,4 @@
 // NeuroTab — Aparência da nova aba: tema, barra lateral, plano de fundo e slides de fotos (Bing/NASA/pasta).
-import { SEARCH_ENGINES } from '../lib/store.js';
 import { withKey } from './keys.js';
 import { $, $$, h } from '../lib/ui.js';
 import { photoList, photoUrl, preload } from '../lib/photos.js';
@@ -30,7 +29,7 @@ export function applySettings() {
   applyDockMode();
   heroEl.hidden = !s.showClock;
   omniEl.hidden = !s.showSearch;
-  $('#omni').placeholder = withKey(`Pesquisar atalhos, notas ou no ${(SEARCH_ENGINES[s.searchEngine] || SEARCH_ENGINES.google).name}…  (Ctrl+K)`, 'search', 'Ctrl+K');
+  $('#omni').placeholder = withKey('Pesquisar atalhos, notas ou na internet…  (Ctrl+K)', 'search', 'Ctrl+K');
   $('#dockHandle').title = withKey('Mostrar atalhos (Ctrl+.)', 'dock', 'Ctrl+.');
   $('#addGroup').hidden = !s.showAddButtons;
   $('#panelAdd').hidden = !s.showAddButtons;

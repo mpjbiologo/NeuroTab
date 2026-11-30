@@ -23,14 +23,6 @@ export const BRAIN_KEY = 'nt_brain';
 export const TRASH_KEY = 'nt_trash';
 export const SCHEMA_VERSION = 1;
 
-export const SEARCH_ENGINES = {
-  google: { name: 'Google', url: 'https://www.google.com/search?q=' },
-  bing: { name: 'Bing', url: 'https://www.bing.com/search?q=' },
-  duckduckgo: { name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q=' },
-  brave: { name: 'Brave Search', url: 'https://search.brave.com/search?q=' },
-  yandex: { name: 'Yandex', url: 'https://yandex.com/search/?text=' },
-  perplexity: { name: 'Perplexity', url: 'https://www.perplexity.ai/search?q=' },
-};
 
 export const DEFAULT_WIDGETS = [
   { id: 'capture', w: 6 },
@@ -65,7 +57,6 @@ export const DEFAULT_SETTINGS = {
   // Atalhos
   columns: 6,
   showSearch: true,
-  searchEngine: 'google',
   imageOcr: true, // ler o texto das imagens da biblioteca, no próprio computador
   searchEnter: 'web', // o que o Enter faz na barra de pesquisa: web | first | ask | note | task
   showGroups: true,
@@ -434,7 +425,6 @@ export function fromSpeedDialBackup(spd) {
   const cols = parseInt(String(o.col_in_row || '').replace(/\D/g, ''), 10);
   if (cols >= 2 && cols <= 12) settings.columns = cols;
   if (typeof o.search_status === 'boolean') settings.showSearch = o.search_status;
-  if (o.search && SEARCH_ENGINES[o.search]) settings.searchEngine = o.search;
   if (typeof o.group_status === 'boolean') settings.showGroups = o.group_status;
   if (o.group_style) settings.groupStyle = { i_t: 'icon_text', i: 'icon', t: 'text' }[o.group_style] || 'icon_text';
   if (o.group_pos) settings.barPosition = o.group_pos === 'bottom' ? 'bottom' : 'top';

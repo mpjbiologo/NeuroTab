@@ -28,16 +28,17 @@ test('padrão: Enter pesquisa na internet, mesmo com um atalho na lista; as seta
   try {
     let p = await setup(x);
     await type(p, 'gatos');
-    assert.match(await p.textContent('.omni-item.sel'), /Pesquisar "gatos" no Google.*Enter/);
+    // pelo buscador padrão do navegador (API chrome.search, exigência da Chrome Web Store); o do Chromium de teste é o Google
+    assert.match(await p.textContent('.omni-item.sel'), /Pesquisar "gatos" na internet.*Enter/);
     // a pesquisa abre em nova aba (#70) e a NeuroTab continua aberta
     const [tab] = await Promise.all([x.ctx.waitForEvent('page'), p.keyboard.press('Enter')]);
-    await tab.waitForURL(/google\.com\/search\?q=gatos/);
+    await tab.waitForURL(/google\.com\/search\?(.*&)?q=gatos/);
     assert.match(p.url(), /newtab\.html/);
     // com a opção desligada, na mesma aba
     p = await setup(x, '', { searchNewTab: false });
     await type(p, 'gatos');
     await p.keyboard.press('Enter');
-    await p.waitForURL(/google\.com\/search\?q=gatos/);
+    await p.waitForURL(/google\.com\/search\?(.*&)?q=gatos/);
 
     p = await x.open('src/newtab.html');
     await type(p, 'gatos');

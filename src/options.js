@@ -2,7 +2,7 @@
 import { setupAccounts } from './options-accounts.js';
 import { setupNav } from './options-nav.js';
 import {
-  DATA_KEY, SEARCH_ENGINES, DEFAULT_SETTINGS, mergeSettings,
+  DATA_KEY, DEFAULT_SETTINGS, mergeSettings,
   loadData, saveData, loadBg, saveBg, parseBackup, toBackup, collectSecrets, applySecrets, uid,
 } from './lib/store.js';
 import { encryptJSON, decryptJSON } from './lib/crypto.js';
@@ -46,7 +46,6 @@ init();
 
 async function init() {
   $('#ver').textContent = 'v' + chrome.runtime.getManifest().version;
-  for (const [k, e] of Object.entries(SEARCH_ENGINES)) $('#engines').add(new Option(e.name, k));
   for (let n = 2; n <= 12; n++) $('#cols').add(new Option(String(n), String(n)));
   for (const [k, v] of Object.entries(SOUNDS)) $('#timerSound').add(new Option(v, k));
   for (const [k, v] of Object.entries(SOURCES)) $('#slideSource').add(new Option(v, k));

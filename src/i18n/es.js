@@ -2606,6 +2606,11 @@ export default {
     "Organizar widgets (layout travado 🔒)": "Organizar widgets (diseño bloqueado 🔒)",
     "🔒 Layout travado: os widgets funcionam, mas não se movem nem mudam de tamanho.": "🔒 Diseño bloqueado: los widgets funcionan, pero no se mueven ni cambian de tamaño.",
     "🔓 Layout destravado": "🔓 Diseño desbloqueado",
+    // Pesquisa pelo buscador do navegador (0.9.3.6)
+    "As pesquisas na internet usam o buscador padrão do seu navegador. Para trocar (Google, Bing, DuckDuckGo…), mude nas configurações do navegador, em “Mecanismo de pesquisa”.": "Las búsquedas en internet usan el buscador predeterminado de tu navegador. Para cambiarlo (Google, Bing, DuckDuckGo…), ve a la configuración del navegador, en “Motor de búsqueda”.",
+    "Buscador": "Buscador",
+    "Padrão do navegador": "Predeterminado del navegador",
+    "Pesquisar atalhos, notas ou na internet…  (Ctrl+K)": "Buscar accesos, notas o en internet…  (Ctrl+K)",
   },
   patterns: [
     ["Gasto de {0} lançado em {1}.", "Gasto de {0} registrado en {1}."],
@@ -2658,7 +2663,7 @@ export default {
     ['Lixeira ({0} dias)', 'Papelera ({0} días)'], ['Movido para {0}', 'Movido a {0}'], ['Nada com horário para hoje. Você tem {0} tarefa(s) sem data.', 'Nada con hora para hoy. Tienes {0} tarea(s) sin fecha.'],
     ['NeuroTab {0} disponível', 'NeuroTab {0} disponible'], ['Não conheço "{0}"', 'No reconozco "{0}"'], ['Não encontrei "{0}" nos atalhos. Pesquisando.', 'No encontré "{0}" en tus accesos. Buscando.'], ['Otimizando {0}…', 'Optimizando {0}…'],
     ['Pausa terminou. Hora de focar por {0} min.', 'Terminó el descanso. Hora de concentrarte {0} min.'], ['Perguntar ao cérebro: "{0}"', 'Preguntar a tu cerebro: "{0}"'], ['Pergunte qualquer coisa sobre o que você salvou. Usando {0}.', 'Pregunta lo que quieras sobre lo que guardaste. Usando {0}.'],
-    ['Pesquisando "{0}".', 'Buscando "{0}".'], ['Pesquisar "{0}" no {1}', 'Buscar "{0}" en {1}'], ['Pesquisar atalhos, notas ou no {0}…  (Ctrl+K)', 'Buscar accesos, notas o en {0}…  (Ctrl+K)'],
+    ['Pesquisando "{0}".', 'Buscando "{0}".'], ['Pesquisar "{0}" no {1}', 'Buscar "{0}" en {1}'], ['Pesquisar "{0}" na internet', 'Buscar "{0}" en internet'], ['Pesquisar atalhos, notas ou no {0}…  (Ctrl+K)', 'Buscar accesos, notas o en {0}…  (Ctrl+K)'],
     ['Salvo com lembrete para {0} ⏰', 'Guardado con recordatorio para {0} ⏰'], ['Sensação {0} · Umidade {1} · Chuva hoje {2}', 'Sensación {0} · Humedad {1} · Lluvia hoy {2}'], ['São {0}.', 'Son las {0}.'], ['Símbolo inválido: {0}', 'Símbolo no válido: {0}'],
     ['Tag #{0} adicionada', 'Etiqueta #{0} agregada'], ['Timer de {0} iniciado.', 'Temporizador de {0} iniciado.'], ['Ver mais ({0})', 'Ver más ({0})'], ['Volta {0}', 'Vuelta {0}'], ['em {0} dia(s)', 'en {0} día(s)'], ['em {0} min', 'en {0} min'], ['em {0} h {1} min', 'en {0} h {1} min'], ['em {0} h', 'en {0} h'],
     ['fator de atividade {0}', 'factor de actividad {0}'], ['↻ Continuar: {0}', '↻ Continuar: {0}'], ['⏰ Lembrete: {0}', '⏰ Recordatorio: {0}'], ['✓ {0} tarefa(s) concluída(s) movida(s) para a lixeira.', '✓ {0} tarea(s) completada(s) movida(s) a la papelera.'],
