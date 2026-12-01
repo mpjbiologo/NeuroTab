@@ -2941,6 +2941,9 @@ export default {
     "🎙 Comando de voz": "🎙 Comando de voz",
     "Abrir as Configurações": "Abrir la Configuración",
     "Atalhos da página": "Accesos de la página",
+    // Layout (0.9.3.12)
+    "Desaparecer (some de todo; aparece ao passar o mouse na borda)": "Desaparecer (se oculta del todo; aparece al pasar el mouse por el borde)",
+    "Esconder sozinha (fica uma faixa; aparece ao chegar perto)": "Ocultar sola (queda una franja; aparece al acercarse)",
   },
   patterns: [
     ["Gasto de {0} lançado em {1}.", "Gasto de {0} registrado en {1}."],

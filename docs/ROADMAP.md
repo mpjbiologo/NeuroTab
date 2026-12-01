@@ -63,6 +63,7 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.3.6 — Ajustes da Chrome Web Store:** pesquisas pelo buscador padrão do navegador (API chrome.search) e Tesseract sem endereços de CDN; idioma do leitor de texto baixado do GitHub.
 - ✅ **0.9.3.7 — Detalhes:** caixinha de seleção sempre à esquerda dos itens (a barra de ações aparece sozinha) e 🧹 Limpar tudo agora em Armazenamento.
 - ✅ **0.9.3.8 — Calculadora completa:** teclado; abas Básica, Científica (graus/radianos, complexos, matrizes, memória, estatística, bases, constantes), Financeira (HP 12C, SAC/Price, VPL/TIR, taxas, descontos, markup/margem, inflação), Gráficos (funções, polares, paramétricas e dados, com raízes/extremos/intersecções e exportação PNG/SVG/CSV), Livre (a IA monta, a calculadora calcula) e Saúde fixa; tela cheia. Motor: math.js no pacote.
+- ✅ **0.9.3.12 — Ajustes de layout:** canto numa coluna só, dock com "Desaparecer", esmaecida sobre widgets e encostada na borda sem a barra de grupos.
 - ✅ **0.9.3.11 — Botões no canto e barra de grupos opcional:** ⚙ e 🧩 ao lado da voz, botões do canto escondíveis (inclui a foto do dia) e barra desativável.
 - ✅ **0.9.3.10 — Dock também no modo normal** e efeito de aumentar sem tremida.
 - ✅ **0.9.3.9 — Clima completo, alertas e dock:** widget Clima com 48 h, 14 dias, Sol, fases da Lua (calculadas aqui), qualidade do ar e alertas oficiais da Defesa Civil (IDAP, CAP) e do INMET; texto que se adapta ao papel de parede; dock de atalhos no Modo Clean (#87, parte 3); salvaguardas do Google Workspace (#92).

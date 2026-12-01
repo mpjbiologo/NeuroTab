@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.3.12
+**Ajustes de layout: canto organizado e dock mais esperta.**
+
+- 🧱 **Canto inferior direito numa coluna só:** de cima para baixo ficam 🧩 Organizar widgets, ⚙ Configurações, 📋 reunião, 💬 conversa e 🎙 voz, um logo acima do outro. Nada fica em cima do botão de voz, e o crédito da foto do dia fica logo acima da coluna
+- 🫥 **Dock com opção "Desaparecer":** some de todo, sem a faixa, e aparece quando o mouse passa na borda. Continua existindo "Esconder sozinha", que deixa uma faixa fina
+- 🌫️ **Dock esmaecida por cima dos widgets:** no modo normal, quando a dock fica sobre um widget ela fica transparente, e volta ao normal ao passar o mouse
+- ⬇️ **Dock encostada na borda quando a barra de grupos está oculta ou desativada:** ela não guarda mais o espaço da barra que não aparece, e deixa livre a faixa da coluna do canto
+- 📱 Em tela estreita, os botões do canto ficam menores e discretos até o toque. No Modo Clean somem ⚙ e 🧩 do canto, porque ele já tem a própria engrenagem e organizar widgets não se aplica
+
 ## v0.9.3.11
 **Botões no canto e barra de grupos opcional.**
 

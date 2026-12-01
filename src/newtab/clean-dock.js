@@ -13,7 +13,7 @@ function closePop() { openPop?.remove(); openPop?.__btn?.setAttribute('aria-expa
  */
 export function renderDock(box, data, dock, opts) {
   closePop();
-  box.className = `cl-dock${opts.normal ? ' normal' : ''} pos-${dock.position} al-${dock.align} bg-${dock.bg}${dock.border ? ' bordered' : ''}${dock.magnify ? ' magnify' : ''}${dock.labels ? ' labels' : ''}${dock.behavior === 'autohide' && !opts.preview ? ' autohide' : ''}`;
+  box.className = `cl-dock${opts.normal ? ' normal' : ''} pos-${dock.position} al-${dock.align} bg-${dock.bg}${dock.border ? ' bordered' : ''}${dock.magnify ? ' magnify' : ''}${dock.labels ? ' labels' : ''}${dock.behavior !== 'always' && !opts.preview ? ` autohide${dock.behavior === 'vanish' ? ' vanish' : ''}` : ''}`;
   box.style.setProperty('--dk-size', `${dock.size}px`);
   box.style.setProperty('--dk-gap', `${dock.gap}px`);
   box.style.setProperty('--dk-alpha', String(dock.opacity / 100));

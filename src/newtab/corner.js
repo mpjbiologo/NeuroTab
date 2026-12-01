@@ -39,4 +39,18 @@ export function applyCorner() {
 /** Ctrl+, abre as Configurações (útil com a barra desativada e o ⚙ escondido). */
 export function setupCorner() {
   registerHotkey('settings', () => { location.href = 'options.html'; });
+  // altura da coluna do canto → o crédito da foto do dia fica logo acima dela
+  const stack = $('#cornerStack');
+  if (!stack) return;
+  let raf = 0;
+  const measure = () => {
+    raf = 0;
+    const r = stack.getBoundingClientRect();
+    document.body.style.setProperty('--stack-top', `${Math.max(0, Math.round(innerHeight - r.top))}px`);
+  };
+  const later = () => { if (!raf) raf = requestAnimationFrame(measure); };
+  if (typeof ResizeObserver === 'function') new ResizeObserver(later).observe(stack);
+  new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('resize', later);
+  later();
 }
