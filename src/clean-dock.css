@@ -1,0 +1,65 @@
+/* NeuroTab — dock de atalhos do Modo Clean (0.9.3.9). Também é a prévia nas Configurações. Só tokens. */
+.cl-dock { position: fixed; z-index: var(--z-floating); display: flex; pointer-events: none; --dk-scale: 1; }
+.cl-dock[hidden] { display: none; }
+.cl-dock.pos-bottom { left: 0; right: 0; bottom: 14px; }
+.cl-dock.pos-top { left: 0; right: 0; top: 14px; }
+.cl-dock.pos-left { top: 0; bottom: 0; left: 14px; flex-direction: column; }
+.cl-dock.pos-right { top: 0; bottom: 0; right: 14px; flex-direction: column; }
+.cl-dock.pos-bottom, .cl-dock.pos-top { justify-content: center; padding: 0 24px; }
+.cl-dock.pos-left, .cl-dock.pos-right { justify-content: center; padding: 24px 0; }
+.cl-dock.al-start { justify-content: flex-start; }
+.cl-dock.al-end { justify-content: flex-end; }
+.dk-bar { pointer-events: auto; display: flex; align-items: flex-end; gap: var(--dk-gap, 8px); padding: calc(var(--dk-gap, 8px) + 2px); border-radius: calc(var(--dk-size, 48px) * .42); transition: transform .25s ease, opacity .25s ease; }
+.pos-top .dk-bar { align-items: flex-start; }
+.pos-left .dk-bar, .pos-right .dk-bar { flex-direction: column; align-items: flex-start; }
+.pos-right .dk-bar { align-items: flex-end; }
+.bg-glass .dk-bar { background: color-mix(in oklch, var(--surface-solid) calc(var(--dk-alpha, .7) * 100%), transparent); backdrop-filter: blur(18px) saturate(1.4); }
+.bg-solid .dk-bar { background: color-mix(in oklch, var(--surface-solid) calc(var(--dk-alpha, .7) * 100%), transparent); }
+.bg-none .dk-bar { background: none; }
+.bordered .dk-bar { border: 1px solid var(--border); box-shadow: var(--shadow-md, 0 8px 30px rgba(0,0,0,.25)); }
+.dk-item { position: relative; display: grid; justify-items: center; gap: 3px; border: 0; background: none; padding: 0; color: var(--text); text-decoration: none; font: inherit; cursor: pointer; transform-origin: center bottom; transform: scale(var(--dk-scale, 1)); transition: transform .12s ease; }
+.pos-top .dk-item { transform-origin: center top; }
+.pos-left .dk-item { transform-origin: left center; }
+.pos-right .dk-item { transform-origin: right center; }
+.dk-ic { width: var(--dk-size, 48px); height: var(--dk-size, 48px); display: grid; place-items: center; border-radius: calc(var(--dk-size, 48px) * .26); background: var(--tint-2); overflow: hidden; }
+.dk-ic .tic { width: 100%; height: 100%; border-radius: 0; }
+.dk-ic img { width: 58%; height: 58%; object-fit: contain; }
+.dk-emoji { font-size: calc(var(--dk-size, 48px) * .5); line-height: 1; }
+.dk-folder-ic { position: relative; background: var(--accent-soft); }
+.dk-count { position: absolute; right: 3px; bottom: 2px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: 10px; font-weight: 700; line-height: 15px; text-align: center; }
+.dk-name { display: none; max-width: calc(var(--dk-size, 48px) + 18px); font-size: var(--fs-2xs, 11px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.labels .dk-name { display: block; }
+.dk-item:hover .dk-ic, .dk-item:focus-visible .dk-ic { box-shadow: 0 0 0 2px var(--ring); }
+.dk-item:focus-visible { outline: none; }
+.dk-item:not(.labels *):hover::after { content: attr(title); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 3px 8px; border-radius: var(--radius-sm); background: var(--surface-strong); color: var(--text); font-size: var(--fs-xs); pointer-events: none; }
+.pos-top .dk-item:hover::after { bottom: auto; top: calc(100% + 8px); }
+.pos-left .dk-item:hover::after, .pos-right .dk-item:hover::after { display: none; }
+/* ocultar automaticamente: fica uma faixa fina; aparece ao chegar perto */
+.autohide.pos-bottom .dk-bar { transform: translateY(calc(100% + 6px)); }
+.autohide.pos-top .dk-bar { transform: translateY(calc(-100% - 6px)); }
+.autohide.pos-left .dk-bar { transform: translateX(calc(-100% - 6px)); }
+.autohide.pos-right .dk-bar { transform: translateX(calc(100% + 6px)); }
+.autohide { pointer-events: auto; }
+.autohide.pos-bottom, .autohide.pos-top { min-height: 18px; }
+.autohide.pos-left, .autohide.pos-right { min-width: 18px; }
+.autohide:hover .dk-bar, .autohide:focus-within .dk-bar, .autohide:has(.dk-folder[aria-expanded="true"]) .dk-bar { transform: none; }
+/* pasta aberta */
+.dk-pop { position: absolute; z-index: var(--z-popover); pointer-events: auto; padding: 10px; border-radius: var(--radius-lg); background: var(--surface-strong); border: 1px solid var(--border); box-shadow: var(--shadow-lg, 0 16px 50px rgba(0,0,0,.35)); max-height: min(70vh, 520px); overflow: auto; }
+.dk-pop-h { font-size: var(--fs-sm); font-weight: 600; margin: 0 4px 8px; color: var(--text-2); }
+.dk-pop.grid { display: grid; grid-template-columns: repeat(auto-fill, 84px); width: min(420px, 90vw); gap: 6px; }
+.dk-pop.grid .dk-pop-h { grid-column: 1 / -1; }
+.dk-pop.fan { display: grid; gap: 2px; min-width: 200px; }
+.dk-pop-item { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: var(--radius-sm); color: var(--text); text-decoration: none; font-size: var(--fs-sm); animation: dk-in .18s ease both; }
+.dk-pop.grid .dk-pop-item { flex-direction: column; text-align: center; font-size: var(--fs-xs); }
+.dk-pop-item:hover, .dk-pop-item:focus-visible { background: var(--tint-2); outline: none; }
+.dk-pop-item .dk-ic { width: 32px; height: 32px; }
+.dk-pop-item .dk-name { display: block; max-width: 180px; font-size: inherit; }
+.dk-pop.fan .dk-pop-item:nth-child(n) { animation-delay: calc(var(--i, 0) * 20ms); }
+@keyframes dk-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .dk-item, .dk-bar, .dk-pop-item { transition: none; animation: none; } }
+.dk-empty { padding: 6px 10px; }
+/* espaço reservado no Modo Clean */
+.clean.has-dock[data-dock="bottom"] { padding-bottom: calc(clamp(24px, 4.5vh, 64px) + var(--dk-space, 80px)); }
+.clean.has-dock[data-dock="top"] { padding-top: calc(clamp(24px, 4.5vh, 64px) + var(--dk-space, 80px)); }
+.clean.has-dock[data-dock="left"] { padding-left: calc(clamp(24px, 3.3vw, 64px) + var(--dk-space, 80px)); }
+.clean.has-dock[data-dock="right"] { padding-right: calc(clamp(24px, 3.3vw, 64px) + var(--dk-space, 80px)); }

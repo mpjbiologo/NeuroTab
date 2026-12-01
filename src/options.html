@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="tiles.css">
   <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="clean-dock.css">
   <script src="theme-boot.js"></script>
 </head>
 <body>
@@ -133,6 +134,62 @@
         <div><b>Escurecer o fundo</b></div>
         <input type="range" min="0" max="70" step="5" data-k="clean.dim" data-num>
       </div>
+      <h3 class="opt-sub" id="cleanDock">Dock de atalhos</h3>
+      <div class="opt dk-opt">
+        <div><b>Mostrar a dock no Modo Clean</b><small>Seus grupos de atalhos viram pastas numa barra, como a dock do macOS. Clique numa pasta para abrir os atalhos dela.</small></div>
+        <label class="sw"><input type="checkbox" data-k="clean.dock.on"><span></span></label>
+      </div>
+      <div class="dk-preview-wrap"><div class="muted small">Prévia</div><div id="dockPreview" class="dk-preview"></div></div>
+      <div class="dk-preview-wrap"><div><b>Grupos na dock</b> <small class="muted">Marque os que aparecem e use as setas para mudar a ordem.</small></div><div id="dockGroups" class="dk-groups"></div></div>
+      <div class="opt dk-opt">
+        <div><b>Atalhos soltos</b><small>Os atalhos deste grupo ficam direto na dock, sem pasta.</small></div>
+        <select data-k="clean.dock.flat" id="dockFlat"></select>
+      </div>
+      <div class="opt dk-opt">
+        <div><b>Posição</b></div>
+        <select data-k="clean.dock.position"><option value="bottom">Embaixo</option><option value="top">Em cima</option><option value="left">À esquerda</option><option value="right">À direita</option></select>
+      </div>
+      <div class="opt dk-opt">
+        <div><b>Alinhamento</b></div>
+        <select data-k="clean.dock.align"><option value="center">No centro</option><option value="start">No início</option><option value="end">No fim</option></select>
+      </div>
+      <div class="opt dk-opt">
+        <div><b>Comportamento</b></div>
+        <select data-k="clean.dock.behavior"><option value="always">Sempre visível</option><option value="autohide">Esconder sozinha (aparece ao chegar perto)</option></select>
+      </div>
+      <div class="opt dk-opt">
+        <div><b>Ao abrir uma pasta</b></div>
+        <select data-k="clean.dock.open"><option value="fan">Lista (leque)</option><option value="grid">Painel em grade</option></select>
+      </div>
+      <div class="opt dk-opt">
+        <div><b>Tamanho dos ícones</b></div>
+        <input type="range" min="32" max="80" step="4" data-k="clean.dock.size" data-num>
+      </div>
+      <div class="opt dk-opt">
+        <div><b>Espaçamento</b></div>
+        <input type="range" min="2" max="24" step="2" data-k="clean.dock.gap" data-num>
+      </div>
+      <div class="opt dk-opt">
+        <div><b>Fundo</b></div>
+        <select data-k="clean.dock.bg"><option value="glass">Vidro (desfocado)</option><option value="solid">Sólido</option><option value="none">Sem fundo</option></select>
+      </div>
+      <div class="opt dk-opt">
+        <div><b>Opacidade do fundo</b></div>
+        <input type="range" min="20" max="100" step="5" data-k="clean.dock.opacity" data-num>
+      </div>
+      <div class="opt dk-opt">
+        <div><b>Borda e sombra</b></div>
+        <label class="sw"><input type="checkbox" data-k="clean.dock.border"><span></span></label>
+      </div>
+      <div class="opt dk-opt">
+        <div><b>Aumentar o ícone sob o mouse</b></div>
+        <label class="sw"><input type="checkbox" data-k="clean.dock.magnify"><span></span></label>
+      </div>
+      <div class="opt dk-opt">
+        <div><b>Nomes embaixo dos ícones</b></div>
+        <label class="sw"><input type="checkbox" data-k="clean.dock.labels"><span></span></label>
+      </div>
+      <div class="opt"><div></div><button class="btn" type="button" id="cleanDockReset">Restaurar o padrão da dock</button></div>
       <h2 data-page="layout">Layout</h2>
       <div class="opt">
         <div><b>Posição da barra de atalhos</b><small>Os grupos ficam na barra; os atalhos abrem num painel ao passar o mouse.</small></div>
@@ -582,6 +639,14 @@
       <div class="opt">
         <div><b>Escurecer imagem</b><small>Melhora a leitura.</small></div>
         <input type="range" min="0" max="80" step="5" data-k="bgDim" data-num>
+      </div>
+      <div class="opt">
+        <div><b>Texto sobre o papel de parede</b><small>No automático, a NeuroTab olha a parte da imagem atrás do relógio, da saudação e do Modo Clean e escolhe letra clara ou escura para dar boa leitura.</small></div>
+        <select data-k="wallText">
+          <option value="auto">Automático (pelo fundo)</option>
+          <option value="light">Sempre letra clara</option>
+          <option value="dark">Sempre letra escura</option>
+        </select>
       </div>
     </section>
 

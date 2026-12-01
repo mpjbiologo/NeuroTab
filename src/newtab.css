@@ -1293,3 +1293,8 @@ body.layout-locked .free-item > header, body.layout-locked .widget > header { cu
 .wcard-empty { grid-column: 1 / -1; text-align: center; padding: 24px; }
 .widget-dlg .actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 @media (max-width: 560px) { .wpick-list { grid-template-columns: 1fr; } .widget-dlg form { max-height: 90vh; } }
+
+/* Texto sobre o papel de parede (0.9.3.9): a NeuroTab mede o fundo atrás de cada área e escolhe o tom. */
+.wall-dark { --text: oklch(0.98 0 0); --text-2: oklch(0.92 0 0); --text-3: oklch(0.86 0 0); --muted: oklch(0.86 0 0); color: var(--text); text-shadow: 0 1px 2px rgba(0,0,0,.45), 0 2px 18px rgba(0,0,0,.5); }
+.wall-light { --text: oklch(0.2 0.01 260); --text-2: oklch(0.28 0.01 260); --text-3: oklch(0.36 0.01 260); --muted: oklch(0.36 0.01 260); color: var(--text); text-shadow: 0 1px 1px rgba(255,255,255,.35), 0 0 16px rgba(255,255,255,.45); }
+.wall-light .wx-pill, .wall-dark .wx-pill { text-shadow: none; }

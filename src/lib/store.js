@@ -70,6 +70,7 @@ export const DEFAULT_SETTINGS = {
   theme: 'futurista', // futurista | sobria | calorosa (src/theme.css)
   bgColor: '#141418',
   bgDim: 0, // 0–80 (%)
+  wallText: 'auto', // texto sobre o papel de parede: auto | light (letra clara) | dark (letra escura)
   bgMode: 'image', // image | slides
   slideSource: 'local', // local | bing | nasa | all
   slideInterval: 5, // minutos

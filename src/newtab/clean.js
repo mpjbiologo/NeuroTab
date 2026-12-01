@@ -10,6 +10,7 @@ import { CLEAN_FONTS, clockParts, dayProgress, dateLabel, cleanLinks, sanitizeCl
 import { S, bus } from './state.js';
 import { ctx } from './context.js';
 import { openUrl } from './open.js';
+import { renderDock } from './clean-dock.js';
 
 let tick = 0;
 let homeOfOmni = null; // onde a barra de pesquisa fica fora do Modo Clean
@@ -60,6 +61,19 @@ function paintLinks() {
   }));
 }
 
+function paintDock() {
+  const c = conf();
+  const box = $('#clDock');
+  box.hidden = !c.dock.on;
+  const cl = $('#clean');
+  cl.classList.toggle('has-dock', c.dock.on);
+  cl.dataset.dock = c.dock.on ? c.dock.position : '';
+  // abre espaço para a dock não cobrir o relógio e os atalhos (na ocultação automática, só a faixa)
+  cl.style.setProperty('--dk-space', `${c.dock.behavior === 'autohide' ? 22 : c.dock.size + c.dock.gap * 2 + 34 + (c.dock.labels ? 16 : 0)}px`);
+  if (!c.dock.on) { box.replaceChildren(); return; }
+  renderDock(box, S.data, c.dock, { iconEl: (l) => linkIconEl(l, ctx.faviconFor), open: (url) => openUrl(url) });
+}
+
 /** Liga/desliga a tela limpa sem perder nada do layout normal. */
 export function applyClean() {
   const c = conf();
@@ -91,6 +105,7 @@ export function applyClean() {
   if (on) {
     paintTime();
     paintLinks();
+    paintDock();
     tick = setInterval(paintTime, c.seconds ? 1000 : 5000);
   }
 }

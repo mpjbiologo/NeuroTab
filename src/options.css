@@ -488,3 +488,15 @@ kbd.off { color: var(--text-3); border-style: dashed; }
 .trash-sec { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 12px; margin: 8px 0; }
 .trash-sec summary { cursor: pointer; font-weight: 600; }
 .trash-row { cursor: pointer; }
+
+/* dock do Modo Clean (0.9.3.9) */
+.opt-sub { margin: 18px 0 4px; font-size: var(--fs-md); }
+.dk-preview-wrap { margin: 6px 0 12px; grid-column: 1 / -1; }
+.opt-sub { grid-column: 1 / -1; }
+.dk-preview { position: relative; min-height: 120px; border-radius: var(--radius-md); border: 1px dashed var(--border); background: linear-gradient(135deg, var(--tint-2), var(--tint-1)); display: flex; align-items: center; justify-content: center; overflow: visible; padding: 14px; }
+.dk-preview .cl-dock { position: static; padding: 0; justify-content: center; }
+.dk-preview[data-pos="left"], .dk-preview[data-pos="right"] { min-height: 220px; }
+.dk-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px 16px; margin-top: 6px; }
+.dk-grow { display: flex; align-items: center; gap: 4px; padding: 2px 4px; border-radius: var(--radius-sm); }
+.dk-grow:hover { background: var(--tint-1); }
+.dk-grow .grow { flex: 1; }

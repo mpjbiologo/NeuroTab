@@ -23,6 +23,9 @@ import { getQuotes } from './lib/datahub/hub.js';
 import { evaluateAlerts, alertText, tomorrowFrom, isWeatherAlert } from './lib/datahub/alerts.js';
 import { migrateBrapiToken } from './lib/datahub/keys.js';
 import { getWeather } from './lib/weather.js';
+import { backoffActive } from './lib/google-backoff.js';
+import { refreshCivilAlerts, notifyText, SEVERITY, alertsConfig } from './lib/civil-alerts.js';
+import { hasFeature } from './lib/permissions.js';
 import { billNotice } from './lib/finance/notices.js';
 import { today as finToday } from './lib/finance/model.js';
 import { downloadMedia, cancelDownload, revealDownload } from './lib/media-dl-run.js';
@@ -388,6 +391,7 @@ let syncQuietUntil = 0; // as gravações da própria sincronização não dispa
 async function backgroundSync() {
   const c = await syncConfig();
   if (!c.enabled || c.paused) return;
+  if (await backoffActive('drive')) return; // Google ocupado: esperando (#92)
   syncQuietUntil = Date.now() + 10 * 60e3; // durante a sincronização
   try { await syncNow(); } catch (e) { console.info('NeuroTab: sincronização adiada', e?.message); }
   syncQuietUntil = Date.now() + 4000;
@@ -412,6 +416,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === 'pomo') return firePomo();
   if (alarm.name === 'update-check') return runUpdateCheck();
   if (alarm.name === 'daily') return pruneAllTrash();
+  if (alarm.name === 'civilalerts') return runCivilAlerts().catch((e) => console.warn('NeuroTab: alertas da Defesa Civil', e));
   if (alarm.name === 'dhalerts') return runDataAlerts().catch((e) => console.warn('NeuroTab: alertas de cotações e clima', e));
   if (alarm.name === 'finbills') return runFinBills().catch((e) => console.warn('NeuroTab: contas a pagar', e));
   if (!alarm.name.startsWith('rem-')) return;
@@ -480,6 +485,7 @@ chrome.notifications.onClicked.addListener(async (nid) => {
   }
   if (nid.startsWith('clock-') || nid === 'timer' || nid === 'pomo') { stopSound(); return; }
   if (nid.startsWith('dhalert:')) { await chrome.tabs.create({ url: NEWTAB }); return; }
+  if (nid.startsWith('civil:')) { await chrome.tabs.create({ url: chrome.runtime.getURL('src/weather.html#alertas') }); return; }
   if (nid === 'finbills') { await chrome.tabs.create({ url: chrome.runtime.getURL('src/finance.html#pagar') }); return; }
   const item = nid.startsWith('rem-') ? nid.slice(4) : nid.startsWith('media:') ? nid.slice(6) : '';
   await chrome.tabs.create({ url: NEWTAB + (item ? '#item=' + item : '') }); // aviso da agenda: abre a nova aba
@@ -533,6 +539,25 @@ async function runDataAlerts() {
   return r.fired.map((f) => alertText(f, tomorrow));
 }
 globalThis.__nt.runDataAlerts = runDataAlerts;
+
+// ---------- Alertas da Defesa Civil e do INMET (0.9.3.9) ----------
+// Desligados por padrão. A cada 15 min com o navegador aberto: lê os feeds nacionais e filtra pela cidade
+// principal; notifica cada alerta novo uma vez, a partir do nível escolhido.
+async function runCivilAlerts() {
+  const data = await loadData();
+  const cfg = alertsConfig(data.settings);
+  const place = data.settings.places?.[0];
+  if (!cfg.on || !place || !(await hasFeature('civilalerts'))) return [];
+  const r = await refreshCivilAlerts(place, { idap: cfg.idap, inmet: cfg.inmet });
+  const min = SEVERITY[cfg.min]?.n ?? 2;
+  const show = cfg.notify ? r.fresh.filter((a) => (SEVERITY[a.severity]?.n ?? 0) >= min) : [];
+  for (const a of show.slice(0, 3)) {
+    const n = notifyText(a);
+    chrome.notifications.create(`civil:${String(a.id).slice(0, 80)}`, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: n.title, message: n.message, priority: (SEVERITY[a.severity]?.n ?? 0) >= 3 ? 2 : 1, requireInteraction: (SEVERITY[a.severity]?.n ?? 0) >= 3 });
+  }
+  return show;
+}
+globalThis.__nt.runCivilAlerts = runCivilAlerts;
 
 // ---------- Som (documento offscreen) ----------
 const OFF_URL = 'src/offscreen.html';
@@ -1023,6 +1048,7 @@ function setupPeriodic() {
   chrome.alarms.create('clipprune', { delayInMinutes: 10, periodInMinutes: 30 }); // prazo dos itens copiados
   chrome.alarms.create('finbills', { delayInMinutes: 2, periodInMinutes: 60 }); // contas a pagar (finanças, #66)
   chrome.alarms.create('dhalerts', { delayInMinutes: 3, periodInMinutes: 30 }); // alertas de cotações e clima (#71); o hub respeita a cota
+  chrome.alarms.create('civilalerts', { delayInMinutes: 2, periodInMinutes: 15 }); // Defesa Civil e INMET (só faz algo se ligado)
 }
 
 chrome.runtime.onInstalled.addListener(async (details) => {

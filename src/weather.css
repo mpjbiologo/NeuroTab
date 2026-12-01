@@ -1,0 +1,65 @@
+/* NeuroTab — Clima completo (0.9.3.9): widget e página. Só tokens do tema. */
+.wxs { margin-top: 10px; }
+.wxs-h { margin: 0 0 6px; font-size: var(--fs-sm); color: var(--text-2); font-weight: 600; }
+.wx-nowbox { display: grid; gap: 10px; }
+.wx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.wx-cell { background: var(--tint-1); border-radius: var(--radius-md); padding: 6px 9px; display: grid; gap: 1px; }
+.wx-cell-k { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx-cell b { font-size: var(--fs-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+.wx-cell.lv-warn b, .lv-warn > b { color: var(--warn); }
+.wx-cell.lv-bad b, .lv-bad > b { color: var(--bad); }
+.wx-hourly-wrap { overflow-x: auto; }
+.wx-hourly { display: block; width: 100%; min-width: 420px; height: auto; }
+.wx-hourly .rain { fill: var(--accent); opacity: .28; }
+.wx-hourly .temp { stroke: var(--warn); }
+.wx-hourly .dot { fill: var(--warn); }
+.wx-hourly .tv { fill: var(--text); font-size: 11px; font-weight: 600; }
+.wx-hourly .tl { fill: var(--text-3); font-size: 10px; }
+.wx-week { display: grid; gap: 2px; }
+.wx-day { display: grid; grid-template-columns: 62px 26px 96px 30px 1fr 30px 70px; gap: 6px; align-items: center; padding: 4px 6px; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.wx-day:hover { background: var(--tint-1); }
+.wx-day .wd { display: grid; line-height: 1.15; text-transform: capitalize; }
+.wx-day .wd small { color: var(--text-3); font-size: var(--fs-xs); }
+.wx-day .ic { font-size: var(--fs-lg); text-align: center; }
+.wx-day .rain { color: var(--text-3); white-space: nowrap; }
+.wx-day .rain.hi { color: var(--accent-text); font-weight: 600; }
+.wx-day .lo { color: var(--text-3); text-align: right; }
+.wx-day .hi { font-weight: 600; }
+.wx-day .bar { position: relative; height: 6px; border-radius: 3px; background: var(--tint-2); }
+.wx-day .bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--warn)); }
+.wx-day .wind { color: var(--text-3); font-size: var(--fs-xs); white-space: nowrap; }
+@container (max-width: 460px) { .wx-day { grid-template-columns: 50px 24px 52px 26px 1fr 26px; } .wx-day .wind, .wx-day .rain small { display: none; } }
+.wx-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.wx-sun, .wx-moon, .wx-aq { display: flex; gap: 12px; align-items: center; }
+.wx-arc svg { width: 110px; height: auto; display: block; }
+.wx-arc .arc { stroke: var(--text-3); }
+.wx-arc .hz { stroke: var(--border); }
+.wx-arc .sun { fill: var(--warn); }
+.wx-moon-pic svg { display: block; filter: drop-shadow(0 0 6px var(--tint-3)); }
+.wx-kv { display: grid; gap: 2px; font-size: var(--fs-sm); }
+.wx-kv b { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.wx-kv b.big { margin: 0; font-size: var(--fs-md); }
+.wx-aqi { display: grid; place-items: center; min-width: 70px; padding: 8px; border-radius: var(--radius-md); background: var(--tint-1); text-align: center; }
+.wx-aqi b { font-size: 26px; line-height: 1; }
+.wx-aqi span { font-size: var(--fs-xs); color: var(--text-2); }
+.wx-aqi.lv-ok b { color: var(--ok); }
+.wx-aqi.lv-warn b { color: var(--warn); }
+.wx-aqi.lv-bad b { color: var(--bad); }
+.wx-alerts { display: grid; gap: 6px; }
+.wx-alert { border-radius: var(--radius-md); border: 1px solid var(--border); border-left: 4px solid var(--warn); background: var(--tint-1); padding: 6px 10px; }
+.wx-alert summary { cursor: pointer; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.wx-alert .sev { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--warn); }
+.wx-alert.sev-severe, .wx-alert.sev-extreme { border-left-color: var(--bad); }
+.wx-alert.sev-severe .sev, .wx-alert.sev-extreme .sev { color: var(--bad); }
+.wx-alert.sev-extreme { background: var(--tint-2); }
+.wx-alert.sev-minor { border-left-color: var(--accent); }
+.wx-alert.sev-minor .sev { color: var(--accent-text); }
+.wx-alert p { margin: 6px 0 0; white-space: pre-line; }
+.wx-alert-cfg { gap: 12px; }
+.wx-src { margin-top: 12px; }
+.wx-full { container-type: inline-size; max-width: 980px; }
+.wx-page .wx-t { font-size: 56px; font-weight: 300; }
+.wx-page .wx-ic { font-size: 64px; }
+.wx-page .wx-d { color: var(--text-3); }
+.wx-page .wx-now { display: flex; align-items: center; gap: 16px; }
+.widget[data-id="weather"] .wbody { container-type: inline-size; }

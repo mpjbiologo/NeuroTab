@@ -20,6 +20,13 @@ export function wxIcon(code, isDay = 1) {
 export const wxDesc = (code) => (WMO[code] || ['', ''])[1];
 
 const CACHE_PREFIX = 'nt_wx_';
+// 0.9.3.9: tudo o que o widget Clima completo usa, numa consulta só (agora, 48 h e 14 dias).
+export const WX_FIELDS = [
+  'current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,visibility,uv_index,precipitation,dew_point_2m,is_day',
+  'hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day',
+  'daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,daylight_duration,uv_index_max',
+  'forecast_hours=48',
+].join('&');
 const TTL = 30 * 60e3;
 
 export async function getWeather(place, { force = false } = {}) {
@@ -27,9 +34,9 @@ export async function getWeather(place, { force = false } = {}) {
   if (!(await hasData('locationInfo'))) return null; // Firefox: sem consentimento, não envia coordenadas
   const key = CACHE_PREFIX + `${(+place.lat).toFixed(2)},${(+place.lon).toFixed(2)}`;
   const cached = (await chrome.storage.local.get(key))[key];
-  if (!force && cached && Date.now() - cached.at < TTL) return cached.d;
+  if (!force && cached && Date.now() - cached.at < TTL && cached.d?.hourly && cached.d.daily?.sunrise) return cached.d; // cache de antes da 0.9.3.9 não tem hora a hora
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&${WX_FIELDS}&timezone=auto&forecast_days=14`;
     const d = await (await fetch(url)).json();
     if (!d.current) throw new Error('sem dados');
     await chrome.storage.local.set({ [key]: { at: Date.now(), d } });
@@ -106,4 +113,22 @@ export function renderForecast(el, d, place, { days = 4, extra = null } = {}) {
     h('div', { class: 'wx-days' }, ...dayCells),
     extra ? h('div', { class: 'wx-extra', title: extra.title || '' }, ...extra.parts.map((x) => h('span', {}, x))) : null,
   );
+}
+
+/** Qualidade do ar (Open-Meteo Air Quality, permissão opcional "airquality"): índice europeu, partículas e pólen. */
+export async function getAirQuality(place, { force = false } = {}) {
+  if (!place) return null;
+  if (!(await hasData('locationInfo'))) return null;
+  const key = `nt_wx_aq_${(+place.lat).toFixed(2)},${(+place.lon).toFixed(2)}`;
+  const cached = (await chrome.storage.local.get(key))[key];
+  if (!force && cached && Date.now() - cached.at < TTL) return cached.d;
+  try {
+    const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat}&longitude=${place.lon}&current=european_aqi,us_aqi,pm10,pm2_5,ozone,nitrogen_dioxide,grass_pollen,birch_pollen,alder_pollen,olive_pollen,ragweed_pollen,mugwort_pollen&timezone=auto`;
+    const d = await (await fetch(url)).json();
+    if (!d.current) throw new Error('sem dados');
+    await chrome.storage.local.set({ [key]: { at: Date.now(), d } });
+    return d;
+  } catch {
+    return cached?.d || null;
+  }
 }

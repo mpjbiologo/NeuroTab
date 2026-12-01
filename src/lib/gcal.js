@@ -7,6 +7,8 @@ import { tsToKeyTz } from './gcal-time.js';
 import { rruleText } from './ics.js';
 import { LOCAL_TZ, normTz } from './tz.js';
 
+import { isRateLimited, noteBusy, noteOk } from './google-backoff.js';
+
 export const GCAL = 'https://www.googleapis.com/calendar/v3';
 const enc = encodeURIComponent;
 
@@ -27,15 +29,17 @@ async function call(accountId, path, { method = 'GET', body, query, fetchFn, int
   try { data = await res.json(); } catch { /* sem corpo */ }
   if (!res.ok) {
     const reason = data?.error?.errors?.[0]?.reason || data?.error?.status || '';
+    if (isRateLimited(res.status, reason)) await noteBusy('calendar'); // a cota é de todos: espera mais a cada vez (#92)
     const msg =
       res.status === 403 && /insufficient|scope/i.test(reason + (data?.error?.message || '')) ? 'Falta a permissão da agenda. Escolha as agendas de novo para autorizar.'
-      : res.status === 403 && /rateLimit|quota/i.test(reason) ? 'O Google Agenda está ocupado. A NeuroTab tenta de novo em alguns minutos.'
+      : isRateLimited(res.status, reason) ? 'O Google Agenda está ocupado. A NeuroTab tenta de novo em alguns minutos.'
       : res.status === 403 ? 'Você não tem permissão para mudar esta agenda.'
       : res.status === 404 ? 'Esta agenda ou evento não existe mais no Google.'
       : res.status === 412 ? 'O evento mudou no Google enquanto você editava. Abra de novo e tente outra vez.'
       : `Google Agenda: erro ${res.status}.`;
     throw new GcalError(msg, res.status);
   }
+  await noteOk('calendar');
   return data;
 }
 

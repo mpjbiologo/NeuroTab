@@ -29,11 +29,22 @@ export function png(w = 4, h = 4) {
 
 const CORS = { 'access-control-allow-origin': '*' };
 
-const weather = (lat) => ({
-  timezone: lat > 30 ? 'Europe/Lisbon' : 'America/Sao_Paulo',
-  current: { temperature_2m: 24, apparent_temperature: 25, weather_code: 1, relative_humidity_2m: 55, wind_speed_10m: 8, is_day: 1 },
-  daily: { time: ['2026-11-05', '2026-11-06', '2026-11-07', '2026-11-08', '2026-11-09'], weather_code: [1, 61, 80, 3, 0], temperature_2m_max: [29, 26, 25, 28, 31], temperature_2m_min: [18, 17, 17, 18, 19], precipitation_probability_max: [10, 80, 70, 30, 5] },
-});
+// Clima falso: os 5 primeiros dias são os de sempre (os testes antigos contam com eles); 14 dias e 48 h desde a 0.9.3.9.
+const weather = (lat) => {
+  const days = Array.from({ length: 14 }, (_, i) => new Date(Date.UTC(2026, 10, 5 + i)).toISOString().slice(0, 10));
+  const cyc = (a, i) => a[i % a.length];
+  const hours = Array.from({ length: 48 }, (_, i) => new Date(Date.UTC(2026, 10, 5, 12 + i)).toISOString().slice(0, 16));
+  return {
+    timezone: lat > 30 ? 'Europe/Lisbon' : 'America/Sao_Paulo',
+    current: { temperature_2m: 24, apparent_temperature: 25, weather_code: 1, relative_humidity_2m: 55, wind_speed_10m: 8, wind_direction_10m: 90, wind_gusts_10m: 20, pressure_msl: 1013, cloud_cover: 20, visibility: 24000, uv_index: 7.2, precipitation: 0, dew_point_2m: 14, is_day: 1 },
+    hourly: { time: hours, temperature_2m: hours.map((_, i) => 20 + Math.round(6 * Math.sin(i / 4))), precipitation_probability: hours.map((_, i) => (i % 12) * 8), precipitation: hours.map((_, i) => (i % 12 > 8 ? 1.2 : 0)), weather_code: hours.map((_, i) => (i % 12 > 8 ? 61 : 1)), is_day: hours.map((_, i) => ((12 + i) % 24 >= 6 && (12 + i) % 24 < 19 ? 1 : 0)) },
+    daily: {
+      time: days, weather_code: days.map((_, i) => cyc([1, 61, 80, 3, 0], i)), temperature_2m_max: days.map((_, i) => cyc([29, 26, 25, 28, 31], i)), temperature_2m_min: days.map((_, i) => cyc([18, 17, 17, 18, 19], i)),
+      precipitation_probability_max: days.map((_, i) => cyc([10, 80, 70, 30, 5], i)), precipitation_sum: days.map((_, i) => cyc([0, 12.4, 8, 1, 0], i)), wind_speed_10m_max: days.map(() => 15), wind_direction_10m_dominant: days.map(() => 120),
+      sunrise: days.map((d) => `${d}T05:12`), sunset: days.map((d) => `${d}T18:41`), daylight_duration: days.map(() => 48540), uv_index_max: days.map(() => 9.1),
+    },
+  };
+};
 
 // Embeddings falsos mas com "significado": palavras do mesmo grupo caem na mesma dimensão.
 const CONCEPTS = [['sono', 'dormi', 'dormir', 'sleep', 'insonia', 'cansado'], ['dinheiro', 'conta', 'pagar', 'boleto', 'banco'], ['receita', 'bolo', 'cozinhar']];
@@ -54,6 +65,7 @@ export function fakeVector(text) {
 async function mockNetwork(ctx, { ai } = {}) {
   const calls = { embed: 0, ai: [] };
   await ctx.route('https://geocoding-api.open-meteo.com/**', (r) => r.fulfill({ json: { results: [{ id: 2267057, name: 'Lisboa', admin1: 'Lisboa', country_code: 'PT', country: 'Portugal', latitude: 38.72, longitude: -9.13, timezone: 'Europe/Lisbon' }] }, headers: CORS }));
+  await ctx.route('https://air-quality-api.open-meteo.com/**', (r) => r.fulfill({ json: { current: { european_aqi: 28, us_aqi: 41, pm10: 18.2, pm2_5: 9.4, ozone: 60, nitrogen_dioxide: 12, grass_pollen: null, birch_pollen: null } }, headers: CORS }));
   await ctx.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: weather(+new URL(r.request().url()).searchParams.get('latitude')), headers: CORS }));
   await ctx.route('https://generativelanguage.googleapis.com/**', (r) => {
     const url = r.request().url();

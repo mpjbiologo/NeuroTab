@@ -10,6 +10,17 @@ export const FEATURES = {
     data: ['locationInfo'], // Firefox: consentimento de dados (coordenadas das cidades)
     required: true,
   },
+  airquality: {
+    label: 'Qualidade do ar',
+    why: 'Mostra no widget Clima o índice de qualidade do ar, partículas e pólen (Open-Meteo Air Quality). Envia só as coordenadas da sua cidade principal.',
+    origins: ['https://air-quality-api.open-meteo.com/*'],
+    data: ['locationInfo'],
+  },
+  civilalerts: {
+    label: 'Alertas da Defesa Civil e do INMET',
+    why: 'Lê os alertas oficiais publicados para todo o Brasil (Defesa Civil, o mesmo canal do SMS 40199, e avisos do INMET) e mostra só os da sua cidade. Nada sobre você é enviado: o filtro é feito aqui.',
+    origins: ['https://idapfile.mdr.gov.br/*', 'https://apiprevmet3.inmet.gov.br/*'],
+  },
   updates: {
     label: 'Aviso de versão nova',
     why: 'Consulta a última versão publicada no GitHub. Não é usado quando a extensão vem de uma loja.',

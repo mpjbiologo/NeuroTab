@@ -16,6 +16,7 @@ import { initI18n, LOCALE, t } from './lib/i18n.js';
 import { greetingFor } from './lib/voice-session.js';
 import { createViz } from './lib/voice-viz.js';
 import { CLEAN_FONTS } from './lib/clean.js';
+import { setupDock, ensureDock, paintDockOptions } from './options-dock.js';
 import { aiConfig, requestPermission, isLocalAI } from './lib/ai.js';
 import { setupAiCentral, repaintAi } from './options-ai.js';
 import { embedConfig, indexItems, indexStatus, clearIndex } from './lib/semantic.js';
@@ -62,6 +63,8 @@ async function init() {
   setupThemePicker();
   fillSettings();
   bindSettings();
+  setupDock({ getData: () => data, save: () => saveData(data) }); // dock do Modo Clean (0.9.3.9)
+  document.addEventListener('nt-refill', () => fillSettings());
   setupBackground();
   setupAi();
   setupNotes();
@@ -136,6 +139,8 @@ const setK = (k, v) => { const ps = k.split('.'); const last = ps.pop(); ps.redu
 
 /** Modo Clean: grupos para os atalhos e a prévia da fonte do relógio. */
 function fillClean() {
+  ensureDock(data);
+  paintDockOptions();
   const g = $('#cleanGroup');
   if (g) g.replaceChildren(new Option(t('O primeiro grupo'), ''), ...data.groups.map((x) => new Option(`${x.icon || ''} ${x.name}`.trim(), x.id)));
   const pv = $('#cleanFontPv');

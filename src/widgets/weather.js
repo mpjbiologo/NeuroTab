@@ -1,7 +1,9 @@
 // Widget: clima detalhado da cidade principal (a mesma do relógio).
 import { h } from '../lib/ui.js';
 import { requestFeature } from '../lib/permissions.js';
-import { getWeather, renderForecast, searchCities } from '../lib/weather.js';
+import { getWeather, searchCities } from '../lib/weather.js';
+import { renderWeather } from './weather-views.js';
+import { ALERTS_KEY } from '../lib/civil-alerts.js';
 import { uid } from '../lib/store.js';
 import { getHgWeather, cityFromIp } from '../lib/datahub/hub.js';
 import { MOON } from '../lib/datahub/sources.js';
@@ -20,11 +22,21 @@ export default {
   id: 'weather',
   title: 'Clima',
   icon: '🌤️',
-  description: 'Previsão detalhada da sua cidade principal (o relógio já mostra o clima resumido).',
+  description: 'Clima completo da cidade principal: agora, 48 horas, 14 dias, Sol, fases da Lua, qualidade do ar e alertas da Defesa Civil.',
   defaultW: 4,
   mount(el, ctx) {
     const body = h('div');
-    ctx.actions.append(h('button', { title: 'Trocar cidade', onclick: () => askCity() }, '📍'));
+    const env = {
+      compact: true,
+      state: {},
+      getSettings: () => ctx.settings,
+      saveSettings: (p) => ctx.saveSettings(p),
+      toast: ctx.toast,
+      repaint: () => load(),
+    };
+    ctx.actions.append(
+      h('button', { title: 'Abrir em tela cheia', 'aria-label': 'Abrir em tela cheia', onclick: () => chrome.tabs.create({ url: chrome.runtime.getURL('src/weather.html') }) }, '⤢'),
+      h('button', { title: 'Trocar cidade', onclick: () => askCity() }, '📍'));
     el.append(body);
 
     function askCity(msg) {
@@ -82,11 +94,16 @@ export default {
         body.replaceChildren(h('div', { class: 'wx-now' }, h('div', {}, h('div', { class: 'wx-t' }, `${Math.round(hg.temp)}°`), h('div', { class: 'wx-d' }, `${hg.desc || ''} · ${place.name}`))), hgExtra(hg) && h('div', { class: 'wx-extra' }, ...hgExtra(hg).parts.map((x) => h('span', {}, x))));
         return;
       }
-      renderForecast(body, d, place, { extra: hgExtra(hg) });
+      await renderWeather(body, env);
+      const ex = hgExtra(hg); // HG Brasil (opcional): os dados dela continuam aparecendo
+      if (ex) body.append(h('div', { class: 'wx-extra', title: ex.title || '' }, ...ex.parts.map((x) => h('span', {}, x))));
     }
     load();
     const off = ctx.on('data', () => load());
+    // alertas novos (vindos do fundo) aparecem sem esperar a próxima meia hora
+    const onStore = (ch, area) => { if (area === 'local' && ch[ALERTS_KEY]) load(); };
+    chrome.storage.onChanged.addListener(onStore);
     const t = setInterval(load, 30 * 60e3);
-    return { destroy: () => { clearInterval(t); off(); } };
+    return { destroy: () => { clearInterval(t); off(); chrome.storage.onChanged.removeListener(onStore); } };
   },
 };

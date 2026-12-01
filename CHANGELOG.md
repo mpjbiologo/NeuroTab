@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.9.3.9
+**Clima completo com alertas da Defesa Civil, texto que se adapta ao fundo e dock de atalhos no Modo Clean.**
+
+- 🌤️ **Widget Clima completo** (o resumo no relógio continua igual):
+  - Agora: sensação, umidade, vento com direção e rajadas, índice UV, pressão, visibilidade, nuvens e ponto de orvalho
+  - **Hora a hora:** gráfico das próximas 24 horas (48 na tela cheia) com temperatura e chance de chuva
+  - **14 dias:** máxima e mínima numa barra, chance de chuva e milímetros, e vento
+  - **☀️ Sol:** nascer, pôr, duração do dia (e quanto muda amanhã), hora dourada e posição do Sol no céu
+  - **🌙 Lua:** fase com desenho (como se vê do hemisfério da sua cidade), % iluminada e as próximas fases, com data e hora, calculadas aqui com precisão de minutos
+  - **Qualidade do ar** (opcional): índice europeu, PM2,5, PM10, ozônio e NO₂ (e pólen, onde houver)
+  - **⤢ Tela cheia** com tudo e atualização manual
+- ⚠️ **Alertas oficiais da Defesa Civil e do INMET** (opcional): os mesmos alertas do SMS 40199 e do WhatsApp, pelo feed público da Defesa Civil (IDAP), e os avisos meteorológicos do INMET. Aparecem no Clima e como notificação, uma vez cada, a partir do nível que você escolher. Nada sobre você é enviado: a lista é nacional e o filtro pela sua cidade é feito no seu computador. Não substitui o SMS nem o alerta do celular
+- 🔤 **Texto que se adapta ao papel de parede:** relógio, saudação e Modo Clean ficam com letra clara ou escura conforme a parte da imagem atrás deles, inclusive nos slides. Em Aparência → Imagem de fundo dá para forçar letra clara ou escura
+- 🧲 **Dock de atalhos no Modo Clean:** seus grupos de atalhos viram pastas numa barra (como no macOS), com leque ou painel ao abrir. Dá para escolher os grupos e a ordem, deixar um grupo com os atalhos soltos, a posição (embaixo, em cima, lados), o alinhamento, esconder sozinha, tamanho, espaçamento, fundo, opacidade, borda, efeito de aumentar e nomes. Tem prévia nas Configurações e "restaurar o padrão"
+- 🛡️ **Google (#92):** quando o Google responde "ocupado", a agenda e a sincronização esperam cada vez mais antes de tentar de novo (até 4 h) e voltam ao normal no primeiro sucesso. Um teste garante que dados das contas Google nunca entram num pedido à IA
+- 📄 Política de privacidade atualizada (pt, en, es)
+
 ## v0.9.3.8
 **Calculadora completa: com teclado, científica, financeira, gráficos e um modo livre em que você descreve o problema.**
 
