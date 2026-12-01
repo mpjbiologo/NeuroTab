@@ -48,7 +48,6 @@ export default {
     let view = ctx.widget.view || 'list';
     let anchor = todayYmd();
     let cal = null;
-    let selecting = false;
     let shownIds = []; // compromissos da agenda própria à vista (para selecionar)
     const sel = selection();
     const evOf = (id) => cal?.events.find((e) => e.id === id);
@@ -56,7 +55,7 @@ export default {
       sel, toast: ctx.toast,
       visible: () => shownIds,
       onChange: () => render(),
-      onClose: () => { selecting = false; render(); },
+      onClose: () => render(),
       actions: [
         analyzeAction({ getSettings: () => ctx.settings, toast: ctx.toast,
           entries: async (ids) => ids.map(evOf).filter(Boolean).map((e) => ({ title: e.title, text: [e.description, e.location].filter(Boolean).join('\n'), meta: [e.allDay ? e.start?.slice(0, 10) : String(e.start || '').replace('T', ' '), e.rrule ? t('repete') : ''].filter(Boolean).join(' · ') })),
@@ -78,9 +77,7 @@ export default {
       title);
     const body = h('div', { class: 'ag-body' });
     const status = h('p', { class: 'ag-status muted', role: 'status' });
-    const selBtn = h('button', { title: 'Selecionar vários (só a agenda própria)', 'aria-pressed': 'false', onclick: () => { selecting = !selecting; sel.clear(); if (selecting) { view = 'list'; } render(); } }, '☑');
     ctx.actions.append(
-      selBtn,
       h('button', { title: 'Agendas, conta Google, links do Outlook/iCloud e importar .ics', onclick: () => manage() }, '⚙️'),
       h('button', { title: 'Novo compromisso', onclick: () => edit(null, { date: anchor }) }, '＋'),
     );
@@ -95,15 +92,16 @@ export default {
 
     // ---------- Itens ----------
     const chip = (o, opts = {}) => {
-      if (!selecting || view !== 'list') return chipBtn(o, opts);
+      // Caixinha sempre à esquerda na lista (0.9.3.7), só nos compromissos da agenda própria.
+      if (view !== 'list') return chipBtn(o, opts);
       if (o.calendar.id !== LOCAL_CAL) return h('div', { class: 'ag-pickrow off', title: t('Agendas do Google e por link: exclua no próprio serviço.') }, chipBtn(o, opts));
       if (!shownIds.includes(o.ev.id)) shownIds.push(o.ev.id);
-      return h('div', { class: 'ag-pickrow' + (sel.has(o.ev.id) ? ' picked' : '') }, pickBox(sel, o.ev.id, { order: () => shownIds, onChange: render }), chipBtn(o, opts));
+      return h('div', { class: 'ag-pickrow' + (sel.has(o.ev.id) ? ' picked' : '') }, pickBox(sel, o.ev.id, { order: () => shownIds, onChange: render }), chipBtn(o, { ...opts, pick: true }));
     };
-    const chipBtn = (o, { time = true } = {}) => h('button', {
+    const chipBtn = (o, { time = true, pick = false } = {}) => h('button', {
       class: 'ag-ev' + (o.calendar.id === LOCAL_CAL ? '' : ' ext'), type: 'button', style: `--c:${o.calendar.color || COLORS[0]}`,
       title: [o.ev.title, o.ev.location, o.calendar.name].filter(Boolean).join(' · '),
-      onclick: () => open(o),
+      onclick: (e) => { if (pick && sel.size) { sel.toggle(o.ev.id, { range: e.shiftKey, order: shownIds }); render(); } else open(o); },
     },
     time ? h('span', { class: 'ag-time' }, o.allDay ? t('dia todo') : fmtTime(o.start)) : null,
     h('span', { class: 'ag-name' }, o.ev.title),
@@ -127,11 +125,9 @@ export default {
 
     function render() {
       if (!cal) return;
-      if (selecting && view !== 'list') selecting = false;
+      if (view !== 'list') sel.clear();
       shownIds = [];
-      selBtn.classList.toggle('sel', selecting);
-      selBtn.setAttribute('aria-pressed', String(selecting));
-      bulk.el.hidden = !selecting;
+      queueMicrotask(() => { bulk.el.hidden = !sel.size; }); // a barra aparece sozinha quando algo é marcado
       seg.querySelectorAll('button').forEach((b) => b.classList.toggle('sel', b.dataset.v === view));
       el.dataset.view = view;
       body.replaceChildren();
@@ -143,7 +139,7 @@ export default {
         const days = [...map].filter(([, l]) => l.length);
         if (!days.length) body.append(h('p', { class: 'empty' }, '📅 Nada marcado nos próximos dias. Toque em ＋ para criar, ou em ⚙️ para trazer o Google Agenda.'));
         for (const [d, l] of days) body.append(dayBlock(d, l));
-        if (selecting) bulk.paint();
+        if (sel.size) bulk.paint();
       } else if (view === 'day') {
         title.textContent = fmtDay(anchor);
         const occ = eventsBetween(cal, dayStart(anchor), dayStart(addDays(anchor, 1)));

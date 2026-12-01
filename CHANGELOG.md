@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9.3.7
+**Detalhes: seleção mais rápida e limpeza de uma vez.**
+
+- ☑️ **Caixinha de seleção sempre à esquerda** de cada item no Meu cérebro, Lembretes e tarefas, Área de transferência, Agenda (lista, compromissos da agenda própria) e Biblioteca de mídias. Não precisa mais apertar ☑ antes: marcou um, a barra de ações aparece; desmarcou tudo, ela some. As caixinhas ficam discretas até você passar o mouse
+- 🖱️ Sem nada marcado, clicar no item abre (ou copia) como sempre; com algo marcado, o clique marca, e Shift marca um intervalo
+- ✅ Nos Lembretes, a caixinha de seleção fica antes da de concluir, com cores diferentes
+- 🧹 **Limpar tudo agora** em Configurações → Armazenamento: uma janela com tudo o que dá para limpar e quanto cada um ocupa. Já vêm marcados só os descartáveis (lixeira, caches, imagens abertas só para análise, cópia da última atualização); históricos, índice da busca, fotos dos slides e áudios de reuniões ficam desmarcados
+
 ## v0.9.3.6
 **Ajustes pedidos pela Chrome Web Store: pesquisa pelo buscador do navegador e leitor de texto 100% no pacote.**
 

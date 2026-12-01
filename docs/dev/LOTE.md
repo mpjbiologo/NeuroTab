@@ -1,5 +1,11 @@
 # Seleção múltipla, ações em lote e lixeiras (0.9.3.4, #86)
 
+## Como a pessoa usa (desde a 0.9.3.7)
+- **Caixinha sempre à esquerda** de cada item nas listas que aceitam seleção (Meu cérebro, Lembretes e tarefas, Área de transferência, agenda própria na vista Lista, Biblioteca de mídias; Finanças e Lixeira já eram assim). Fica discreta (`opacity`) até passar o mouse; com algo marcado, todas acendem. Em tela de toque, sempre acesas.
+- **A barra de ações aparece sozinha** quando algo é marcado e some quando nada está marcado (Cancelar, Esc ou "Desmarcar todos"). Não existe mais o botão ☑ Selecionar.
+- **Clique na linha:** sem nada marcado, abre/copia o item como sempre; com algo marcado, marca (Shift = intervalo).
+- Nos Lembretes, a caixinha de seleção (cor de destaque) fica antes da de concluir (verde).
+
 ## Peças
 
 | Arquivo | O que faz |
@@ -26,4 +32,4 @@ O alarme `daily` do fundo apaga o que passou de 30 dias em todas (`pruneAllTrash
 
 ## Testes
 - `tests/unit/bulk.test.js`: seleção, falha parcial, lixeira genérica, área de transferência, agenda, atalhos, Finanças, "para amanhã" e a análise.
-- `tests/e2e/bulk.test.js`: Meu cérebro (Shift, filtro, analisar com IA simulada, salvar nota, excluir, desfazer, Esc), lembretes, área de transferência, Biblioteca de mídias (aba Lixeira), Configurações (Lixeira e atalhos), Finanças e agenda.
+- `tests/e2e/bulk.test.js`: Meu cérebro (caixinhas sempre à vista, clique na linha abre ou marca, Shift, filtro, analisar com IA simulada, salvar nota, excluir, desfazer, Esc), lembretes, área de transferência, Biblioteca de mídias (aba Lixeira), Configurações (Lixeira e atalhos), Finanças e agenda.

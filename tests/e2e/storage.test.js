@@ -52,6 +52,38 @@ test('Armazenamento: espaço por categoria e limpezas', async () => {
   }
 });
 
+test('Armazenamento: 🧹 Limpar tudo agora (marcados só os descartáveis)', async () => {
+  const x = await launch();
+  try {
+    const o = await x.open('src/options.html#armazenamento');
+    await o.evaluate(async () => {
+      await chrome.storage.local.set({
+        nt_cache_news: { at: 1, rows: 'x'.repeat(5000) }, nt_trash: [{ id: 't1', text: 'apagada', deletedAt: Date.now() }],
+        nt_calc_history: ['1+1=2'], nt_migration_backup: { v: 1, data: 'z'.repeat(800) },
+      });
+    });
+    await o.click('#storRefresh');
+    await o.locator('#storCleanAll:not([disabled])').waitFor();
+    await o.click('#storCleanAll');
+    const dlg = o.locator('dialog.stor-clean-dlg[open]');
+    await dlg.waitFor();
+    // descartáveis vêm marcados; históricos não
+    assert.equal(await dlg.locator('[data-clear="caches"] input').isChecked(), true);
+    assert.equal(await dlg.locator('[data-clear="trash"] input').isChecked(), true);
+    assert.equal(await dlg.locator('[data-clear="backup"] input').isChecked(), true);
+    assert.equal(await dlg.locator('[data-clear="history"] input').isChecked(), false);
+    assert.match(await dlg.textContent(), /Libera cerca de/);
+    await dlg.locator('button.primary').click();
+    await o.waitForFunction(async () => !(await chrome.storage.local.get('nt_cache_news')).nt_cache_news);
+    await o.waitForFunction(async () => ((await chrome.storage.local.get('nt_trash')).nt_trash || []).length === 0);
+    assert.equal(await x.storage(o, 'nt_migration_backup'), undefined);
+    assert.deepEqual(await x.storage(o, 'nt_calc_history'), ['1+1=2'], 'o desmarcado fica');
+    assert.deepEqual(x.errors, []);
+  } finally {
+    await x.close();
+  }
+});
+
 test('limpeza automática: caches a cada 30 dias e áudios antigos', async () => {
   const x = await launch();
   try {

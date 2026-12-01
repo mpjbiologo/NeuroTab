@@ -2611,6 +2611,13 @@ export default {
     "Buscador": "Search engine",
     "Padrão do navegador": "Browser's default",
     "Pesquisar atalhos, notas ou na internet…  (Ctrl+K)": "Search shortcuts, notes or the web…  (Ctrl+K)",
+    // Seleção sempre à vista e limpar tudo (0.9.3.7)
+    "Clique para marcar": "Click to select",
+    "🧹 Limpar tudo agora": "🧹 Clean up everything now",
+    "Limpar tudo agora": "Clean up everything now",
+    "Libera cerca de": "Frees about",
+    "Marque o que apagar. Suas notas, atalhos e configurações não entram aqui. O que estiver desmarcado fica como está.": "Check what to delete. Your notes, shortcuts and settings are not included. Anything unchecked stays as it is.",
+    "Não deu para limpar": "Could not clean up",
   },
   // Textos com partes variáveis: {0}, {1}… (a ordem pode mudar na tradução)
   patterns: [

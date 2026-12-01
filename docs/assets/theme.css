@@ -178,6 +178,11 @@ html { font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
 .bulk-count { font-size: var(--fs-sm, 13px); }
 .bulk-pick { width: 18px; height: 18px; margin: 0 4px 0 0; accent-color: var(--accent); flex: none; cursor: pointer; }
 @media (pointer: coarse) { .bulk-pick { width: 24px; height: 24px; } .bulk-bar .chip { padding: 8px 12px; } }
+/* Caixinhas sempre à vista (0.9.3.7): discretas até passar o mouse; com algo marcado na lista, todas acesas. */
+.bulk-pick { opacity: .45; transition: opacity .12s; }
+.bulk-pick:checked, .bulk-pick:focus-visible, :hover > .bulk-pick, :focus-within > .bulk-pick { opacity: 1; }
+:is(.items, .clip-list, .ag-body, #grid, .trash-list):has(.bulk-pick:checked) .bulk-pick { opacity: 1; }
+@media (pointer: coarse) { .bulk-pick { opacity: 1; } }
 .bulk-dlg .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .bulk-dlg .row .grow { flex: 1; }
 .bulk-dlg .chip { appearance: none; border: 1px solid var(--border-strong, #445); background: transparent; color: var(--text); border-radius: 999px; padding: 5px 11px; font: inherit; cursor: pointer; }

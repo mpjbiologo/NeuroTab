@@ -61,7 +61,8 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.3.4 — Seleção e ações em lote** (#86): ☑ Selecionar no Meu cérebro, lembretes e tarefas, área de transferência, agenda própria, Biblioteca de mídias, atalhos e Finanças, com Shift para intervalos, "selecionar os visíveis", confirmação, falhas parciais com Tentar de novo, 🧠 Analisar com o cérebro e lixeira de 30 dias em todos (página Configurações → Lixeira).
 - ✅ **0.9.3.5 — Travar o layout e galeria de widgets** (#87, partes 1 e 2): 🔒 Travar na barra de organizar (nada se move nem muda de tamanho, o conteúdo funciona, vale por layout salvo) e a galeria ＋ Widget com busca, categorias, prévia, o que cada widget precisa e Remover.
 - ✅ **0.9.3.6 — Ajustes da Chrome Web Store:** pesquisas pelo buscador padrão do navegador (API chrome.search) e Tesseract sem endereços de CDN; idioma do leitor de texto baixado do GitHub.
-- **0.9.3.7 — Dock de atalhos no Modo Clean** (#87, parte 3).
+- ✅ **0.9.3.7 — Detalhes:** caixinha de seleção sempre à esquerda dos itens (a barra de ações aparece sozinha) e 🧹 Limpar tudo agora em Armazenamento.
+- **0.9.3.8 — Dock de atalhos no Modo Clean** (#87, parte 3).
 - **0.9.4 — NeuroPilot:** sugestões proativas locais, sem IA (#8).
 - **0.9.5 — Modo Estudante:** projetos de estudo, flashcards e questionários ligados às fontes (#11), já usando a central de IA da 0.8.0.
 - **0.9.6 — Open Notebook:** adaptador opcional para uma instância própria (#10), sobre a camada de fontes da 0.9.3.

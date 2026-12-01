@@ -525,7 +525,7 @@ details summary { cursor: pointer; }
 .fin-pass { flex: 1; min-width: 0; }
 .chip:disabled { opacity: .4; cursor: default; }
 .item.picked { background: color-mix(in oklch, var(--accent) 16%, transparent); }
-.sel-box { width: 17px; height: 17px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+.sel-box, .item .sel-box { width: 17px; height: 17px; margin: 2px -2px 0 0; flex: none; accent-color: var(--accent); }
 .nav-item { text-decoration: none; color: inherit; }
 .nav-item img { margin-top: 2px; }
 
@@ -1258,8 +1258,12 @@ body.editing.has-pages .wpage { display: inline-flex; }
 /* Seleção múltipla (0.9.3.4, #86) */
 .clip-item.picked, .items .item.picked { background: color-mix(in oklch, var(--accent) 14%, transparent); }
 .clip-pick { display: flex; align-items: center; gap: 6px; cursor: default; }
+.clip-head { display: flex; align-items: flex-start; }
+.clip-head > .bulk-pick { margin: 10px 0 0 10px; }
+.clip-head > .clip-main { flex: 1; min-width: 0; padding-left: 8px; }
+.clip-head + .clip-meta { padding-left: 60px; }
 .ag-pickrow { display: flex; align-items: center; gap: 4px; }
-.ag-pickrow.off { opacity: .55; padding-left: 26px; }
+.ag-pickrow.off { padding-left: 22px; } /* Google e links: sem caixinha (exclua no próprio serviço) */
 .ag-pickrow > .ag-ev { flex: 1; min-width: 0; }
 .ag-pickrow.picked > .ag-ev { outline: 2px solid var(--accent); }
 
