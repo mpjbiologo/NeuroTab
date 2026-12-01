@@ -2941,6 +2941,9 @@ export default {
     "🎙 Comando de voz": "🎙 Voice command",
     "Abrir as Configurações": "Open Settings",
     "Atalhos da página": "Page shortcuts",
+    // Layout (0.9.3.12)
+    "Desaparecer (some de todo; aparece ao passar o mouse na borda)": "Vanish (fully hidden; appears when the mouse reaches the edge)",
+    "Esconder sozinha (fica uma faixa; aparece ao chegar perto)": "Auto-hide (leaves a thin strip; shows when you get close)",
   },
   // Textos com partes variáveis: {0}, {1}… (a ordem pode mudar na tradução)
   patterns: [

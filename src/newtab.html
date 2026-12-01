@@ -230,12 +230,15 @@
     <p class="voice-hint">Exemplos: "anotar comprar café" · "me lembre amanhã às 9h de pagar a conta" · "timer de 10 minutos" · "abrir YouTube" · "como está o tempo" · "quanto é 15% de 200"</p>
   </div>
   <button id="wakePill" class="wake-pill" hidden></button>
+  <!-- Canto inferior direito (0.9.3.12): uma coluna só, de cima para baixo — ⚙ 🧩 · 📋 💬 · 🎙 -->
+  <div id="cornerStack" class="corner-stack">
+  <div id="cornerTools" class="corner-tools" role="toolbar" aria-label="Atalhos da página"></div>
   <div id="modeFabs" class="mode-fabs" hidden>
     <button id="meetFab" class="mode-fab meet-fab" title="Modo reunião: grava, transcreve e resume (Alt+R)" aria-label="Modo reunião"><span class="mf-ic">📋</span><span class="mf-time"></span></button>
     <button id="chatFab" class="mode-fab chat-fab" title="Modo conversa: o cérebro responde a tudo (Alt+C)" aria-label="Modo conversa" aria-pressed="false"><span class="mf-ic">💬</span></button>
   </div>
-  <div id="cornerTools" class="corner-tools" role="toolbar" aria-label="Atalhos da página"></div>
   <button id="voiceFab" class="voice-fab" title="Comando de voz (Alt+Shift+V em qualquer aba, ou Alt+M aqui)">🎙</button>
+  </div>
 
   <!-- Modo Clean (0.9.0, #69): data, relógio grande, barra do dia, busca e atalhos; o resto fica escondido -->
   <nav id="ntDock" class="cl-dock normal" hidden></nav>

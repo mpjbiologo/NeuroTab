@@ -113,6 +113,17 @@ test('texto sobre o papel de parede e dock do Modo Clean', async () => {
     assert.equal(await p.locator('#clDock .dk-bar').isVisible().catch(() => false), false);
     assert.match(await p.evaluate(() => document.body.className), /has-sdock.*sdock-bottom|sdock-bottom.*has-sdock/);
     assert.deepEqual(await p.locator('#ntDock .dk-name').allTextContents(), ['Trabalho', 'Lazer']);
+    // por cima dos widgets ela esmaece; "desaparecer" some de todo e volta com o mouse
+    await p.evaluate(() => { const w = document.querySelector('#widgets'); w.style.minHeight = '3000px'; const f = document.createElement('div'); f.className = 'widget'; f.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:300px'; w.append(f); dispatchEvent(new Event('scroll')); });
+    await p.locator('#ntDock.over-content').waitFor();
+    d = await x.storage(p, 'nt_data');
+    d.settings.clean.dock = { ...d.settings.clean.dock, behavior: 'vanish' };
+    await x.seed(p, { nt_data: d });
+    await p.locator('#ntDock.vanish .dk-bar').waitFor({ state: 'attached' });
+    assert.equal(await p.locator('#ntDock .dk-bar').evaluate((e) => getComputedStyle(e).opacity), '0');
+    const band = await p.locator('#ntDock').boundingBox();
+    await p.mouse.move(band.x + band.width / 2, band.y + band.height - 4);
+    await p.waitForFunction(() => getComputedStyle(document.querySelector('#ntDock .dk-bar')).opacity === '1');
 
     // Configurações: prévia e ordem dos grupos
     const o = await x.open('src/options.html#clean');

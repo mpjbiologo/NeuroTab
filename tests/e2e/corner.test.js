@@ -16,6 +16,17 @@ test('botões do canto e barra de grupos desativada', async () => {
     await p.locator('#cornerTools #editLayout').click(); // a barra de organizar não cobre o canto
     assert.doesNotMatch(await p.evaluate(() => document.body.className), /editing/);
 
+    // uma coluna só: cada botão logo acima do outro, sem nenhum encostar no 🎙
+    let d0 = await x.storage(p, 'nt_data');
+    d0.settings.voiceModeButtons = true;
+    await x.seed(p, { nt_data: d0 });
+    await p.locator('#meetFab').waitFor();
+    const rects = await p.evaluate(() => ['#editLayout', '#openSettings', '#meetFab', '#chatFab', '#voiceFab'].map((s) => document.querySelector(s).getBoundingClientRect().toJSON()));
+    for (let i = 1; i < rects.length; i++) {
+      assert.ok(rects[i].top >= rects[i - 1].bottom, `botão ${i} abaixo do ${i - 1}`);
+      assert.ok(Math.abs((rects[i].left + rects[i].right) / 2 - (rects[0].left + rects[0].right) / 2) < 2, 'mesma coluna');
+    }
+
     // escondendo do canto: voltam para a barra; foto e voz somem
     let d = await x.storage(p, 'nt_data');
     d.settings.corner = { settings: false, widgets: true, photo: false, voice: false };

@@ -64,10 +64,11 @@
 .clean.has-dock[data-dock="left"] { padding-left: calc(clamp(24px, 3.3vw, 64px) + var(--dk-space, 80px)); }
 .clean.has-dock[data-dock="right"] { padding-right: calc(clamp(24px, 3.3vw, 64px) + var(--dk-space, 80px)); }
 /* a mesma dock no modo normal (0.9.3.10): longe da barra de grupos e com espaço reservado na página */
-body.dock-bottom .cl-dock.normal.pos-bottom { bottom: calc(52px + 22px); }
-body.dock-top .cl-dock.normal.pos-top { top: calc(52px + 14px); }
-body.dock-left .cl-dock.normal.pos-left { left: calc(var(--rail) + 14px); }
-body.dock-right .cl-dock.normal.pos-right { right: calc(var(--rail) + 14px); }
+/* só se afasta da barra de grupos quando ela está à vista (oculta/desativada: a dock desce até a borda) */
+body.dock-bottom:not(.dock-hide) .cl-dock.normal.pos-bottom { bottom: calc(52px + 22px); }
+body.dock-top:not(.dock-hide) .cl-dock.normal.pos-top { top: calc(52px + 14px); }
+body.dock-left:not(.dock-hide) .cl-dock.normal.pos-left { left: calc(var(--rail) + 14px); }
+body.dock-right:not(.dock-hide) .cl-dock.normal.pos-right { right: calc(var(--rail) + 14px); }
 body.clean-mode .cl-dock.normal { display: none; }
 body.has-sdock.sdock-bottom #center { padding-bottom: calc(var(--sdock-space, 80px) + 16px); }
 body.has-sdock.sdock-top #center { padding-top: calc(var(--sdock-space, 80px) + 16px); }
@@ -75,3 +76,12 @@ body.has-sdock.sdock-left #center { padding-left: calc(var(--sdock-space, 80px) 
 body.has-sdock.sdock-right #center { padding-right: calc(var(--sdock-space, 80px) + 16px); }
 body.dock-bottom.has-sdock.sdock-bottom #center { padding-bottom: calc(60px + var(--sdock-space, 80px) + 16px); }
 body.dock-top.has-sdock.sdock-top #center { padding-top: calc(52px + var(--sdock-space, 80px) + 16px); }
+/* desaparecer: nem a faixa aparece; a borda continua sensível ao mouse (0.9.3.12) */
+.autohide.vanish .dk-bar { opacity: 0; }
+.autohide.vanish:hover .dk-bar, .autohide.vanish:focus-within .dk-bar, .autohide.vanish:has(.dk-folder[aria-expanded="true"]) .dk-bar { opacity: 1; }
+/* por cima dos widgets: esmaecida */
+.cl-dock.normal .dk-bar { transition: transform .25s ease, opacity .2s ease; }
+.cl-dock.normal.over-content:not(.vanish):not(:hover):not(:focus-within):not(:has(.dk-folder[aria-expanded="true"])) .dk-bar { opacity: .32; }
+/* a coluna do canto e a dock embaixo nunca se encostam: a dock deixa a faixa da direita livre */
+body.has-sdock .cl-dock.normal.pos-bottom, body.has-sdock .cl-dock.normal.pos-top { padding-right: 96px; padding-left: 96px; }
+body.has-sdock .cl-dock.normal.pos-right { bottom: calc(var(--stack-top, 90px) + 10px); }

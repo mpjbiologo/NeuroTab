@@ -74,7 +74,7 @@ function paintDock() {
   renderDock(box, S.data, c.dock, { iconEl: (l) => linkIconEl(l, ctx.faviconFor), open: (url) => openUrl(url) });
 }
 
-const dockSpace = (d) => (d.behavior === 'autohide' ? 22 : d.size + d.gap * 2 + 34 + (d.labels ? 16 : 0));
+const dockSpace = (d) => (d.behavior === 'always' ? d.size + d.gap * 2 + 34 + (d.labels ? 16 : 0) : d.behavior === 'vanish' ? 0 : 22);
 
 /** A mesma dock no modo normal (opção "Mostrar também no modo normal"). */
 function paintNormalDock(cleanOn) {
@@ -88,6 +88,30 @@ function paintNormalDock(cleanOn) {
   body.style.setProperty('--sdock-space', `${dockSpace(d)}px`);
   if (!show) { box.replaceChildren(); return; }
   renderDock(box, S.data, d, { normal: true, iconEl: (l) => linkIconEl(l, ctx.faviconFor), open: (url) => openUrl(url) });
+  watchOverlap();
+}
+
+// Por cima dos widgets a dock fica esmaecida (volta ao normal com o mouse ou o foco nela).
+let overlapOn = false;
+function checkOverlap() {
+  const box = $('#ntDock');
+  const bar = box?.querySelector('.dk-bar');
+  if (!bar || box.hidden) return;
+  const r = bar.getBoundingClientRect();
+  const hit = [...document.querySelectorAll('#widgets .widget, #widgets .free-item, #grid .tile, #groups .tile')].some((el) => {
+    const w = el.getBoundingClientRect();
+    return w.width && w.left < r.right && w.right > r.left && w.top < r.bottom && w.bottom > r.top;
+  });
+  box.classList.toggle('over-content', hit);
+}
+function watchOverlap() {
+  if (overlapOn) { requestAnimationFrame(checkOverlap); return; }
+  overlapOn = true;
+  let raf = 0;
+  const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; checkOverlap(); }); };
+  addEventListener('scroll', later, { passive: true, capture: true });
+  addEventListener('resize', later);
+  later();
 }
 
 /** Liga/desliga a tela limpa sem perder nada do layout normal. */

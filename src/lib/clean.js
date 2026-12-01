@@ -22,7 +22,7 @@ export const DEFAULT_DOCK = {
   flat: '', // id do grupo com os atalhos soltos na dock ('' = nenhum)
   position: 'bottom', // bottom | top | left | right
   align: 'center', // start | center | end
-  behavior: 'always', // always | autohide
+  behavior: 'always', // always | autohide (fica uma faixa) | vanish (some de todo; aparece ao passar o mouse)
   size: 48, // 32–80 px
   gap: 8, // 2–24 px
   opacity: 70, // 20–100 (%) do fundo da dock
@@ -92,7 +92,7 @@ export function sanitizeDock(d = {}) {
     flat: typeof o.flat === 'string' ? o.flat.slice(0, 40) : '',
     position: pick(o.position, ['bottom', 'top', 'left', 'right'], D.position),
     align: pick(o.align, ['start', 'center', 'end'], D.align),
-    behavior: pick(o.behavior, ['always', 'autohide'], D.behavior),
+    behavior: pick(o.behavior, ['always', 'autohide', 'vanish'], D.behavior),
     size: num(o.size, 32, 80, D.size),
     gap: num(o.gap, 2, 24, D.gap),
     opacity: num(o.opacity, 20, 100, D.opacity),
