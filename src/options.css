@@ -500,3 +500,6 @@ kbd.off { color: var(--text-3); border-style: dashed; }
 .dk-grow { display: flex; align-items: center; gap: 4px; padding: 2px 4px; border-radius: var(--radius-sm); }
 .dk-grow:hover { background: var(--tint-1); }
 .dk-grow .grow { flex: 1; }
+
+.corner-opts { display: grid; gap: 4px; }
+.corner-opts .chk { display: flex; gap: 6px; align-items: center; }

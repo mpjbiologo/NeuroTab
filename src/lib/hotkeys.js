@@ -10,6 +10,7 @@ export const HOTKEY_ACTIONS = [
   { id: 'meeting', label: 'Modo reunião', def: 'Alt+R' },
   { id: 'clean', label: 'Modo Clean', def: 'Alt+Z' },
   { id: 'dock', label: 'Mostrar a barra de atalhos (quando escondida)', def: 'Ctrl+.', inFields: true },
+  { id: 'settings', label: 'Abrir as Configurações', def: 'Ctrl+,' },
   { id: 'pagePrev', label: 'Página anterior', def: 'Alt+[' },
   { id: 'pageNext', label: 'Próxima página', def: 'Alt+]' },
   { id: 'pageN', label: 'Ir para a página 1 a 9', def: 'Alt+1…9', digits: true },

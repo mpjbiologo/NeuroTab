@@ -70,6 +70,7 @@ export const DEFAULT_SETTINGS = {
   theme: 'futurista', // futurista | sobria | calorosa (src/theme.css)
   bgColor: '#141418',
   bgDim: 0, // 0–80 (%)
+  corner: { settings: true, widgets: true, photo: true, voice: true }, // botões do canto inferior direito (0.9.3.11)
   wallText: 'auto', // texto sobre o papel de parede: auto | light (letra clara) | dark (letra escura)
   bgMode: 'image', // image | slides
   slideSource: 'local', // local | bing | nasa | all
@@ -187,7 +188,7 @@ export function mergeSettings(s = {}) {
     mediaDl: sanitizeMediaDl(s.mediaDl),
     system: sanitizeSys(s.system),
     customThemes: Array.isArray(s.customThemes) ? s.customThemes.map((t) => sanitizeTheme(t, THEME_IDS)).filter(Boolean).slice(0, MAX_THEMES) : [],
-    dockMode: ['always', 'auto', 'collapsed'].includes(s.dockMode) ? s.dockMode : 'always',
+    dockMode: ['always', 'auto', 'collapsed', 'off'].includes(s.dockMode) ? s.dockMode : 'always',
     iconSource: ['browser', 'google', 'duckduckgo'].includes(s.iconSource) ? s.iconSource : 'browser',
     ai: sanitizeAi(s.ai, s.media), // central de IA (0.8.0): migra a configuração antiga sozinha
   };
