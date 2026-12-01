@@ -1320,4 +1320,6 @@ body.no-photo-credit #bgCredit { display: none !important; }
 body.dock-off #dock, body.dock-off #dockHandle, body.dock-off #panel { display: none !important; }
 body.dock-off.dock-bottom #center { padding-bottom: 0; }
 /* a barra de "Organizando" não cobre os botões do canto (o 🧩 também sai do modo de organizar) */
-body.has-corner .edit-bar { width: min(1100px, calc(100vw - 32px - 220px)); left: calc(50% - 110px); }
+@media (min-width: 900px) { body.has-corner .edit-bar { width: min(1100px, calc(100vw - 32px - 220px)); left: calc(50% - 110px); } }
+/* tela estreita: a barra de organizar ocupa a largura toda e já tem "Concluir"; os botões do canto saem do caminho */
+@media (max-width: 899px) { body.editing .corner-tools { display: none; } }
