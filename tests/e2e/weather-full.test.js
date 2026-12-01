@@ -92,6 +92,28 @@ test('texto sobre o papel de parede e dock do Modo Clean', async () => {
     assert.equal(await p.locator('.dk-pop').count(), 0);
     assert.equal(await p.locator('#clean').getAttribute('data-dock'), 'left');
 
+    // ímã sem tremida: o mesmo ponto do mouse dá sempre o mesmo aumento (antes oscilava a cada movimento)
+    const first = dock.locator('.dk-item').first();
+    const box = await first.boundingBox();
+    const scales = [];
+    for (let i = 0; i < 4; i++) {
+      await p.mouse.move(box.x + box.width / 2 + (i % 2), box.y + box.height / 2);
+      await p.waitForTimeout(60);
+      await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await p.waitForTimeout(60);
+      scales.push(await dock.locator('.dk-item').evaluateAll((els) => els.map((e) => e.style.getPropertyValue('--dk-scale')).join('|')));
+    }
+    assert.equal(new Set(scales).size, 1, scales.join(' / '));
+
+    // a mesma dock no modo normal
+    d = await x.storage(p, 'nt_data');
+    d.settings.clean = { on: false, dock: { on: true, normal: true, position: 'bottom' } };
+    await x.seed(p, { nt_data: d });
+    await p.locator('#ntDock .dk-bar').waitFor();
+    assert.equal(await p.locator('#clDock .dk-bar').isVisible().catch(() => false), false);
+    assert.match(await p.evaluate(() => document.body.className), /has-sdock.*sdock-bottom|sdock-bottom.*has-sdock/);
+    assert.deepEqual(await p.locator('#ntDock .dk-name').allTextContents(), ['Trabalho', 'Lazer']);
+
     // Configurações: prévia e ordem dos grupos
     const o = await x.open('src/options.html#clean');
     await o.locator('#dockPreview .dk-bar').waitFor();

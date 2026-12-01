@@ -13,7 +13,7 @@ function closePop() { openPop?.remove(); openPop?.__btn?.setAttribute('aria-expa
  */
 export function renderDock(box, data, dock, opts) {
   closePop();
-  box.className = `cl-dock pos-${dock.position} al-${dock.align} bg-${dock.bg}${dock.border ? ' bordered' : ''}${dock.magnify ? ' magnify' : ''}${dock.labels ? ' labels' : ''}${dock.behavior === 'autohide' && !opts.preview ? ' autohide' : ''}`;
+  box.className = `cl-dock${opts.normal ? ' normal' : ''} pos-${dock.position} al-${dock.align} bg-${dock.bg}${dock.border ? ' bordered' : ''}${dock.magnify ? ' magnify' : ''}${dock.labels ? ' labels' : ''}${dock.behavior === 'autohide' && !opts.preview ? ' autohide' : ''}`;
   box.style.setProperty('--dk-size', `${dock.size}px`);
   box.style.setProperty('--dk-gap', `${dock.gap}px`);
   box.style.setProperty('--dk-alpha', String(dock.opacity / 100));
@@ -59,15 +59,24 @@ export function renderDock(box, data, dock, opts) {
   // ímã: o ícone sob o mouse cresce e os vizinhos um pouco (estilo macOS)
   if (dock.magnify) {
     const vertical = ['left', 'right'].includes(dock.position);
-    bar.addEventListener('mousemove', (e) => {
+    // Centros pelo layout (offsetLeft/Top), que não mudam com o aumento: medir o retângulo já aumentado
+    // fazia os ícones "tremerem" (cada aumento mudava o centro, que mudava o aumento…).
+    let raf = 0;
+    let last = null;
+    const apply = () => {
+      raf = 0;
+      if (!last) return;
+      const br = bar.getBoundingClientRect();
+      const pos = vertical ? last.clientY - br.top : last.clientX - br.left;
       for (const el of bar.children) {
-        const r = el.getBoundingClientRect();
-        const c = vertical ? r.top + r.height / 2 : r.left + r.width / 2;
-        const d = Math.abs((vertical ? e.clientY : e.clientX) - c) / (dock.size * 1.6);
-        el.style.setProperty('--dk-scale', String(1 + 0.45 * Math.max(0, 1 - d)));
+        const c = vertical ? el.offsetTop + el.offsetHeight / 2 : el.offsetLeft + el.offsetWidth / 2;
+        const d = Math.abs(pos - c) / (dock.size * 1.8);
+        const k = Math.max(0, 1 - d);
+        el.style.setProperty('--dk-scale', (1 + 0.32 * k * k * (3 - 2 * k)).toFixed(3)); // suave (smoothstep)
       }
-    });
-    bar.addEventListener('mouseleave', () => { for (const el of bar.children) el.style.removeProperty('--dk-scale'); });
+    };
+    bar.addEventListener('mousemove', (e) => { last = e; if (!raf) raf = requestAnimationFrame(apply); });
+    bar.addEventListener('mouseleave', () => { last = null; cancelAnimationFrame(raf); raf = 0; for (const el of bar.children) el.style.removeProperty('--dk-scale'); });
   }
 }
 

@@ -68,7 +68,8 @@ export function setupDock({ getData, save }) {
   api = { getData, save };
   document.getElementById('cleanDockReset')?.addEventListener('click', async () => {
     const data = getData();
-    data.settings.clean.dock = { ...DEFAULT_DOCK, on: ensureDock(data).on };
+    const cur = ensureDock(data);
+    data.settings.clean.dock = { ...DEFAULT_DOCK, on: cur.on, normal: cur.normal }; // onde aparece continua como está
     await save();
     document.dispatchEvent(new CustomEvent('nt-refill'));
     paintDockOptions();

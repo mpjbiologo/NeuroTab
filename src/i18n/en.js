@@ -2928,6 +2928,9 @@ export default {
     "⟳ Atualizar": "⟳ Refresh",
     "Buscar de novo": "Fetch again",
     "Clima completo da cidade principal: agora, 48 horas, 14 dias, Sol, fases da Lua, qualidade do ar e alertas da Defesa Civil.": "Full weather for your main city: now, 48 hours, 14 days, Sun, Moon phases, air quality and Civil Defense alerts.",
+    // Dock no modo normal (0.9.3.10)
+    "Mostrar também no modo normal": "Also show in normal mode",
+    "A mesma dock, com as mesmas opções, na nova aba de sempre (fora do Modo Clean).": "The same dock, with the same options, on the regular new tab (outside Clean Mode).",
   },
   // Textos com partes variáveis: {0}, {1}… (a ordem pode mudar na tradução)
   patterns: [

@@ -63,3 +63,15 @@
 .clean.has-dock[data-dock="top"] { padding-top: calc(clamp(24px, 4.5vh, 64px) + var(--dk-space, 80px)); }
 .clean.has-dock[data-dock="left"] { padding-left: calc(clamp(24px, 3.3vw, 64px) + var(--dk-space, 80px)); }
 .clean.has-dock[data-dock="right"] { padding-right: calc(clamp(24px, 3.3vw, 64px) + var(--dk-space, 80px)); }
+/* a mesma dock no modo normal (0.9.3.10): longe da barra de grupos e com espaço reservado na página */
+body.dock-bottom .cl-dock.normal.pos-bottom { bottom: calc(52px + 22px); }
+body.dock-top .cl-dock.normal.pos-top { top: calc(52px + 14px); }
+body.dock-left .cl-dock.normal.pos-left { left: calc(var(--rail) + 14px); }
+body.dock-right .cl-dock.normal.pos-right { right: calc(var(--rail) + 14px); }
+body.clean-mode .cl-dock.normal { display: none; }
+body.has-sdock.sdock-bottom #center { padding-bottom: calc(var(--sdock-space, 80px) + 16px); }
+body.has-sdock.sdock-top #center { padding-top: calc(var(--sdock-space, 80px) + 16px); }
+body.has-sdock.sdock-left #center { padding-left: calc(var(--sdock-space, 80px) + 16px); }
+body.has-sdock.sdock-right #center { padding-right: calc(var(--sdock-space, 80px) + 16px); }
+body.dock-bottom.has-sdock.sdock-bottom #center { padding-bottom: calc(60px + var(--sdock-space, 80px) + 16px); }
+body.dock-top.has-sdock.sdock-top #center { padding-top: calc(52px + var(--sdock-space, 80px) + 16px); }
