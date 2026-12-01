@@ -14,11 +14,12 @@ let timer;
 let hold = false; // 📌 nos modos que escondem: segura a barra aberta até clicar de novo
 let over = false;
 
-export const MODES = ['always', 'auto', 'collapsed'];
+export const MODES = ['always', 'auto', 'collapsed', 'off']; // off = barra desativada (0.9.3.11)
 export function dockMode() {
   const m = MODES.includes(S.data.settings.dockMode) ? S.data.settings.dockMode : 'always';
   return m === 'auto' && noHover() ? 'collapsed' : m;
 }
+export const dockOff = () => dockMode() === 'off';
 export const hides = () => dockMode() !== 'always';
 export const dockHeld = () => hold;
 
@@ -33,16 +34,17 @@ export function applyDockMode() {
   b.toggle('dock-hide', m !== 'always');
   b.toggle('dock-auto', m === 'auto');
   b.toggle('dock-collapsed', m === 'collapsed');
-  if (m === 'always') { hold = false; b.remove('dock-show'); clearTimeout(timer); }
+  b.toggle('dock-off', m === 'off');
+  if (m === 'always' || m === 'off') { hold = false; b.remove('dock-show'); clearTimeout(timer); }
   const handle = $('#dockHandle');
-  handle.hidden = m === 'always';
+  handle.hidden = m === 'always' || m === 'off';
   handle.setAttribute('aria-expanded', String(b.contains('dock-show')));
   paintPin();
 }
 
 export function showDock() {
   clearTimeout(timer);
-  if (!hides()) return;
+  if (!hides() || dockOff()) return;
   body().add('dock-show');
   $('#dockHandle').setAttribute('aria-expanded', 'true');
 }

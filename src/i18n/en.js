@@ -2931,6 +2931,16 @@ export default {
     // Dock no modo normal (0.9.3.10)
     "Mostrar também no modo normal": "Also show in normal mode",
     "A mesma dock, com as mesmas opções, na nova aba de sempre (fora do Modo Clean).": "The same dock, with the same options, on the regular new tab (outside Clean Mode).",
+    // Botões do canto (0.9.3.11)
+    "Desativada (sem barra de grupos)": "Off (no groups bar)",
+    "Botões do canto inferior direito": "Bottom-right corner buttons",
+    "Configurações e Organizar widgets ficam ao lado do botão de voz. Se você esconder um deles aqui, ele volta para a barra de grupos (com a barra desativada, use Ctrl+, para as Configurações).": "Settings and Arrange widgets sit next to the voice button. If you hide one of them here, it goes back to the groups bar (with the bar off, use Ctrl+, for Settings).",
+    "⚙ Configurações": "⚙ Settings",
+    "🧩 Organizar widgets": "🧩 Arrange widgets",
+    "📷 Crédito da foto do dia (Bing/NASA)": "📷 Photo of the day credit (Bing/NASA)",
+    "🎙 Comando de voz": "🎙 Voice command",
+    "Abrir as Configurações": "Open Settings",
+    "Atalhos da página": "Page shortcuts",
   },
   // Textos com partes variáveis: {0}, {1}… (a ordem pode mudar na tradução)
   patterns: [

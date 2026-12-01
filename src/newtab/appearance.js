@@ -7,6 +7,7 @@ import { applyLook } from '../lib/theme.js';
 import { S, heroEl, omniEl } from './state.js';
 import { dockPos, openPanel } from './rail.js';
 import { applyDockMode } from './dock-hide.js';
+import { applyCorner } from './corner.js';
 import { paintTiles } from '../lib/tiles.js';
 
 // ---------- Aparência ----------
@@ -27,6 +28,7 @@ export function applySettings() {
   const lateral = pos === 'left' || pos === 'right';
   b.toggle('pinned', lateral && s.dockPinned && s.dockMode === 'always');
   applyDockMode();
+  applyCorner();
   heroEl.hidden = !s.showClock;
   omniEl.hidden = !s.showSearch;
   $('#omni').placeholder = withKey('Pesquisar atalhos, notas ou na internet…  (Ctrl+K)', 'search', 'Ctrl+K');

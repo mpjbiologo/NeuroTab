@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.3.11
+**Botões no canto e barra de grupos opcional.**
+
+- ⚙🧩 **Configurações e Organizar widgets no canto inferior direito**, ao lado do botão de voz, fora da barra de grupos
+- 👁️ **Escolha quais botões do canto aparecem:** Configurações, Organizar widgets, crédito da foto do dia (Bing/NASA) e comando de voz (em Aparência → Layout → Botões do canto). Se esconder ⚙ ou 🧩, eles voltam para a barra de grupos, para não sumirem
+- 🚫 **Barra de grupos desativável:** nova opção "Desativada" em Exibição da barra. Combina com a dock de atalhos no modo normal
+- ⌨️ **Ctrl+,** abre as Configurações (muda em Sistema → Teclado)
+- A barra de "Organizando" não cobre mais os botões do canto
+
 ## v0.9.3.10
 **Dock de atalhos também no modo normal e sem tremida.**
 
