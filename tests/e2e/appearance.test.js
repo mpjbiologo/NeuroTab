@@ -293,7 +293,7 @@ test('"Como foi hoje?": registra, edita, mostra histórico, exporta e apaga — 
     assert.match(await w.locator('.mood-sum').textContent(), /1 dia registrado · humor médio 5,0/);
     await w.locator('.chip:has-text("7 dias")').click();
     assert.equal(await w.locator('.mood-range .chip.sel').textContent(), '7 dias');
-    const past = w.locator('.mc:not(.today):not(:disabled)').first();
+    const past = w.locator('button.mc:not(.today):not(:disabled)').first(); // (no dia 1 do mês só há casas vazias antes de hoje)
     if (await past.count()) {
       await past.click();
       assert.match(await w.locator('.mood-when').textContent(), /Editando/);
@@ -307,8 +307,8 @@ test('"Como foi hoje?": registra, edita, mostra histórico, exporta e apaga — 
     const brain = await p.evaluate(async () => (await import('./newtab/context.js')).brainExtras('como eu estava?'));
     assert.equal(JSON.stringify(brain).includes('Dia produtivo'), false);
 
-    // exportar planilha e apagar tudo (com desfazer)
-    await w.locator('header button[title="Histórico"]').click();
+    // exportar planilha e apagar tudo (com desfazer); no dia 1 do mês o histórico ainda está aberto
+    if (!(await w.locator('.chip:has-text("Exportar planilha")').count())) await w.locator('header button[title="Histórico"]').click();
     const [dl] = await Promise.all([p.waitForEvent('download'), w.locator('.chip:has-text("Exportar planilha")').click()]);
     const csv = readFileSync(await dl.path(), 'utf8');
     assert.match(csv, /^data,humor,energia,frase\n/);
