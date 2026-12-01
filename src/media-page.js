@@ -34,7 +34,6 @@ let posts = [];
 let urls = [];
 let inbox = [];
 let trash = []; // entradas da lixeira (imagens, posts, do celular)
-let selecting = false;
 const sel = selection(); // chaves 'image:id', 'post:id', 'inbox:id'
 const keyOf = (e) => `${e.kind}:${e.id}`;
 const split = (keys) => { const out = { image: [], post: [], inbox: [] }; for (const k of keys) { const i = k.indexOf(':'); out[k.slice(0, i)]?.push(k.slice(i + 1)); } return out; };
@@ -96,12 +95,10 @@ function render() {
   $('#folders').replaceChildren(t('Pastas em Downloads:'), ' ', h('b', {}, c.folder), ' · ', h('b', {}, c.imageFolder), ' · ', h('b', {}, c.audioFolder), ' · ', h('a', { href: OPTIONS_MEDIA(), target: '_blank' }, t('Alterar')));
   shownKeys = list.slice(0, 400).map(keyOf);
   const inTrash = tab === 'lixeira';
-  $('#selBtn').hidden = inTrash;
-  $('#selBtn').classList.toggle('sel', selecting);
-  $('#selBtn').setAttribute('aria-pressed', String(selecting));
-  bulk.el.hidden = !(selecting || inTrash);
+  sel.keepOnly(shownKeys);
+  bulk.el.hidden = inTrash || !sel.size; // a barra aparece sozinha quando algo é marcado (0.9.3.7)
   trashBulk.el.hidden = !inTrash;
-  if (inTrash) { bulk.el.hidden = true; trashBulk.paint(); } else if (selecting) bulk.paint();
+  if (inTrash) trashBulk.paint(); else if (sel.size) bulk.paint();
   if (!list.length) {
     $('#grid').replaceChildren(h('div', { class: 'empty' }, q || cat ? t('Nada encontrado com esse filtro.')
       : inTrash ? t('A lixeira está vazia. O que você exclui aqui fica 30 dias antes de sair de vez.')
@@ -115,7 +112,7 @@ function render() {
 
 // ---------- seleção e lixeira (0.9.3.4, #86) ----------
 let shownKeys = [];
-const pickFor = (e) => (selecting || tab === 'lixeira' ? pickBox(sel, keyOf(e), { order: () => shownKeys, onChange: render }) : null);
+const pickFor = (e) => pickBox(sel, keyOf(e), { order: () => shownKeys, onChange: render }); // sempre à vista
 const entryOf = (k) => [...images, ...posts, ...inbox, ...trash].find((e) => keyOf(e) === k);
 function analyzeEntries(keys) {
   return keys.map(entryOf).filter(Boolean).map((e) => (e.kind === 'image'
@@ -128,7 +125,7 @@ const bulk = bulkBar({
   sel, toast,
   visible: () => shownKeys,
   onChange: () => render(),
-  onClose: () => { selecting = false; render(); },
+  onClose: () => render(),
   actions: [
     { icon: '⬇', label: 'Salvar imagens', keep: true, silent: true, hidden: () => !sel.ids().some((k) => k.startsWith('image:')), run: async (keys) => { await saveImages(split(keys).image.map((id) => images.find((e) => e.id === id)?.rec).filter(Boolean)); } },
     { icon: '📤', label: 'Mandar para o celular', done: 'no celular', hidden: () => !sel.ids().some((k) => !k.startsWith('inbox:')),
@@ -374,7 +371,7 @@ async function init() {
   $('#tabs').addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-tab]');
     if (!b) return;
-    if ((b.dataset.tab === 'lixeira') !== (tab === 'lixeira')) { sel.clear(); selecting = false; }
+    if ((b.dataset.tab === 'lixeira') !== (tab === 'lixeira')) sel.clear();
     tab = b.dataset.tab;
     history.replaceState(null, '', '#' + tab);
     render();
@@ -382,7 +379,6 @@ async function init() {
   let tm;
   $('#q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { q = $('#q').value; render(); }, 150); });
   $('#cat').addEventListener('change', () => { cat = $('#cat').value; render(); });
-  $('#selBtn').addEventListener('click', () => { selecting = !selecting; sel.clear(); render(); });
   $('#bulkSlot').append(bulk.el, trashBulk.el);
   const st = (await chrome.storage.session.get(DL_STATE_KEY).catch(() => ({})))[DL_STATE_KEY] || {};
   for (const [k, v] of Object.entries(st)) if (Date.now() - (v.at || 0) < 120000) progress.set(k, v);

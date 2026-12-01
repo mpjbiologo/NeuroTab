@@ -28,10 +28,11 @@ export function itemRow(it, ctx, { checkbox = false, select = null, semantic = f
     const today = new Date(it.remindAt).toDateString() === new Date().toDateString();
     meta.push(h('span', { class: 'when' + (late ? ' late' : today ? ' today' : '') }, '⏰ ' + fmtDateTime(it.remindAt)));
   }
+  // Caixinha de seleção sempre à esquerda (0.9.3.7): marcar uma abre a barra de ações; o resto da linha
+  // continua abrindo o item, a não ser que já haja algo marcado (aí o clique na linha também marca).
+  const pick = select ? h('input', { type: 'checkbox', class: 'sel-box bulk-pick', checked: select.has(it.id), 'aria-label': t('Selecionar'), title: t('Selecionar (Shift marca um intervalo)'), onclick: (e) => { e.stopPropagation(); select.toggle(it.id, e.target.checked, e.shiftKey); } }) : null;
   let lead;
-  if (select) {
-    lead = h('input', { type: 'checkbox', class: 'sel-box bulk-pick', checked: select.has(it.id), 'aria-label': t('Selecionar'), onclick: (e) => { e.stopPropagation(); select.toggle(it.id, e.target.checked, e.shiftKey); } });
-  } else if (checkbox) {
+  if (checkbox) {
     lead = h('input', { type: 'checkbox', checked: it.done, onclick: (e) => e.stopPropagation(), onchange: (e) => updateItem(it.id, { done: e.target.checked }) });
   } else {
     lead = h('span', { class: 'ic' }, it.pinned ? '📌' : it.type === 'media' ? PLATFORMS[it.media?.platform]?.icon || '🎬' : TYPES[it.type]?.icon || '📝');
@@ -43,7 +44,7 @@ export function itemRow(it, ctx, { checkbox = false, select = null, semantic = f
   if (sources && isSource(it)) {
     // Fonte (0.9.3): tipo, autor, ano, projeto e quantos trechos/notas estão ligados
     const m = sourceMeta(it);
-    if (!select && !checkbox && !it.pinned) lead = h('span', { class: 'ic', title: t(SOURCE_KINDS[m.kind].label) }, SOURCE_KINDS[m.kind].icon);
+    if (!checkbox && !it.pinned) lead = h('span', { class: 'ic', title: t(SOURCE_KINDS[m.kind].label) }, SOURCE_KINDS[m.kind].icon);
     when.textContent = '· ' + when.textContent;
     meta.unshift(h('span', { class: 'src-kind' }, t(SOURCE_KINDS[m.kind].label)));
     if (m.author) meta.splice(1, 0, h('span', {}, '· ' + m.author));
@@ -55,8 +56,9 @@ export function itemRow(it, ctx, { checkbox = false, select = null, semantic = f
   }
   return h('div', {
     class: 'item' + (it.done ? ' done' : '') + (select?.has(it.id) ? ' picked' : ''),
-    onclick: (e) => (select ? select.toggle(it.id, undefined, e.shiftKey) : it.deletedAt ? null : ctx.openItem(it)),
+    onclick: (e) => (select && (select.active?.() ?? true) ? select.toggle(it.id, undefined, e.shiftKey) : it.deletedAt ? null : ctx.openItem(it)),
   },
+  pick,
   lead,
   h('div', { class: 'body' },
     h('div', { class: 'tt' }, displayTitle(it)),
@@ -74,7 +76,6 @@ export default {
     let filter = 'all';
     let q = '';
     let limit = 25;
-    let selecting = false;
     let trash = [];
     let sem = null; // { key, list, semIds } — resultado da busca por significado
     let srcKind = '';
@@ -83,6 +84,7 @@ export default {
     const picked = selection(); // seleção múltipla compartilhada (0.9.3.4)
     const select = {
       has: (id) => picked.has(id),
+      active: () => picked.size > 0 || filter === 'trash',
       toggle: (id, on, range = false) => { picked.toggle(id, { on: on ?? !picked.has(id), range, order: visible().map((i) => i.id) }); render(); },
     };
     const byIds = (ids) => { const set = new Set(ids); return ctx.items.filter((i) => set.has(i.id)); };
@@ -90,7 +92,7 @@ export default {
       sel: picked, noun: 'itens', toast: ctx.toast,
       visible: () => visible().map((i) => i.id),
       onChange: () => render(),
-      onClose: () => { selecting = false; render(); },
+      onClose: () => render(),
       actions: [
         { icon: '✓', label: 'Concluir', done: 'concluído(s)', each: (id) => updateItem(id, { done: true }).then((r) => !!r) },
         { icon: '📌', label: 'Fixar', done: 'atualizado(s)', title: 'Fixa os selecionados (ou desafixa, se todos já estão fixados)',
@@ -157,8 +159,7 @@ export default {
       projSel.value = srcProject;
     };
     const list = h('div', { class: 'items' });
-    const selBtn = h('button', { title: 'Selecionar vários', 'aria-pressed': 'false', onclick: () => { selecting = !selecting; picked.clear(); render(); } }, '☑');
-    ctx.actions.append(selBtn, h('button', { title: 'Nova nota', onclick: () => ctx.newItem({}) }, '＋'));
+    ctx.actions.append(h('button', { title: 'Nova nota', onclick: () => ctx.newItem({}) }, '＋'));
     search.addEventListener('input', () => { q = search.value; limit = 25; render(); askSemantic(); });
 
     // Busca por significado: roda depois de uma pausa na digitação e reordena a lista.
@@ -179,7 +180,6 @@ export default {
     }
 
     function setFilter(k) {
-      if ((k === 'trash') !== (filter === 'trash')) selecting = false; // a lixeira tem a barra dela
       filter = k;
       limit = 25;
       picked.clear();
@@ -211,9 +211,8 @@ export default {
 
     function renderBar(arr) {
       const inTrash = filter === 'trash';
-      bar.hidden = !(selecting || inTrash);
-      selBtn.classList.toggle('sel', selecting);
-      selBtn.setAttribute('aria-pressed', String(selecting));
+      // A barra aparece sozinha quando algo é marcado (na lixeira, sempre: ela tem as ações dela).
+      bar.hidden = !(picked.size || inTrash);
       if (bar.hidden) return;
       const n = picked.size;
       const ids = () => picked.ids();
@@ -254,7 +253,7 @@ export default {
         }
         return;
       }
-      arr.slice(0, limit).forEach((it) => list.append(itemRow(it, ctx, { select: selecting || filter === 'trash' ? select : null, semantic: !!sem?.semIds.has(it.id) && sem.key === filter + srcKind + srcProject + '|' + q.trim(), sources: filter === 'sources' ? ctx.items : null })));
+      arr.slice(0, limit).forEach((it) => list.append(itemRow(it, ctx, { select, semantic: !!sem?.semIds.has(it.id) && sem.key === filter + srcKind + srcProject + '|' + q.trim(), sources: filter === 'sources' ? ctx.items : null })));
       if (arr.length > limit) list.append(h('button', { class: 'btn more', onclick: () => { limit += 50; render(); } }, `Ver mais (${arr.length - limit})`));
       if (filter === 'sources' && !q.trim()) list.append(...uncitedBox());
     }

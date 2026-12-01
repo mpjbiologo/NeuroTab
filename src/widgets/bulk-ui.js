@@ -1,5 +1,5 @@
 // NeuroTab — a tela da seleção múltipla (0.9.3.4, #86), igual em todas as listas:
-// ☑ Selecionar → caixinhas nos itens (Shift+clique marca um intervalo) → barra com "N selecionados",
+// Caixinhas sempre à esquerda dos itens (0.9.3.7; Shift+clique marca um intervalo) → com algo marcado, barra com "N selecionados",
 // "Selecionar os X visíveis" (só o que o filtro e a busca mostram), as ações e Cancelar (ou Esc).
 // Excluir pede confirmação com o número; o resultado diz o que deu e o que falhou, com Tentar de novo.
 // E "🧠 Analisar" manda os selecionados para a IA (janela abaixo).

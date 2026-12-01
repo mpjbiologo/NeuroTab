@@ -23,7 +23,6 @@ export default {
   defaultW: 6,
   mount(el, ctx) {
     let showDone = false;
-    let selecting = false;
     let shown = []; // ids na ordem visível (para "selecionar os visíveis" e o Shift)
     const sel = selection();
     const byIds = (ids) => { const set = new Set(ids); return ctx.items.filter((i) => set.has(i.id)); };
@@ -32,7 +31,7 @@ export default {
       sel, toast: ctx.toast, noun: 'lembretes',
       visible: () => shown,
       onChange: () => render(),
-      onClose: () => { selecting = false; render(); },
+      onClose: () => render(),
       actions: [
         { icon: '✓', label: 'Concluir', done: 'concluído(s)', each: (id) => updateItem(id, { done: true }).then((r) => !!r) },
         { icon: '↩', label: 'Reabrir', done: 'reaberto(s)', hidden: () => !showDone, each: (id) => updateItem(id, { done: false }).then((r) => !!r) },
@@ -54,9 +53,8 @@ export default {
       const moved = await trashItems(done.map((i) => i.id));
       ctx.toast(`${moved.length} concluída(s) na lixeira`, 'Desfazer', () => restoreFromTrash(moved.map((m) => m.id)));
     } }, '🧹');
-    const selBtn = h('button', { title: 'Selecionar vários', 'aria-pressed': 'false', onclick: () => { selecting = !selecting; sel.clear(); render(); } }, '☑');
-    ctx.actions.append(selBtn, clean, toggle, h('button', { title: 'Nova tarefa', onclick: () => ctx.newItem({ type: 'task' }) }, '＋'));
-    const select = { has: (id) => sel.has(id), toggle: (id, on, range = false) => { sel.toggle(id, { on: on ?? !sel.has(id), range, order: shown }); render(); } };
+    ctx.actions.append(clean, toggle, h('button', { title: 'Nova tarefa', onclick: () => ctx.newItem({ type: 'task' }) }, '＋'));
+    const select = { has: (id) => sel.has(id), active: () => sel.size > 0, toggle: (id, on, range = false) => { sel.toggle(id, { on: on ?? !sel.has(id), range, order: shown }); render(); } };
 
     function render() {
       const now = Date.now();
@@ -77,12 +75,10 @@ export default {
         total += arr.length;
         arr.sort((a, b) => (a.remindAt || a.createdAt) - (b.remindAt || b.createdAt));
         list.append(h('div', { class: 'group-label' }, `${label} · ${arr.length}`));
-        arr.slice(0, 30).forEach((it) => { shown.push(it.id); list.append(itemRow(it, ctx, selecting ? { select } : { checkbox: true })); });
+        arr.slice(0, 30).forEach((it) => { shown.push(it.id); list.append(itemRow(it, ctx, { select, checkbox: true })); });
       }
-      bar.el.hidden = !selecting;
-      selBtn.classList.toggle('sel', selecting);
-      selBtn.setAttribute('aria-pressed', String(selecting));
-      if (selecting) bar.paint();
+      bar.el.hidden = !sel.size; // aparece sozinha quando algo é marcado
+      if (sel.size) bar.paint();
       if (!total) list.append(h('p', { class: 'empty', title: 'Escreva “me lembre amanhã às 9h de…” na Captura rápida ou fale pelo microfone.' }, '✅ Nada pendente. Tente: “me lembre amanhã às 9h de…”'));
     }
     el.append(bar.el, list);

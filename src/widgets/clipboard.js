@@ -42,7 +42,6 @@ export default {
     let q = '';
     let filter = ctx.widget.filter || '';
     let pollTimer = null;
-    let selecting = false;
     let trash = [];
     let shownIds = [];
     const sel = selection();
@@ -52,7 +51,7 @@ export default {
       sel, toast: ctx.toast,
       visible: () => shownIds,
       onChange: () => render(),
-      onClose: () => { selecting = false; render(); },
+      onClose: () => render(),
       actions: [
         { icon: '⭐', label: 'Fixar', done: 'atualizado(s)', title: 'Fixa os selecionados (ou desafixa, se todos já estão fixados)',
           run: async (ids) => { const its = byIds(ids); const pin = !its.every((i) => i.pinned); const ok = []; for (const i of its) if (await updateClip(i.id, { pinned: pin })) ok.push(i.id); return { ok, failed: [] }; } },
@@ -83,9 +82,7 @@ export default {
       ...FILTERS.map(([v, l]) => h('option', { value: v, selected: v === filter }, l)));
     const list = h('ul', { class: 'clip-list' });
     const drop = h('div', { class: 'clip-drop', tabindex: '0', title: 'Clique aqui e cole (Ctrl+V)' }, '⌨️ Clique aqui e cole (Ctrl+V)');
-    const selBtn = h('button', { title: 'Selecionar vários', 'aria-pressed': 'false', onclick: () => { selecting = !selecting; sel.clear(); render(); } }, '☑');
     ctx.actions.append(
-      selBtn,
       h('button', { title: 'Abrir no celular (rede local)', onclick: () => openPhone() }, '📤'),
       h('button', { title: 'Colar o que está copiado agora', onclick: () => pasteNow() }, '📋'),
       h('button', { title: 'Configurar a área de transferência', onclick: () => settings() }, '⚙️'),
@@ -167,15 +164,12 @@ export default {
       ].filter(Boolean).join(' · ');
       const canSend = share.enabled && share.direction !== 'receive' && it.origin !== 'remote';
       const btn = (title, label, fn) => h('button', { class: 'chip', type: 'button', title, onclick: (e) => { e.stopPropagation(); fn().catch((err) => ctx.toast(err.message)); } }, label);
-      if (selecting) {
-        return h('li', { class: 'clip-item' + (it.pinned ? ' pinned' : '') + (sel.has(it.id) ? ' picked' : ''), 'data-kind': it.kind },
-          h('div', { class: 'clip-main clip-pick' }, pickBox(sel, it.id, { order: () => shownIds, onChange: render }),
-            h('span', { class: 'clip-ico', 'aria-hidden': 'true' }, icon), preview(it)),
-          h('div', { class: 'clip-meta' }, h('small', { class: 'muted' }, meta)));
-      }
-      return h('li', { class: 'clip-item' + (it.pinned ? ' pinned' : ''), 'data-kind': it.kind },
-        h('button', { class: 'clip-main', type: 'button', title: t('Clique para copiar de novo'), onclick: () => copyBack(it) },
-          h('span', { class: 'clip-ico', 'aria-hidden': 'true' }, icon), preview(it)),
+      // Caixinha sempre à esquerda (0.9.3.7). Com algo marcado, o clique no item também marca em vez de copiar.
+      return h('li', { class: 'clip-item' + (it.pinned ? ' pinned' : '') + (sel.has(it.id) ? ' picked' : ''), 'data-kind': it.kind },
+        h('div', { class: 'clip-head' },
+          pickBox(sel, it.id, { order: () => shownIds, onChange: render }),
+          h('button', { class: 'clip-main', type: 'button', title: t(sel.size ? 'Clique para marcar' : 'Clique para copiar de novo'), onclick: (e) => { if (sel.size) { sel.toggle(it.id, { range: e.shiftKey, order: shownIds }); render(); } else copyBack(it); } },
+            h('span', { class: 'clip-ico', 'aria-hidden': 'true' }, icon), preview(it))),
         h('div', { class: 'clip-meta' },
           h('small', { class: 'muted', title: it.source?.title || '' }, meta),
           h('span', { class: 'clip-acts', title: it.shareError || '' },
@@ -194,14 +188,13 @@ export default {
       status.className = 'clip-status ' + (cfg.paused ? 'paused' : on.length ? 'on' : 'manual');
       status.textContent = cfg.paused ? t('⏸ Pausado · clique para retomar') : on.length ? `● ${t('Capturando')}: ${on.join(' · ')}` : t('Só o que você colar aqui');
       status.title = cfg.paused ? t('Retomar a captura') : on.length ? t('Pausar a captura') : t('Ligue a captura automática em ⚙️');
-      selBtn.classList.toggle('sel', selecting);
-      selBtn.setAttribute('aria-pressed', String(selecting));
       if (filter === 'trash') return renderTrash();
       trashBar.hidden = true;
       const shown = searchClips(filter === 'pinned' ? items.filter((x) => x.pinned) : items, q, filter === 'pinned' ? '' : filter);
       shownIds = shown.map((x) => x.id);
-      bar.el.hidden = !selecting;
-      if (selecting) bar.paint();
+      sel.keepOnly(shownIds);
+      bar.el.hidden = !sel.size; // aparece sozinha quando algo é marcado
+      if (sel.size) bar.paint();
       list.replaceChildren(...shown.map(row));
       if (!items.length) {
         list.append(h('li', { class: 'clip-empty muted' },
@@ -263,7 +256,7 @@ export default {
       });
       const dlg = h('dialog', { class: 'dlg clip-dlg' }, h('form', { method: 'dialog' },
         h('h2', {}, '📋 Área de transferência'),
-        h('p', { class: 'muted' }, 'Tudo fica só neste computador: não sincroniza, não vai para o backup e não é enviado à IA. Só vira nota, ou vai para a IA (☑ → 🧠 Analisar), se você pedir.'),
+        h('p', { class: 'muted' }, 'Tudo fica só neste computador: não sincroniza, não vai para o backup e não é enviado à IA. Só vira nota, ou vai para a IA (marque → 🧠 Analisar), se você pedir.'),
         h('h3', {}, 'O que capturar'),
         h('label', { class: 'clip-opt' }, h('input', { type: 'checkbox', checked: true, disabled: true }),
           h('span', {}, h('b', {}, 'O que você colar aqui'), h('small', { class: 'muted' }, 'Sempre ligado: clique no quadro do widget e cole, ou use o botão 📋.'))),

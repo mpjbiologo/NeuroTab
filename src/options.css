@@ -420,6 +420,10 @@ main { width: 100%; max-width: 1480px; }
 .stor-row small { display: block; color: var(--text-3); }
 .stor-row .sz { font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
 .stor-row .sw-dot { width: 10px; height: 10px; border-radius: 3px; }
+.stor-clean-list { display: grid; gap: 2px; margin: 6px 0; }
+.stor-clean-row { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: start; padding: 8px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.stor-clean-row small { display: block; color: var(--text-3); }
+.stor-clean-row .sz { font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
 .stor-file { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
 .stor-file.gone { color: var(--text-3); }
 

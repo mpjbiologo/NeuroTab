@@ -2611,6 +2611,13 @@ export default {
     "Buscador": "Buscador",
     "Padrão do navegador": "Predeterminado del navegador",
     "Pesquisar atalhos, notas ou na internet…  (Ctrl+K)": "Buscar accesos, notas o en internet…  (Ctrl+K)",
+    // Seleção sempre à vista e limpar tudo (0.9.3.7)
+    "Clique para marcar": "Haz clic para marcar",
+    "🧹 Limpar tudo agora": "🧹 Limpiar todo ahora",
+    "Limpar tudo agora": "Limpiar todo ahora",
+    "Libera cerca de": "Libera cerca de",
+    "Marque o que apagar. Suas notas, atalhos e configurações não entram aqui. O que estiver desmarcado fica como está.": "Marca lo que quieres borrar. Tus notas, accesos y configuración no entran aquí. Lo que quede sin marcar se queda como está.",
+    "Não deu para limpar": "No se pudo limpiar",
   },
   patterns: [
     ["Gasto de {0} lançado em {1}.", "Gasto de {0} registrado en {1}."],

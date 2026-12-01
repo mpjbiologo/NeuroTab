@@ -25,11 +25,18 @@ const CLEARS = {
   'meeting-audio': { ask: 'Apagar o áudio de todas as reuniões? As transcrições, os resumos e as notas ficam.', run: async () => { for (const m of await listMeetings()) if (m.audioBytes || m.audioChunks) await deleteAudio(m.id); } },
 };
 
+// "Limpar tudo agora" (0.9.3.7): já vêm marcados só os que voltam sozinhos ou são descartáveis;
+// históricos, índice (refazer usa a IA), fotos e áudios de reuniões ficam desmarcados.
+export const CLEAN_ALL_DEFAULT = ['trash', 'caches', 'captures-temp', 'backup'];
+let lastCats = [];
+
 async function paint() {
   const [local, idb, quota] = await Promise.all([localUsage(), idbUsage(), browserQuota()]);
   const cats = summarize(local, idb);
   const total = cats.reduce((a, c) => a + c.bytes, 0);
   const trashN = (await loadTrash()).length;
+  lastCats = cats.filter((c) => c.clear && c.bytes > 0 && !(c.id === 'trash' && !trashN));
+  $('#storCleanAll').disabled = !lastCats.length;
   $('#storTotal').replaceChildren(
     h('div', {}, h('b', {}, `${t('Total da NeuroTab')}: ${fmtBytes(total, LOCALE)}`), quota.quota ? h('span', { class: 'small muted' }, ` · ${t('o navegador permite até')} ${fmtBytes(quota.quota, LOCALE)}`) : null),
     h('div', { class: 'stor-bar', role: 'img', 'aria-label': t('Espaço por categoria') }, ...cats.filter((c) => c.bytes > 0).map((c, i) => h('i', { title: `${t(c.label)}: ${fmtBytes(c.bytes, LOCALE)}`, style: { width: `${Math.max(0.5, (c.bytes / (total || 1)) * 100)}%`, background: COLORS[i % COLORS.length] } }))));
@@ -49,6 +56,46 @@ async function clear(kind) {
   if (!c || !confirm(t(c.ask))) return;
   await c.run();
   await paint();
+}
+
+function cleanAll() {
+  const cats = lastCats;
+  if (!cats.length) return;
+  const boxes = new Map();
+  const total = h('b');
+  const go = h('button', { class: 'btn primary', value: 'ok' });
+  const sum = () => {
+    const on = cats.filter((c) => boxes.get(c.clear).checked);
+    const bytes = on.reduce((a, c) => a + c.bytes, 0);
+    total.textContent = `${t('Libera cerca de')} ${fmtBytes(bytes, LOCALE)}`;
+    go.textContent = `🧹 ${t('Limpar')} ${on.length} ${t(on.length === 1 ? 'item' : 'itens')}`;
+    go.disabled = !on.length;
+  };
+  const rows = cats.map((c) => {
+    const box = h('input', { type: 'checkbox', checked: CLEAN_ALL_DEFAULT.includes(c.clear), onchange: sum });
+    boxes.set(c.clear, box);
+    return h('label', { class: 'stor-clean-row', 'data-clear': c.clear }, box,
+      h('span', {}, c.icon, ' ', t(c.label), h('small', {}, t(CLEARS[c.clear]?.ask || ''))),
+      h('span', { class: 'sz' }, fmtBytes(c.bytes, LOCALE)));
+  });
+  const dlg = h('dialog', { class: 'dlg ai-dlg stor-clean-dlg' }, h('form', { method: 'dialog' },
+    h('h2', {}, `🧹 ${t('Limpar tudo agora')}`),
+    h('p', { class: 'muted' }, t('Marque o que apagar. Suas notas, atalhos e configurações não entram aqui. O que estiver desmarcado fica como está.')),
+    h('div', { class: 'stor-clean-list' }, ...rows),
+    total,
+    h('div', { class: 'actions' }, h('button', { class: 'btn', value: 'cancel' }, t('Cancelar')), go)));
+  sum();
+  dlg.addEventListener('close', async () => {
+    const on = dlg.returnValue === 'ok' ? cats.filter((c) => boxes.get(c.clear).checked) : [];
+    dlg.remove();
+    if (!on.length) return;
+    const failed = [];
+    for (const c of on) { try { await CLEARS[c.clear].run(); } catch (e) { failed.push(`${t(c.label)}: ${e.message}`); } }
+    await paint();
+    if (failed.length) alert(`${t('Não deu para limpar')}:\n${failed.join('\n')}`);
+  });
+  document.body.append(dlg);
+  dlg.showModal();
 }
 
 // ---------- vídeos baixados ----------
@@ -136,5 +183,6 @@ export function setupStorage(a) {
   if (location.hash === '#armazenamento') go();
   addEventListener('nt-page', (e) => { if (e.detail === 'armazenamento') { done = false; go(); } });
   $('#storRefresh').onclick = () => paint();
+  $('#storCleanAll').onclick = () => cleanAll();
   $('#storBackup').onclick = () => { location.hash = '#exportar'; };
 }

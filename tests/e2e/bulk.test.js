@@ -22,13 +22,20 @@ test('Meu cérebro e lembretes: selecionar (Shift), visíveis com filtro, analis
       note('t5', 'Pagar a luz', { type: 'task', remindAt: now + 3600e3 }), note('t6', 'Ligar para a clínica', { type: 'task', remindAt: now - 3600e3 })] });
     const brain = p.locator('.widget[data-id="brain"]');
     await brain.locator('.item').first().waitFor();
-    await brain.locator('button[title="Selecionar vários"]').click();
+    // 0.9.3.7: caixinhas sempre à esquerda; a barra só aparece com algo marcado
     const bar = brain.locator('.bulk-bar');
-    await bar.waitFor();
-    assert.match(await bar.textContent(), /Marque os itens/);
-    // Shift marca o intervalo
     const boxes = brain.locator('.items .item .bulk-pick');
+    assert.equal(await boxes.count(), 6);
+    assert.equal(await bar.isVisible(), false);
+    assert.equal(await brain.locator('button[title="Selecionar vários"]').count(), 0, 'sem o botão ☑');
+    // sem nada marcado, clicar na linha abre o item
+    await brain.locator('.item:has-text("Lista de compras") .tt').click();
+    await p.locator('dialog[open]').waitFor();
+    await p.keyboard.press('Escape');
+    await p.locator('dialog[open]').waitFor({ state: 'detached' }).catch(() => {});
+    // Shift marca o intervalo
     await boxes.nth(0).click();
+    await bar.waitFor();
     await boxes.nth(2).click({ modifiers: ['Shift'] });
     assert.match(await bar.locator('.bulk-count').textContent(), /^3 selecionados$/);
     // filtro: "visíveis" só pega o que aparece
@@ -36,6 +43,8 @@ test('Meu cérebro e lembretes: selecionar (Shift), visíveis com filtro, analis
     await p.waitForTimeout(200);
     assert.match(await bar.locator('.bulk-count').textContent(), /^2 selecionados$/, 'o que o filtro escondeu saiu da seleção');
     await bar.locator('button:has-text("Desmarcar todos")').click();
+    assert.equal(await bar.isVisible(), false, 'sem nada marcado, a barra some');
+    await boxes.nth(0).click();
     await bar.locator('button:has-text("Selecionar os 2 visíveis")').click();
     // 🧠 Analisar
     await bar.locator('button:has-text("Analisar")').click();
@@ -57,14 +66,21 @@ test('Meu cérebro e lembretes: selecionar (Shift), visíveis com filtro, analis
     assert.equal((await x.storage(p, 'nt_trash')).length, 2);
     await p.locator('#toast button:has-text("Desfazer")').click();
     await p.waitForFunction(async () => (await chrome.storage.local.get('nt_brain')).nt_brain.some((i) => i.id === 'n1'));
-    // Esc sai do modo
+    // com algo marcado, o clique na linha marca em vez de abrir; Esc desmarca tudo
+    await boxes.nth(0).click();
+    await brain.locator('.items .item').nth(1).locator('.tt').click();
+    assert.match(await bar.locator('.bulk-count').textContent(), /^2 selecionados$/);
+    assert.equal(await p.locator('dialog[open]').count(), 0);
     await p.keyboard.press('Escape');
     await p.waitForTimeout(150);
-    assert.equal(await brain.locator('.bulk-pick').count(), 0);
+    assert.equal(await brain.locator('.bulk-pick:checked').count(), 0);
+    assert.equal(await bar.isVisible(), false);
 
     // Lembretes: selecionar, Para amanhã, concluir
     const rem = p.locator('.widget[data-id="reminders"]');
-    await rem.locator('button[title="Selecionar vários"]').click();
+    // a caixinha de seleção fica à esquerda da de concluir
+    assert.equal(await rem.locator('.item').first().locator('input[type=checkbox]').count(), 2);
+    await rem.locator('.item .bulk-pick').first().click();
     await rem.locator('.bulk-bar button:has-text("visíveis")').click();
     assert.match(await rem.locator('.bulk-count').textContent(), /^2 selecionados$/);
     await rem.locator('.bulk-bar button:has-text("Para amanhã")').click();
@@ -89,7 +105,7 @@ test('Área de transferência e Biblioteca de mídias: lixeira de verdade (image
       await p.waitForTimeout(120);
     }
     await card.locator('.clip-item').nth(2).waitFor();
-    await card.locator('..').locator('button[title="Selecionar vários"]').click();
+    await card.locator('.clip-item .bulk-pick').first().click();
     await card.locator('.bulk-bar button:has-text("visíveis")').click();
     await card.locator('.bulk-bar button:has-text("Excluir")').click();
     await p.locator('#toast:has-text("3 na lixeira")').waitFor();
@@ -110,7 +126,7 @@ test('Área de transferência e Biblioteca de mídias: lixeira de verdade (image
     });
     await m.reload();
     await m.locator('.card').nth(1).waitFor();
-    await m.click('#selBtn');
+    await m.locator('.card .bulk-pick').first().click();
     await m.locator('.bulk-bar:visible button:has-text("visíveis")').click();
     assert.match(await m.locator('.bulk-bar:visible .bulk-count').textContent(), /^2 selecionados$/);
     await m.locator('.bulk-bar:visible button:has-text("Excluir")').click();
@@ -200,7 +216,6 @@ test('Agenda: só a agenda própria entra na seleção; excluir manda para a lix
     await x.seed(p, { nt_calendar: { calendars: [{ id: 'local', type: 'local', name: 'Minha agenda', color: '#7c6cf0', visible: true }], events: [ev('e1', 'Consulta Ana', 1), ev('e2', 'Consulta Bia', 2), ev('e3', 'Dentista', 3)] } });
     const ag = p.locator('.widget[data-id="agenda"]');
     await ag.locator('.ag-ev:has-text("Dentista")').waitFor();
-    await ag.locator('..').locator('button[title^="Selecionar vários"]').click();
     await ag.locator('.ag-pickrow .bulk-pick').first().waitFor();
     await ag.locator('.ag-pickrow .bulk-pick').nth(0).click();
     await ag.locator('.ag-pickrow .bulk-pick').nth(1).click();
