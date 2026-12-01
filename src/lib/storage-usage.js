@@ -19,7 +19,7 @@ export const CATEGORIES = [
 ];
 
 const CACHE_RE = /^nt_(cache_|wx_|calendar_cache$|catalog$)/; // só o que é baixado de novo sozinho
-const HISTORY_KEYS = new Set(['nt_calc_history', 'nt_clipboard']);
+const HISTORY_KEYS = new Set(['nt_calc_history', 'nt_calc_sci_history', 'nt_clipboard']);
 
 /** Em que categoria fica uma chave do chrome.storage.local. */
 export function classifyKey(key) {

@@ -7,3 +7,4 @@ build/
 !tests/fixtures/*.spd
 ponte/dist/
 ponte/*.syso
+test-results/

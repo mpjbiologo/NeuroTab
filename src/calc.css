@@ -1,0 +1,112 @@
+/* NeuroTab — Calculadora (0.9.3.8): widget e página em tela cheia. Só tokens do tema. */
+.calc { container-type: inline-size; display: grid; gap: 8px; min-width: 0; }
+.calc-tabs { display: flex; gap: 2px; flex-wrap: wrap; margin-bottom: 8px; }
+.calc-tab { display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent; background: none; color: var(--text-2); font: inherit; font-size: var(--fs-sm); padding: 4px 9px; border-radius: var(--radius-sm); cursor: pointer; }
+.calc-tab:hover { background: var(--tint-1); }
+.calc-tab.sel { background: var(--accent-soft); color: var(--accent-text); border-color: var(--border); font-weight: 600; }
+@container (max-width: 420px) { .calc-tabs .lbl { display: none; } .calc-tab.sel .lbl { display: inline; } }
+.calc-in { width: 100%; box-sizing: border-box; font-variant-numeric: tabular-nums; }
+.calc-out { font-size: clamp(22px, 7cqw, 34px); font-weight: 300; text-align: right; padding: 6px 4px; word-break: break-all; cursor: copy; font-variant-numeric: tabular-nums; min-height: 1.3em; }
+.calc-err { min-height: 1em; }
+.calc-hist .hrow { display: flex; justify-content: space-between; gap: 10px; padding: 4px 6px; border-radius: var(--radius-sm); font-size: var(--fs-sm); cursor: pointer; }
+.calc-hist .hrow:hover { background: var(--tint-2); }
+.calc-hist .hrow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* teclado */
+.calc-keys { display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); gap: 5px; }
+.ck { height: 38px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--tint-1); color: var(--text); font: inherit; font-size: var(--fs-md); font-variant-numeric: tabular-nums; cursor: pointer; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ck:hover { background: var(--tint-3); }
+.ck:active { transform: translateY(1px); }
+.ck:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.ck.op { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.ck.fn { color: var(--text-2); }
+.ck.eq { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
+.calc-keys.sci .ck { height: 32px; font-size: var(--fs-sm); }
+@container (max-width: 360px) { .ck { height: 34px; } .calc-keys.sci .ck { height: 28px; font-size: var(--fs-xs); } }
+
+/* científica */
+.calc-sci-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.calc-seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.calc-seg button { border: 0; background: none; color: var(--text-2); padding: 3px 9px; font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+.calc-seg button.sel { background: var(--accent); color: var(--on-accent); }
+.calc-mem { font-size: var(--fs-xs); padding: 2px 8px; border-radius: var(--radius-lg); background: var(--tint-2); color: var(--text-2); }
+.calc-const { max-width: 180px; font-size: var(--fs-xs); }
+.calc-sub { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.calc-matrix { margin-left: auto; border-collapse: collapse; font-size: var(--fs-md); border-left: 2px solid var(--text-3); border-right: 2px solid var(--text-3); }
+.calc-matrix td { padding: 2px 10px; text-align: right; }
+.calc-ta { width: 100%; box-sizing: border-box; font: inherit; font-size: var(--fs-sm); padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--field, var(--tint-1)); color: var(--text); resize: vertical; }
+
+/* resultados, financeira e saúde */
+.calc-res .q-row { display: flex; align-items: baseline; gap: 8px; padding: 6px 2px; border-bottom: 1px solid var(--border); font-size: var(--fs-md); }
+.calc-res .q-row:last-child { border-bottom: 0; }
+.calc-res .q-row .n { flex: 1; font-weight: 600; }
+.calc-res .q-row .n small { font-weight: 400; color: var(--text-3); }
+.calc-res .q-row b { font-variant-numeric: tabular-nums; text-align: right; }
+.calc-h { margin: 10px 0 2px; font-size: var(--fs-md); }
+.calc-fin-tool { width: 100%; }
+.calc-table-wrap { max-height: 320px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); margin: 6px 0; }
+.calc-table { width: 100%; border-collapse: collapse; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.calc-table th, .calc-table td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--border); }
+.calc-table th { position: sticky; top: 0; background: var(--surface-solid); color: var(--text-2); }
+.calc-steps td { text-align: left; vertical-align: top; }
+.calc-steps td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+.calc-steps code { font-size: var(--fs-2xs, 11px); color: var(--text-3); word-break: break-all; }
+.calc-steps tr.bad td:last-child { color: var(--bad); font-weight: 400; white-space: normal; }
+.health-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.hf { display: grid; gap: 4px; font-size: var(--fs-xs); color: var(--text-2); margin-bottom: 6px; }
+.hf input, .hf select { width: 100%; box-sizing: border-box; }
+.health-res { margin-top: 6px; }
+.calc-free-ans { text-align: left; }
+.calc-free-off { display: grid; gap: 6px; justify-items: start; }
+
+/* gráficos */
+.plot-wrap { display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 14px; align-items: start; }
+.plot-wrap.compact { grid-template-columns: 1fr; }
+@container (max-width: 640px) { .plot-wrap { grid-template-columns: 1fr; } }
+.plot-side, .plot-main { display: grid; gap: 8px; min-width: 0; }
+.plot-lines { display: grid; gap: 6px; }
+.plot-line { display: flex; gap: 6px; align-items: center; }
+.plot-in { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: var(--fs-sm); }
+.plot-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.plot-box { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-solid); overflow: hidden; cursor: grab; touch-action: none; }
+.plot-box:active { cursor: grabbing; }
+.plot-box:focus-visible { outline: 2px solid var(--ring); }
+.plot-box svg { display: block; width: 100%; height: auto; }
+.plot-info { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--text-2); }
+.plot-pt { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.plot-pt i { width: 8px; height: 8px; border-radius: 50%; }
+.plot-ctrls, .plot-export { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.plot-t { width: 72px; }
+.plot-more { display: grid; gap: 6px; }
+.chk { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); cursor: pointer; }
+.chk input { height: auto; }
+
+/* página em tela cheia */
+html:has(body.calc-page) { scrollbar-gutter: stable; }
+body.calc-page { margin: 0; font-family: var(--font-ui); font-size: var(--fs-md); line-height: 1.5; background: var(--bg); color: var(--text); }
+.calc-page main { max-width: 1200px; margin: 0 auto; padding: 18px 18px 48px; display: grid; gap: 12px; }
+.calc-page h1 { font-family: var(--font-display); font-size: var(--fs-2xl, 26px); margin: 0; }
+.calc-page [hidden] { display: none !important; }
+.calc-page .muted { color: var(--text-3); }
+.calc-page .small { font-size: var(--fs-sm); }
+.calc-page .grow { flex: 1; }
+.calc-page .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.calc-page input, .calc-page select { height: 34px; padding: 0 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong, var(--border)); background: var(--field, var(--tint-1)); color: var(--text); font: inherit; box-sizing: border-box; }
+.calc-page .chip { height: 30px; padding: 0 11px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--tint-1); cursor: pointer; font: inherit; font-size: var(--fs-sm); color: var(--text); white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.calc-page .chip:hover { background: var(--tint-3); }
+.calc-page .chip.sel { background: var(--accent-soft); color: var(--accent-text); }
+.calc-page .chip.ghost { background: none; color: var(--text-2); }
+.calc-page .btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong, var(--border)); background: var(--tint-1); color: var(--text); font: inherit; cursor: pointer; }
+.calc-page .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.calc-page .btn:disabled { opacity: .5; cursor: default; }
+.calc-page .icon-btn { width: 30px; height: 30px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); cursor: pointer; }
+.calc-page .icon-btn:hover { background: var(--tint-2); }
+.calc-page .linkish { background: none; border: 0; padding: 4px 6px; color: var(--text-2); font: inherit; font-size: var(--fs-xs); cursor: pointer; text-decoration: underline; }
+.calc-page .calc-tabs { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.calc-page .calc-tab { font-size: var(--fs-md); padding: 6px 12px; }
+.calc-page .calc { max-width: 100%; }
+.calc-page .calc[data-tab="basica"], .calc-page .calc[data-tab="saude"] { max-width: 520px; }
+.calc-page .calc[data-tab="cientifica"], .calc-page .calc[data-tab="livre"], .calc-page .calc[data-tab="financeira"] { max-width: 760px; }
+.calc-page .ck { height: 48px; font-size: var(--fs-lg); }
+.calc-page .calc-keys.sci .ck { height: 38px; font-size: var(--fs-md); }
+.calc-page .calc-out { font-size: 40px; }

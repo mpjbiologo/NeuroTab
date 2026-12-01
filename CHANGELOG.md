@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.9.3.8
+**Calculadora completa: com teclado, científica, financeira, gráficos e um modo livre em que você descreve o problema.**
+
+- 🧮 **Teclado de calculadora** (números, operações, %, √, potência, ±, ⌫) em cima da linha de texto de sempre: dá para clicar ou digitar
+- 🔬 **Científica:** seno, cosseno e tangente (e inversas e hiperbólicas) em graus, radianos ou grados; log, ln, potências e raízes; n!, arranjos e combinações; memória (M+, M−, MR, MC) e Ans; **números complexos** (2+3i), **matrizes** ([1,2;3,4], det, inv, transposta), funções e variáveis (f(x) = x² e depois f(3)), unidades (5 km to mi) e constantes físicas. Sub-abas de **estatística** (média, mediana, moda, desvio padrão, quartis) e **bases** (decimal, hexadecimal, octal, binário). Aceita vírgula decimal e sen/tg/raiz
+- 💰 **Financeira:** valor do dinheiro no tempo no estilo da **HP 12C** (resolve n, i, PV, PMT ou FV), **financiamento SAC e Price** com tabela completa e exportação CSV, juros simples e compostos, conversão de taxas, **VPL, TIR e payback**, desconto de títulos, preço por markup ou margem e inflação com taxa real
+- 📈 **Gráficos:** várias funções ao mesmo tempo, **polares** (r = 1 + cos θ), **paramétricas** ((cos t, sin t)) e **dados colados** de uma planilha, com reta de ajuste. Mostra raízes, máximos e mínimos e intersecções; zoom com a roda do mouse, arrastar para mover. **Exporta em PNG, SVG e CSV**
+- 🧠 **Livre:** descreva o problema ("financiamento de 300 mil em 30 anos a 10% ao ano pelo SAC") e a sua IA **monta** as contas, passo a passo; quem **calcula** é a calculadora, no seu computador. Sem IA configurada, a aba mostra um aviso
+- ❤️ **Saúde** virou aba fixa (IMC, taxa metabólica, gasto energético e água)
+- ⤢ **Tela cheia:** a Calculadora abre numa página própria, com mais espaço para teclado, tabelas e gráficos
+- Por dentro: o motor é o **math.js**, que vem dentro da extensão (nada é baixado). O histórico da científica entra na limpeza de "Históricos" do Armazenamento
+
 ## v0.9.3.7
 **Detalhes: seleção mais rápida e limpeza de uma vez.**
 
