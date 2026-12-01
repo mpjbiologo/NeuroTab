@@ -22,6 +22,7 @@ import { setupUpdates } from './newtab/updates.js';
 import { setupVoice } from './newtab/voice.js';
 import { setupModeFabs } from './newtab/modes.js';
 import { setupClean } from './newtab/clean.js';
+import { setupWallContrast } from './newtab/wall-contrast.js';
 import { setupKeys } from './newtab/keys.js';
 import { setupPages } from './newtab/pages.js';
 import { setupWake, updateWake } from './newtab/wake.js';
@@ -127,6 +128,8 @@ async function init() {
   setupVoice();
   setupModeFabs();
   setupClean();
+  const wall = setupWallContrast(); // texto que se adapta ao papel de parede (0.9.3.9)
+  bus.on('data.changed', () => wall.refresh());
   setupPages();
   setupKeys(); // atalhos de teclado (#75), depois que todos registraram as ações
   // Armazenamento (#68): limpeza automática (caches, áudios de reuniões antigos), no máximo 1×/dia

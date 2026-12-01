@@ -4,6 +4,7 @@
 // Mescla de 3 vias por registro, contra o que foi sincronizado da última vez (a "base"):
 //   só um lado mudou → vale esse lado (inclusive exclusão); os dois mudaram → vale o mais recente e,
 //   no cérebro, a outra versão fica como "cópia em conflito"; excluído de um lado e editado do outro → fica o editado.
+import { isRateLimited, noteBusy, noteOk } from './google-backoff.js';
 import { seal, open, digest, deriveKey, newSalt, WrongKeyError } from './sync-crypto.js';
 import { authFetch } from './accounts.js';
 import { BRAIN_KEY, TRASH_KEY, DATA_KEY } from './store.js';
@@ -199,6 +200,16 @@ const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 export function driveStore(accountId, { fetchFn = fetch, interactive = false } = {}) {
   const call = async (url, opts = {}) => {
     const res = await authFetch(accountId, 'sync', url, opts, { fetchFn, interactive });
+    if (res.status === 429 || res.status === 403) {
+      // 403 também pode ser cota estourada (rateLimitExceeded): aí é "ocupado", não falta de acesso (#92)
+      let reason = '';
+      if (res.status === 403) { try { const b = await res.clone().json(); reason = b?.error?.errors?.[0]?.reason || b?.error?.status || ''; } catch { /* sem corpo */ } }
+      if (isRateLimited(res.status, reason)) {
+        await noteBusy('drive');
+        throw Object.assign(new Error('O Google Drive está ocupado. A NeuroTab tenta de novo em alguns minutos.'), { code: 'busy' });
+      }
+    }
+    if (res.ok) await noteOk('drive');
     if (res.status === 403) throw Object.assign(new Error('O Google recusou o acesso ao Drive. Reconecte a conta.'), { code: 'forbidden' });
     if (res.status === 429 || res.status >= 500) throw Object.assign(new Error('O Google Drive está ocupado. A NeuroTab tenta de novo em alguns minutos.'), { code: 'busy' });
     if (!res.ok && res.status !== 404) throw new Error(`Google Drive: erro ${res.status}.`);

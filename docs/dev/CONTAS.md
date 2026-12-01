@@ -78,6 +78,12 @@ Copie o **ID do cliente** (termina em `.apps.googleusercontent.com`). Não há s
 - Para testar já: cole o ID em Contas → "Para quem configura o login" → Salvar, e conecte a conta.
 - Para todos: o ID fica em `src/lib/oauth-config.js` (`OAUTH.google.clientId`). Projeto `neurotab-publicacao`, ID `913281965961-kon02e6bh3tnfugcci53c65oiqvdpo12.apps.googleusercontent.com`. Com ele no código, o campo de teste some da aba.
 
+## Cotas do Google Workspace (#92)
+- O projeto `neurotab-publicacao` fica no nível **Standard** (sem cobrança). **Não ativar o Scaled.** A cota é por projeto, somada entre todas as pessoas.
+- **Recuo progressivo** (`src/lib/google-backoff.js`): 429, ou 403 com motivo de cota, faz a agenda (10 min) e a sincronização (5 min) esperarem o dobro a cada vez, até 4 h; o primeiro sucesso zera. Guardado em `nt_google_backoff`.
+- **Regra do MCP para agentes de IA (a partir de 1/2/2027):** a NeuroTab é um app comum; os dados das contas Google (Agenda, Drive) **nunca** entram num pedido à IA — `tests/unit/google-safeguards.test.js` falha se algum arquivo juntar `gcal.js`/`sync.js` com a IA. Se um dia a IA precisar ler a agenda ou o Drive do Google, isso tem que passar pelo MCP do Workspace.
+- **Datas:** 1/2/2027 (MCP obrigatório para agentes) e 1/4/2027 (cotas do Standard valem para todos). Em janeiro de 2027, conferir o painel de uso das APIs do Workspace no Google Cloud.
+
 ## Limites conhecidos
 
 - **Duração do login:** o acesso do Google dura 1 hora e se renova em silêncio enquanto a pessoa estiver logada no Google naquele navegador. Se ela sair do Google, a sincronização mostra "É preciso entrar de novo na conta" e espera o próximo clique em "Sincronizar agora".

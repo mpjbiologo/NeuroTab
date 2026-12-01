@@ -2,6 +2,7 @@
 // Agendas: a local (criar, editar, excluir) e as assinadas por link .ics (Google Agenda, Outlook, iCloud…),
 // que são só leitura e se atualizam sozinhas. Os eventos guardam o horário de parede e o fuso, então
 // recorrências seguem o horário certo mesmo com horário de verão.
+import { backoffActive } from './google-backoff.js';
 import { zonedToUtc, wallParts, normTz, LOCAL_TZ, pad, ymd, parseYmd, addDays, weekday, daysInMonth, todayYmd, dayStart } from './tz.js';
 import { parseICS } from './ics.js';
 import { listCalendars, fetchEvents, insertEvent, patchEvent, removeEvent } from './gcal.js';
@@ -286,6 +287,7 @@ export async function refreshFeeds({ only = null, force = false, fetchFn } = {})
     if ((c.type !== 'ics' && c.type !== 'google') || (only && c.id !== only)) continue;
     const every = c.type === 'google' ? GOOGLE_REFRESH_MIN : REFRESH_MIN;
     if (!force && c.lastSync && now - c.lastSync < every * 60e3) continue;
+    if (c.type === 'google' && !force && (await backoffActive('calendar'))) continue; // Google ocupado: esperando (#92)
     if (c.type === 'google') {
       let status;
       try {

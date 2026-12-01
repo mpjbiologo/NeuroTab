@@ -12,6 +12,26 @@ export const CLEAN_FONTS = {
   mono: { label: 'Monoespaçada', css: 'ui-monospace, "Cascadia Mono", Consolas, monospace', weight: 500 },
 };
 
+// Dock de atalhos do Modo Clean (0.9.3.9, #87): reaproveita os grupos de atalhos; cada grupo vira uma pasta
+// que abre um leque (ou grade) com os atalhos dele. Um grupo pode ficar "solto", com os atalhos direto na dock.
+export const DEFAULT_DOCK = {
+  on: false,
+  groups: [], // ids na ordem da dock; vazio = todos os grupos, na ordem de sempre
+  hidden: [], // grupos tirados da dock
+  flat: '', // id do grupo com os atalhos soltos na dock ('' = nenhum)
+  position: 'bottom', // bottom | top | left | right
+  align: 'center', // start | center | end
+  behavior: 'always', // always | autohide
+  size: 48, // 32–80 px
+  gap: 8, // 2–24 px
+  opacity: 70, // 20–100 (%) do fundo da dock
+  bg: 'glass', // glass | solid | none
+  border: true,
+  magnify: true, // aumenta o ícone sob o mouse
+  labels: false, // nomes embaixo dos ícones
+  open: 'fan', // fan (leque) | grid (painel)
+};
+
 export const DEFAULT_CLEAN = {
   on: false,
   links: 'icon_text', // icon_text | icon | none
@@ -28,7 +48,9 @@ export const DEFAULT_CLEAN = {
   hint: true,
   blur: 'none', // none | soft | strong
   dim: 15, // 0–70 (%)
+  dock: DEFAULT_DOCK, // dock de atalhos (0.9.3.9)
 };
+
 
 const pick = (v, list, d) => (list.includes(v) ? v : d);
 const num = (v, a, b, d) => (Number.isFinite(+v) ? Math.min(b, Math.max(a, Math.round(+v))) : d);
@@ -53,7 +75,51 @@ export function sanitizeClean(c = {}) {
     hint: bool(o.hint, D.hint),
     blur: pick(o.blur, ['none', 'soft', 'strong'], D.blur),
     dim: num(o.dim, 0, 70, D.dim),
+    dock: sanitizeDock(o.dock),
   };
+}
+
+const ids = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string' && x).map((x) => x.slice(0, 40)))].slice(0, 60) : []);
+export function sanitizeDock(d = {}) {
+  const o = d && typeof d === 'object' ? d : {};
+  const D = DEFAULT_DOCK;
+  return {
+    on: bool(o.on, D.on),
+    groups: ids(o.groups),
+    hidden: ids(o.hidden),
+    flat: typeof o.flat === 'string' ? o.flat.slice(0, 40) : '',
+    position: pick(o.position, ['bottom', 'top', 'left', 'right'], D.position),
+    align: pick(o.align, ['start', 'center', 'end'], D.align),
+    behavior: pick(o.behavior, ['always', 'autohide'], D.behavior),
+    size: num(o.size, 32, 80, D.size),
+    gap: num(o.gap, 2, 24, D.gap),
+    opacity: num(o.opacity, 20, 100, D.opacity),
+    bg: pick(o.bg, ['glass', 'solid', 'none'], D.bg),
+    border: bool(o.border, D.border),
+    magnify: bool(o.magnify, D.magnify),
+    labels: bool(o.labels, D.labels),
+    open: pick(o.open, ['fan', 'grid'], D.open),
+  };
+}
+
+/**
+ * O que a dock mostra, na ordem: [{ kind: 'group', group, links } | { kind: 'link', link }].
+ * Grupos novos (fora de `groups`) entram no fim; os de `hidden` ficam de fora.
+ */
+export function dockItems(data, dock) {
+  const groups = data?.groups || [];
+  const links = data?.links || [];
+  const byId = new Map(groups.map((g) => [g.id, g]));
+  const order = [...dock.groups.filter((id) => byId.has(id)), ...groups.map((g) => g.id).filter((id) => !dock.groups.includes(id))];
+  const out = [];
+  for (const id of order) {
+    if (dock.hidden.includes(id)) continue;
+    const g = byId.get(id);
+    const ls = links.filter((l) => l.groupId === id);
+    if (id === dock.flat) out.push(...ls.map((link) => ({ kind: 'link', link })));
+    else out.push({ kind: 'group', group: g, links: ls });
+  }
+  return out;
 }
 
 /** Quanto do dia já passou (0–1). */
