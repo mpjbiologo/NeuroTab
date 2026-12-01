@@ -69,9 +69,25 @@ function paintDock() {
   cl.classList.toggle('has-dock', c.dock.on);
   cl.dataset.dock = c.dock.on ? c.dock.position : '';
   // abre espaço para a dock não cobrir o relógio e os atalhos (na ocultação automática, só a faixa)
-  cl.style.setProperty('--dk-space', `${c.dock.behavior === 'autohide' ? 22 : c.dock.size + c.dock.gap * 2 + 34 + (c.dock.labels ? 16 : 0)}px`);
+  cl.style.setProperty('--dk-space', `${dockSpace(c.dock)}px`);
   if (!c.dock.on) { box.replaceChildren(); return; }
   renderDock(box, S.data, c.dock, { iconEl: (l) => linkIconEl(l, ctx.faviconFor), open: (url) => openUrl(url) });
+}
+
+const dockSpace = (d) => (d.behavior === 'autohide' ? 22 : d.size + d.gap * 2 + 34 + (d.labels ? 16 : 0));
+
+/** A mesma dock no modo normal (opção "Mostrar também no modo normal"). */
+function paintNormalDock(cleanOn) {
+  const d = conf().dock;
+  const show = !cleanOn && d.normal;
+  const box = $('#ntDock');
+  const body = document.body;
+  box.hidden = !show;
+  body.classList.toggle('has-sdock', show);
+  for (const p of ['bottom', 'top', 'left', 'right']) body.classList.toggle(`sdock-${p}`, show && d.position === p);
+  body.style.setProperty('--sdock-space', `${dockSpace(d)}px`);
+  if (!show) { box.replaceChildren(); return; }
+  renderDock(box, S.data, d, { normal: true, iconEl: (l) => linkIconEl(l, ctx.faviconFor), open: (url) => openUrl(url) });
 }
 
 /** Liga/desliga a tela limpa sem perder nada do layout normal. */
@@ -101,6 +117,7 @@ export function applyClean() {
     omni.hidden = !S.data.settings.showSearch;
   }
   $('#clQuick').hidden = !c.hint;
+  paintNormalDock(on);
   clearInterval(tick);
   if (on) {
     paintTime();

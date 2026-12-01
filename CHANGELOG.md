@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.3.10
+**Dock de atalhos também no modo normal e sem tremida.**
+
+- 🧲 **Dock no modo normal:** em Configurações → Modo Clean → Dock de atalhos, ligue "Mostrar também no modo normal". É a mesma dock, com as mesmas opções (grupos, posição, tamanho, fundo…). Ela fica longe da barra de grupos quando as duas estão na mesma borda e reserva espaço no fim da página
+- 🫨 **Sem tremida:** o efeito de aumentar o ícone sob o mouse fazia a dock "tremer" ao passar pelos atalhos. Agora o aumento é calculado pela posição fixa de cada ícone, fica mais suave e não mexe a barra
+
 ## v0.9.3.9
 **Clima completo com alertas da Defesa Civil, texto que se adapta ao fundo e dock de atalhos no Modo Clean.**
 

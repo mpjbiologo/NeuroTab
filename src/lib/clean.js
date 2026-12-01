@@ -15,7 +15,8 @@ export const CLEAN_FONTS = {
 // Dock de atalhos do Modo Clean (0.9.3.9, #87): reaproveita os grupos de atalhos; cada grupo vira uma pasta
 // que abre um leque (ou grade) com os atalhos dele. Um grupo pode ficar "solto", com os atalhos direto na dock.
 export const DEFAULT_DOCK = {
-  on: false,
+  on: false, // no Modo Clean
+  normal: false, // também no modo normal (0.9.3.10)
   groups: [], // ids na ordem da dock; vazio = todos os grupos, na ordem de sempre
   hidden: [], // grupos tirados da dock
   flat: '', // id do grupo com os atalhos soltos na dock ('' = nenhum)
@@ -85,6 +86,7 @@ export function sanitizeDock(d = {}) {
   const D = DEFAULT_DOCK;
   return {
     on: bool(o.on, D.on),
+    normal: bool(o.normal, D.normal),
     groups: ids(o.groups),
     hidden: ids(o.hidden),
     flat: typeof o.flat === 'string' ? o.flat.slice(0, 40) : '',

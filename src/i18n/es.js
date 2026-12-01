@@ -2928,6 +2928,9 @@ export default {
     "⟳ Atualizar": "⟳ Actualizar",
     "Buscar de novo": "Buscar de nuevo",
     "Clima completo da cidade principal: agora, 48 horas, 14 dias, Sol, fases da Lua, qualidade do ar e alertas da Defesa Civil.": "Clima completo de la ciudad principal: ahora, 48 horas, 14 días, Sol, fases de la Luna, calidad del aire y alertas de la Defensa Civil.",
+    // Dock no modo normal (0.9.3.10)
+    "Mostrar também no modo normal": "Mostrar también en el modo normal",
+    "A mesma dock, com as mesmas opções, na nova aba de sempre (fora do Modo Clean).": "El mismo dock, con las mismas opciones, en la nueva pestaña de siempre (fuera del Modo Clean).",
   },
   patterns: [
     ["Gasto de {0} lançado em {1}.", "Gasto de {0} registrado en {1}."],
