@@ -30,7 +30,7 @@ export const DEFAULT_DOCK = {
   border: true,
   magnify: true, // aumenta o ícone sob o mouse
   labels: false, // nomes embaixo dos ícones
-  open: 'fan', // fan (leque) | grid (painel)
+  open: 'fan', // fan (leque) | grid (painel) | window (janela larga, do tamanho da dock)
 };
 
 export const DEFAULT_CLEAN = {
@@ -100,7 +100,7 @@ export function sanitizeDock(d = {}) {
     border: bool(o.border, D.border),
     magnify: bool(o.magnify, D.magnify),
     labels: bool(o.labels, D.labels),
-    open: pick(o.open, ['fan', 'grid'], D.open),
+    open: pick(o.open, ['fan', 'grid', 'window'], D.open),
   };
 }
 

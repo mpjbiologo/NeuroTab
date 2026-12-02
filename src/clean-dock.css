@@ -85,3 +85,15 @@ body.dock-top.has-sdock.sdock-top #center { padding-top: calc(52px + var(--sdock
 /* a coluna do canto e a dock embaixo nunca se encostam: a dock deixa a faixa da direita livre */
 body.has-sdock .cl-dock.normal.pos-bottom, body.has-sdock .cl-dock.normal.pos-top { padding-right: 96px; padding-left: 96px; }
 body.has-sdock .cl-dock.normal.pos-right { bottom: calc(var(--stack-top, 90px) + 10px); }
+/* a pasta aberta usa o mesmo fundo da dock (0.9.3.13) */
+.dk-pop.bg-glass { background: color-mix(in oklch, var(--surface-solid) calc(var(--dk-alpha, .7) * 100%), transparent); backdrop-filter: blur(18px) saturate(1.4); }
+.dk-pop.bg-solid { background: color-mix(in oklch, var(--surface-solid) calc(var(--dk-alpha, .7) * 100%), transparent); backdrop-filter: none; }
+.dk-pop.bg-none { background: transparent; backdrop-filter: blur(14px); }
+.dk-pop:not(.bordered) { border-color: transparent; box-shadow: none; }
+.dk-pop.bg-none .dk-pop-item, .dk-pop.bg-none .dk-pop-h { text-shadow: 0 1px 6px var(--bg); }
+/* janela larga */
+.dk-pop.window { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); align-content: start; gap: 8px; padding: 14px; overflow: auto; }
+.dk-pop.window .dk-pop-h { grid-column: 1 / -1; font-size: var(--fs-md); }
+.dk-pop.window .dk-pop-item { flex-direction: column; text-align: center; padding: 10px 6px; font-size: var(--fs-sm); }
+.dk-pop.window .dk-pop-item .dk-ic { width: 52px; height: 52px; }
+.dk-pop.window .dk-pop-item .dk-name { max-width: 100%; }

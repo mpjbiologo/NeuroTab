@@ -56,3 +56,9 @@ test('dock do Modo Clean: limites, grupos ocultos, ordem e grupo solto', () => {
   const items = dockItems(data, d);
   assert.deepEqual(items.map((x) => (x.kind === 'group' ? `g:${x.group.id}:${x.links.length}` : `l:${x.link.id}`)), ['g:b:1', 'l:1', 'l:2', 'g:d:0']);
 });
+
+test('dock: pasta abre em leque, grade ou janela larga (0.9.3.13)', () => {
+  assert.equal(sanitizeDock({ open: 'window' }).open, 'window');
+  assert.equal(sanitizeDock({ open: 'grid' }).open, 'grid');
+  assert.equal(sanitizeDock({ open: 'popup' }).open, DEFAULT_DOCK.open);
+});

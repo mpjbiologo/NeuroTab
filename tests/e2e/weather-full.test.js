@@ -53,6 +53,20 @@ test('Clima: widget completo, tela cheia, qualidade do ar e alertas oficiais', a
     const shown = await sw.evaluate(() => globalThis.__nt.runCivilAlerts().then((l) => l.map((a) => a.id)));
     assert.deepEqual(shown, ['dentro', 'inmet-7']);
     assert.deepEqual(await sw.evaluate(() => globalThis.__nt.runCivilAlerts().then((l) => l.length)), 0, 'não repete');
+    // clima junto do relógio: mais informações, também nas outras cidades
+    const d2 = await x.storage(p, 'nt_data');
+    d2.settings.places = [ITAUNA, { id: 'p2', name: 'Lisboa', region: 'Lisboa, PT', lat: 38.7, lon: -9.1, tz: 'Europe/Lisbon' }];
+    d2.settings.heroWx = { icon: true, temp: true, minmax: true, rain: true, wind: true, moon: true, sun: true, alert: true, others: true };
+    await x.seed(p, { nt_data: d2 });
+    await p.locator('#heroWx .wxp.mm').waitFor();
+    const pillTxt = await p.locator('#heroWx').textContent();
+    assert.match(pillTxt, /24°↑29° ↓18°💧10%🌬️8 L.*🌅05:12 🌇18:41.*Itaúna/);
+    await p.locator('#heroWx .wx-alert-dot').waitFor();
+    await p.locator('.pl-chip .pl-wx .wxp.rn').waitFor();
+    d2.settings.heroWx = { ...d2.settings.heroWx, others: false };
+    await x.seed(p, { nt_data: d2 });
+    await p.locator('.pl-chip .pl-wx .wxp.temp').waitFor();
+    assert.equal(await p.locator('.pl-chip .pl-wx .wxp').count(), 2, 'outras cidades: só ícone e temperatura');
     assert.deepEqual(x.errors, []);
   } finally {
     await x.close();
@@ -90,6 +104,20 @@ test('texto sobre o papel de parede e dock do Modo Clean', async () => {
     assert.deepEqual(await p.locator('.dk-pop .dk-pop-item .dk-name').allTextContents(), ['Gmail', 'Drive']);
     await p.keyboard.press('Escape');
     assert.equal(await p.locator('.dk-pop').count(), 0);
+    // a pasta usa o fundo da dock; e pode abrir como janela larga, do tamanho da dock
+    d = await x.storage(p, 'nt_data');
+    const dk0 = { ...d.settings.clean.dock };
+    d.settings.clean.dock = { ...dk0, position: 'bottom', bg: 'solid', open: 'window', size: 64 };
+    await x.seed(p, { nt_data: d });
+    await dock.locator('.dk-folder').click();
+    const pop = p.locator('.dk-pop');
+    assert.match(await pop.getAttribute('class'), /window.*bg-solid|bg-solid.*window/);
+    const [pw, bw] = await Promise.all([pop.evaluate((e) => e.offsetWidth), dock.locator('.dk-bar').evaluate((e) => e.offsetWidth)]);
+    assert.ok(pw >= Math.max(420, bw) - 2, `${pw} ≥ ${bw}`);
+    await p.keyboard.press('Escape');
+    d.settings.clean.dock = dk0;
+    await x.seed(p, { nt_data: d });
+    await dock.locator('.dk-bar').waitFor();
     assert.equal(await p.locator('#clean').getAttribute('data-dock'), 'left');
 
     // ímã sem tremida: o mesmo ponto do mouse dá sempre o mesmo aumento (antes oscilava a cada movimento)

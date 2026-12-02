@@ -1,5 +1,5 @@
 // NeuroTab — Relógio, saudação, clima e outras cidades junto do relógio.
-import { saveData, uid } from '../lib/store.js';
+import { saveData, uid, HERO_WX_DEFAULT, sanitizeHeroWx } from '../lib/store.js';
 import { $, $$, h, toast, showCtx } from '../lib/ui.js';
 import { t } from '../lib/i18n.js';
 import { requestFeature } from '../lib/permissions.js';
@@ -8,6 +8,32 @@ import { S } from './state.js';
 import { ctx } from './context.js';
 import { onEscape } from '../lib/window-manager.js';
 import { placeInViewport } from '../lib/layers.js';
+import { moonPhase, windDir, uvLevel } from '../lib/astro.js';
+import { storedAlerts, alertsConfig, SEVERITY } from '../lib/civil-alerts.js';
+
+// O que o clima junto do relógio mostra (0.9.3.13). Configurações → Relógio e clima.
+export { HERO_WX_DEFAULT };
+export const heroWxConf = (s = S.data.settings) => sanitizeHeroWx(s.heroWx);
+
+/** Pedaços do clima conforme as escolhas (ícone, temperatura, máx/mín, sensação, chuva, umidade, vento, UV, sol, lua). */
+export function wxParts(d, f, { place = null } = {}) {
+  const c = d.current;
+  const D = d.daily || {};
+  const r = (v) => Math.round(v);
+  const out = [];
+  const part = (cls, text, title) => out.push(h('span', { class: `wxp ${cls}`, title: title ? t(title) : undefined }, text));
+  if (f.icon) part('wi', wxIcon(c.weather_code, c.is_day));
+  if (f.temp) out.push(h('b', { class: 'wxp temp' }, `${r(c.temperature_2m)}°`));
+  if (f.minmax && D.temperature_2m_max) part('mm', `↑${r(D.temperature_2m_max[0])}° ↓${r(D.temperature_2m_min[0])}°`, 'Máxima e mínima de hoje');
+  if (f.feels && Number.isFinite(c.apparent_temperature)) part('fl', `🌡️${r(c.apparent_temperature)}°`, 'Sensação térmica');
+  if (f.rain && D.precipitation_probability_max) part('rn', `💧${D.precipitation_probability_max[0] ?? 0}%`, 'Chance de chuva hoje');
+  if (f.humidity && Number.isFinite(c.relative_humidity_2m)) part('hu', `💦${r(c.relative_humidity_2m)}%`, 'Umidade');
+  if (f.wind && Number.isFinite(c.wind_speed_10m)) part('wd', `🌬️${r(c.wind_speed_10m)} ${windDir(c.wind_direction_10m)}`.trim(), 'Vento (km/h)');
+  if (f.uv && Number.isFinite(c.uv_index)) part('uv', `🔆${Math.round(c.uv_index)}`, `UV ${uvLevel(c.uv_index)?.[0] || ''}`);
+  if (f.sun && D.sunrise?.[0]) part('sn', `🌅${String(D.sunrise[0]).slice(11, 16)} 🌇${String(D.sunset[0]).slice(11, 16)}`, 'Nascer e pôr do sol');
+  if (f.moon) { const m = moonPhase(); part('mn', m.emoji, `${m.name} · ${Math.round(m.illum * 100)}%`); }
+  return out;
+}
 
 export function setupClock() {
   const tick = () => {
@@ -33,7 +59,8 @@ let heroSig = '';
 async function renderHeroWeather() {
   const s = S.data.settings;
   const places = s.places || [];
-  const sig = JSON.stringify([places, s.heroWeather, s.heroPlaces]);
+  const f = heroWxConf(s);
+  const sig = JSON.stringify([places, s.heroWeather, s.heroPlaces, f, s.weatherAlerts?.on]);
   const pill = $('#heroWx');
   const box = $('#places');
   if (sig === heroSig && renderHeroWeather.at && Date.now() - renderHeroWeather.at < 25 * 60e3) return;
@@ -53,7 +80,16 @@ async function renderHeroWeather() {
       getWeather(main).then((d) => {
         if (!d) return;
         if (!main.tz && d.timezone) savePlaceTz(0, d.timezone);
-        pill.replaceChildren(h('span', { class: 'wi' }, wxIcon(d.current.weather_code, d.current.is_day)), h('b', {}, `${Math.round(d.current.temperature_2m)}°`), h('span', {}, main.name));
+        pill.replaceChildren(...wxParts(d, f, { place: main }), h('span', { class: 'pl-main-name' }, main.name));
+        // alerta oficial ativo para a cidade (Defesa Civil/INMET), se os alertas estão ligados
+        if (f.alert && alertsConfig(s).on) {
+          storedAlerts().then((st) => {
+            const top = st.list?.[0];
+            if (!top) return;
+            const sev = SEVERITY[top.severity] || SEVERITY.Unknown;
+            pill.append(h('span', { class: `wxp wx-alert-dot sev-${sev.cls}`, title: `${t(sev.label)}: ${top.event || top.headline}` }, '⚠️'));
+          });
+        }
         pill.title = `${wxDesc(d.current.weather_code)} · máx ${Math.round(d.daily.temperature_2m_max[0])}° / mín ${Math.round(d.daily.temperature_2m_min[0])}° — clique para a previsão`;
       });
     }
@@ -81,7 +117,8 @@ async function renderHeroWeather() {
     getWeather(p).then((d) => {
       if (!d) return;
       if (!p.tz && d.timezone) savePlaceTz(idx, d.timezone);
-      chip.querySelector('.pl-wx').textContent = `${wxIcon(d.current.weather_code, d.current.is_day)} ${Math.round(d.current.temperature_2m)}°`;
+      // nas outras cidades, as mesmas escolhas (ou só ícone e temperatura)
+      chip.querySelector('.pl-wx').replaceChildren(...wxParts(d, f.others ? f : { icon: true, temp: true }, { place: p }));
     });
   });
   const add = h('button', { id: 'placeAdd', class: 'pl-chip pl-add', title: 'Adicionar cidade / fuso horário' }, '＋ cidade');

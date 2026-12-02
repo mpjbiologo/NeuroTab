@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9.3.13
+**Pasta da dock com o mesmo fundo, janela larga e clima do relógio do seu jeito.**
+
+- 🪟 **A pasta aberta na dock usa o mesmo fundo da dock:** vidro, sólido ou sem fundo, com a mesma opacidade e a mesma borda
+- 📂 **Nova forma de abrir uma pasta: "Janela larga"**, do tamanho da dock (no mínimo 420 px), com ícones grandes em grade. Fica em Modo Clean → Dock de atalhos → Ao abrir uma pasta, junto de "Lista (leque)" e "Painel em grade"
+- 🌡️ **Escolha o que o clima mostra ao lado do relógio:** ícone, temperatura, máxima e mínima, sensação térmica, chance de chuva, umidade, vento, índice UV, nascer e pôr do sol, fase da Lua e um ⚠️ quando há alerta da Defesa Civil ativo (em Relógio e clima)
+- 🌍 **As outras cidades mostram as mesmas informações**, ou só ícone e temperatura, se preferir
+
 ## v0.9.3.12
 **Ajustes de layout: canto organizado e dock mais esperta.**
 
