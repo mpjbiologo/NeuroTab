@@ -71,7 +71,7 @@ function paintDock() {
   // abre espaço para a dock não cobrir o relógio e os atalhos (na ocultação automática, só a faixa)
   cl.style.setProperty('--dk-space', `${dockSpace(c.dock)}px`);
   if (!c.dock.on) { box.replaceChildren(); return; }
-  renderDock(box, S.data, c.dock, { iconEl: (l) => linkIconEl(l, ctx.faviconFor), open: (url) => openUrl(url) });
+  renderDock(box, S.data, c.dock, { iconStyle: S.data.settings.groupIconStyle, iconEl: (l) => linkIconEl(l, ctx.faviconFor), open: (url) => openUrl(url) });
 }
 
 const dockSpace = (d) => (d.behavior === 'always' ? d.size + d.gap * 2 + 34 + (d.labels ? 16 : 0) : d.behavior === 'vanish' ? 0 : 22);
@@ -87,7 +87,7 @@ function paintNormalDock(cleanOn) {
   for (const p of ['bottom', 'top', 'left', 'right']) body.classList.toggle(`sdock-${p}`, show && d.position === p);
   body.style.setProperty('--sdock-space', `${dockSpace(d)}px`);
   if (!show) { box.replaceChildren(); return; }
-  renderDock(box, S.data, d, { normal: true, iconEl: (l) => linkIconEl(l, ctx.faviconFor), open: (url) => openUrl(url) });
+  renderDock(box, S.data, d, { normal: true, iconStyle: S.data.settings.groupIconStyle, iconEl: (l) => linkIconEl(l, ctx.faviconFor), open: (url) => openUrl(url) });
   watchOverlap();
 }
 

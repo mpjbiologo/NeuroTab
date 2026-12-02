@@ -70,6 +70,7 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.3.10 — Dock também no modo normal** e efeito de aumentar sem tremida.
 - ✅ **0.9.3.9 — Clima completo, alertas e dock:** widget Clima com 48 h, 14 dias, Sol, fases da Lua (calculadas aqui), qualidade do ar e alertas oficiais da Defesa Civil (IDAP, CAP) e do INMET; texto que se adapta ao papel de parede; dock de atalhos no Modo Clean (#87, parte 3); salvaguardas do Google Workspace (#92).
 - ✅ **0.9.4 — NeuroPilot** (#8): sugestões locais, sem IA (tarefas atrasadas, prazos, contas a vencer, orçamento e itens parados), no widget "Sugestões", com origem e motivo, abrir, adiar, dispensar e "não sugerir mais", selo no 🧩 e aviso diário opcional do urgente.
+- ✅ **0.9.4.1 — Ícones dos grupos e caixas de texto:** coleções de ícones por tema, quatro estilos de desenho, sugestão pelo nome ou por IA, e campos de texto que combinam com o papel de parede.
 - **0.9.5 — Modo Estudante** (#11): projetos de estudo, tópicos, fontes ligadas e flashcards com revisão espaçada, já usando a central de IA da 0.8.0.
 - **0.9.5.1 — Modo Estudante, parte 2:** questionários e simulados, glossário e cronograma.
 

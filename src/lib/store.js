@@ -82,6 +82,8 @@ export const DEFAULT_SETTINGS = {
   bgDim: 0, // 0–80 (%)
   corner: { settings: true, widgets: true, photo: true, voice: true }, // botões do canto inferior direito (0.9.3.11)
   wallText: 'auto', // texto sobre o papel de parede: auto | light (letra clara) | dark (letra escura)
+  groupIconStyle: 'emoji', // desenho dos ícones dos grupos: emoji | line | accent | mono (0.9.4.1)
+  fieldsAdapt: true, // caixas de texto translúcidas pegam a cor e o tom do papel de parede (0.9.4.1)
   bgMode: 'image', // image | slides
   slideSource: 'local', // local | bing | nasa | all
   slideInterval: 5, // minutos
@@ -192,6 +194,7 @@ export function mergeSettings(s = {}) {
     heroWx: sanitizeHeroWx(s.heroWx),
     widgetBg: sanitizeWidgetBg(s.widgetBg),
     pilot: sanitizePilot(s.pilot),
+    groupIconStyle: ['emoji', 'line', 'accent', 'mono'].includes(s.groupIconStyle) ? s.groupIconStyle : 'emoji',
     finance: sanitizeFinancePrefs(s.finance),
     datahub: sanitizeDatahub(s.datahub),
     watch: sanitizeWatch(s.watch, s),

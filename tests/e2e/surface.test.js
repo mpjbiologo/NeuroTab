@@ -40,3 +40,49 @@ test('fundo dos widgets como o da dock, e cor própria na dock', async () => {
     await x.close();
   }
 });
+
+test('ícones dos grupos por tema e caixas de texto que reagem ao fundo (0.9.4.1)', async () => {
+  const x = await launch();
+  try {
+    const o = await x.open('src/options.html#atalhos');
+    const d = await x.storage(o, 'nt_data');
+    d.groups = [{ id: 'g1', name: 'Trabalho', icon: '📁' }, { id: 'g2', name: 'Faculdade', icon: '📁' }];
+    d.links = [{ id: 'l1', groupId: 'g1', title: 'Gmail', url: 'https://mail.google.com', color: '#3366ff', favicon: '' }];
+    await x.seed(o, { nt_data: d });
+    await o.locator('#groupIcons .gi-row').nth(1).waitFor();
+    // sugestão pelo nome, com prévia
+    await o.locator('#giLocal').click();
+    await o.locator('.gi-dlg .gi-prev').nth(1).waitFor();
+    await o.locator('.gi-dlg .gi-prev input').nth(1).uncheck();
+    await o.locator('.gi-dlg button', { hasText: 'Aplicar' }).click();
+    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.groups[0].icon === '💼');
+    assert.equal((await x.storage(o, 'nt_data')).groups[1].icon, '📁', 'desmarcado não troca');
+    // seletor por tema
+    await o.locator('#groupIcons .gi-cell').nth(1).click();
+    await o.locator('.gi-dlg .gi-tabs button', { hasText: 'Estudos' }).click();
+    await o.locator('.gi-dlg .gi-grid button[title="🎓"]').click();
+    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.groups[1].icon === '🎓');
+    // estilo de traço na barra de grupos
+    const d2 = await x.storage(o, 'nt_data');
+    d2.settings.groupIconStyle = 'line';
+    d2.settings.bgEnabled = true;
+    d2.settings.widgets = [{ id: 'capture', w: 6 }];
+    d2.settings.widgetBg = { custom: true, bg: 'glass', opacity: 25, border: true, colorOn: false, color: '#2a3350' };
+    const p = await x.open('src/newtab.html');
+    const img = await p.evaluate(async () => { const cv = new OffscreenCanvas(64, 36); const g = cv.getContext('2d'); g.fillStyle = '#f4efe6'; g.fillRect(0, 0, 64, 36); const b = await cv.convertToBlob(); return new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); });
+    await x.seed(p, { nt_data: d2, nt_bg: img });
+    await p.locator('#railGroups .gicon.gi-line svg').first().waitFor();
+    assert.equal(await p.locator('#railGroups .gicon').first().getAttribute('data-emoji'), '💼');
+    // vidro fino sobre papel de parede claro: campo claro, letra escura
+    await p.locator('.widget.fx-light.fx-see').waitFor();
+    const color = await p.locator('.widget.fx-light textarea').first().evaluate((e) => getComputedStyle(e).color);
+    assert.match(color, /oklch\(0\.2|rgb\(2\d, 2\d, 3\d\)|rgb\(1\d, 2\d, 2\d\)/, color);
+    // desligado nas Configurações: volta ao normal
+    d2.settings.fieldsAdapt = false;
+    await x.seed(p, { nt_data: d2 }, { reload: false });
+    await p.waitForFunction(() => !document.querySelector('.fx-light, .fx-dark'));
+    assert.deepEqual(x.errors, []);
+  } finally {
+    await x.close();
+  }
+});

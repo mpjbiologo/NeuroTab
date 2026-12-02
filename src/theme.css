@@ -197,3 +197,10 @@ dialog.bulk-dlg::backdrop { background: rgba(0, 0, 0, .55); }
 dialog.bulk-dlg form { padding: 20px 22px; display: grid; gap: 12px; }
 dialog.bulk-dlg h2 { margin: 0; }
 dialog.bulk-dlg input[type=text] { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-strong, #445); background: var(--field, #10141f); color: var(--text); font: inherit; }
+
+/* Ícones dos grupos de atalhos nos estilos escolhidos (0.9.4.1) */
+.gicon { display: inline-grid; place-items: center; line-height: 1; }
+.gicon .ico { width: 1em; height: 1em; }
+.gicon.gi-line { color: currentColor; }
+.gicon.gi-accent { color: var(--accent); }
+.gicon.gi-mono { filter: grayscale(1) contrast(1.05); opacity: .9; }

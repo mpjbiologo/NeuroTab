@@ -1,6 +1,7 @@
 // Dock de atalhos do Modo Clean (0.9.3.9, #87 parte 3). Usada na nova aba e na prévia das Configurações.
 // Grupos viram pastas: clique abre um leque (ou painel em grade) com os atalhos do grupo.
 import { paintSurface, surfaceVars } from '../lib/surface.js';
+import { groupIconEl } from '../lib/group-icons.js';
 import { h } from '../lib/ui.js';
 import { t } from '../lib/i18n.js';
 import { dockItems } from '../lib/clean.js';
@@ -37,7 +38,7 @@ export function renderDock(box, data, dock, opts) {
     if (it.kind === 'link') { bar.append(linkBtn(it.link)); continue; }
     const g = it.group;
     const btn = h('button', { type: 'button', class: 'dk-item dk-folder', title: g.name, 'aria-label': `${g.name} (${it.links.length})`, 'aria-haspopup': 'true', 'aria-expanded': 'false', 'data-group': g.id },
-      h('span', { class: 'dk-ic dk-folder-ic' }, h('span', { class: 'dk-emoji' }, g.icon || '📁'), it.links.length ? h('span', { class: 'dk-count' }, String(it.links.length)) : ''),
+      h('span', { class: 'dk-ic dk-folder-ic' }, h('span', { class: 'dk-emoji' }, groupIconEl(g.icon || '📁', opts.iconStyle || 'emoji')), it.links.length ? h('span', { class: 'dk-count' }, String(it.links.length)) : ''),
       h('span', { class: 'dk-name' }, g.name));
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
