@@ -15,6 +15,7 @@ export const CATEGORIES = [
 export const CATALOG = {
   capture: { cat: 'dia', keys: 'anotar nota ideia tarefa lembrete voz rápida', preview: ['✏️ “me lembre amanhã às 9h de…”', '🎙 falar em vez de digitar'] },
   focus: { cat: 'dia', keys: 'foco prioridade principal hoje meta', preview: ['🎯 A principal coisa de hoje', '☐ marcar quando concluir'] },
+  pilot: { cat: 'dia', keys: 'neuropilot sugestões proativo atrasado prazo contas vencendo orçamento parado lembrar', preview: ['⚠️ Relatório · atrasado há 2 d', '🧾 Luz · vence em 3 d'] },
   reminders: { cat: 'dia', keys: 'lembretes tarefas atrasado hoje próximos prazos', preview: ['⚠️ Atrasados · 2', '📅 Hoje · 3', '🔜 Próximos dias'] },
   agenda: { cat: 'dia', keys: 'agenda calendário compromissos google outlook icloud ics eventos', preview: ['📅 Hoje 14:00 · Consulta', '📅 Amanhã 09:00 · Reunião'],
     needs: [{ icon: '👤', text: 'Opcional: sua conta Google, ou o link de uma agenda do Outlook ou iCloud' }] },

@@ -1362,3 +1362,26 @@ body.clean-mode .corner-stack .corner-tools { display: none; } /* no Modo Clean 
 }
 [data-wbtext] .widget { --accent-text: color-mix(in oklch, var(--accent) 55%, var(--wb-text)); }
 [data-wbtext] .widget ::placeholder { color: var(--wb-text-2); opacity: .7; }
+
+/* NeuroPilot (0.9.4): selo no 🧩 e widget Sugestões */
+#editLayout { position: relative; }
+#editLayout[data-pilot]::after {
+  content: attr(data-pilot); position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 600 10px/17px var(--font-ui, inherit); text-align: center;
+  box-shadow: 0 0 0 2px var(--bg); pointer-events: none;
+}
+#editLayout.pilot-urgent[data-pilot]::after { background: var(--bad); color: var(--on-bad); }
+.pilot-list { display: flex; flex-direction: column; gap: 8px; }
+.pilot-item { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: start; padding: 9px 10px; border-radius: var(--radius-sm); background: var(--field); border-left: 3px solid var(--line); }
+.pilot-item.lvl-urgente { border-left-color: var(--bad); }
+.pilot-item.lvl-atencao { border-left-color: var(--warn); }
+.pilot-item.lvl-leve { border-left-color: var(--accent); }
+.pilot-ic { font-size: 1.2em; line-height: 1.4; }
+.pilot-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pilot-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pilot-why { font-size: var(--fs-sm); color: var(--text-2); }
+.pilot-from { font-size: var(--fs-xs); }
+.pilot-acts { grid-column: 2; display: flex; gap: 6px; flex-wrap: wrap; }
+.pilot-acts .chip { padding: 2px 9px; }
+.pilot-acts .chip.primary { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+.pilot-foot:empty { display: none; }

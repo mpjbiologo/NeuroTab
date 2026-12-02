@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.9.4
+**NeuroPilot: sugestões do que pede atenção, calculadas no seu computador, sem IA.**
+
+- 🧭 **Widget novo "Sugestões"** (＋ Widget → Meu dia). Ele avisa sobre:
+  - ⚠️ tarefas e lembretes atrasados
+  - ⏰ prazos de hoje e do dia seguinte
+  - 🧾 contas a pagar vencendo
+  - 📊 orçamento perto do limite ou estourado
+  - 🕓 tarefas sem data
+  - 🗂️ notas, ideias e fontes paradas há 30 dias
+- 💡 **Cada sugestão explica de onde veio e por quê**, com quatro ações: **Abrir** · **Adiar** (1 hora, amanhã às 9h ou uma semana) · **Dispensar** · **Não sugerir mais isso**. Se o prazo de uma tarefa mudar, a sugestão volta
+- 🔴 **Selo no 🧩** com quantas sugestões há, em vermelho quando alguma é urgente
+- ⚙️ **Configurações → Nova aba → NeuroPilot:** escolha as regras, a antecedência dos prazos (12 horas a 3 dias), quando um item conta como parado e o selo. Também dá para voltar a sugerir o que foi silenciado
+- 🔔 **Notificação do urgente (opcional, desligada por padrão):** no máximo uma por dia, só com o que venceu ou passou do limite
+- 🔒 **Privacidade:** tudo fica neste computador. O histórico guarda só a regra, a ação e quando, nunca o conteúdo. Com o cofre das Finanças bloqueado, contas e orçamento ficam de fora
+
 ## v0.9.3.14
 **Widgets com as mesmas opções de fundo e cor da dock.**
 

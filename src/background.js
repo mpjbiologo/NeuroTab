@@ -27,6 +27,8 @@ import { backoffActive } from './lib/google-backoff.js';
 import { refreshCivilAlerts, notifyText, SEVERITY, alertsConfig } from './lib/civil-alerts.js';
 import { hasFeature } from './lib/permissions.js';
 import { billNotice } from './lib/finance/notices.js';
+import { sanitizePilot, urgentOnes } from './lib/pilot.js';
+import { currentSuggestions, savePilotState } from './lib/pilot-run.js';
 import { today as finToday } from './lib/finance/model.js';
 import { downloadMedia, cancelDownload, revealDownload } from './lib/media-dl-run.js';
 import { sanitizeMediaDl, canDownload } from './lib/media-download.js';
@@ -418,6 +420,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === 'daily') return pruneAllTrash();
   if (alarm.name === 'civilalerts') return runCivilAlerts().catch((e) => console.warn('NeuroTab: alertas da Defesa Civil', e));
   if (alarm.name === 'dhalerts') return runDataAlerts().catch((e) => console.warn('NeuroTab: alertas de cotações e clima', e));
+  if (alarm.name === 'pilot') return runPilot().catch((e) => console.warn('NeuroTab: NeuroPilot', e));
   if (alarm.name === 'finbills') return runFinBills().catch((e) => console.warn('NeuroTab: contas a pagar', e));
   if (!alarm.name.startsWith('rem-')) return;
   const id = alarm.name.slice(4);
@@ -486,6 +489,7 @@ chrome.notifications.onClicked.addListener(async (nid) => {
   if (nid.startsWith('clock-') || nid === 'timer' || nid === 'pomo') { stopSound(); return; }
   if (nid.startsWith('dhalert:')) { await chrome.tabs.create({ url: NEWTAB }); return; }
   if (nid.startsWith('civil:')) { await chrome.tabs.create({ url: chrome.runtime.getURL('src/weather.html#alertas') }); return; }
+  if (nid === 'pilot') { await chrome.tabs.create({ url: NEWTAB }); return; }
   if (nid === 'finbills') { await chrome.tabs.create({ url: chrome.runtime.getURL('src/finance.html#pagar') }); return; }
   const item = nid.startsWith('rem-') ? nid.slice(4) : nid.startsWith('media:') ? nid.slice(6) : '';
   await chrome.tabs.create({ url: NEWTAB + (item ? '#item=' + item : '') }); // aviso da agenda: abre a nova aba
@@ -512,6 +516,31 @@ async function runFinBills({ force = false } = {}) {
   return n;
 }
 globalThis.__nt.runFinBills = runFinBills;
+
+// ---------- NeuroPilot (0.9.4, #8) ----------
+// Desligado por padrão. Uma vez por dia (a partir das 8h), se houver algo urgente (venceu ou passou
+// do limite), um aviso só com a contagem e os títulos; os lembretes continuam avisando na hora.
+async function runPilot({ force = false, now = Date.now() } = {}) {
+  const data = await loadData();
+  const p = sanitizePilot(data.settings.pilot);
+  if (!p.on || !p.notify) return null;
+  if (!force && new Date(now).getHours() < 8) return null;
+  const day = new Date(now).toDateString();
+  const { list, state } = await currentSuggestions({ data, now });
+  if (!force && state.notified === day) return null;
+  const urgent = urgentOnes(list);
+  if (!urgent.length) return null;
+  await savePilotState({ ...state, notified: day });
+  const n = urgent.length;
+  chrome.notifications.create('pilot', {
+    type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'),
+    title: `🧭 NeuroPilot: ${n} ${t(n === 1 ? 'coisa pede atenção' : 'coisas pedem atenção')}`,
+    message: urgent.slice(0, 3).map((s) => `${s.icon} ${s.title}`).join('\n').slice(0, 250),
+    priority: 1,
+  });
+  return urgent;
+}
+globalThis.__nt.runPilot = runPilot;
 
 // ---------- Alertas de cotações e clima (0.9.2, #71) ----------
 // Desligados por padrão. A cada 30 min (o hub usa o cache e respeita a cota de cada fonte);
@@ -1046,6 +1075,7 @@ function setupPeriodic() {
   chrome.alarms.create('calsync', { delayInMinutes: 5, periodInMinutes: 6 * 60 }); // avisos das próximas 48 h
   chrome.alarms.create('ntsync', { delayInMinutes: 1, periodInMinutes: 5 }); // sincronização entre aparelhos
   chrome.alarms.create('clipprune', { delayInMinutes: 10, periodInMinutes: 30 }); // prazo dos itens copiados
+  chrome.alarms.create('pilot', { delayInMinutes: 4, periodInMinutes: 60 }); // NeuroPilot: urgente, no máximo 1 aviso por dia (só se ligado)
   chrome.alarms.create('finbills', { delayInMinutes: 2, periodInMinutes: 60 }); // contas a pagar (finanças, #66)
   chrome.alarms.create('dhalerts', { delayInMinutes: 3, periodInMinutes: 30 }); // alertas de cotações e clima (#71); o hub respeita a cota
   chrome.alarms.create('civilalerts', { delayInMinutes: 2, periodInMinutes: 15 }); // Defesa Civil e INMET (só faz algo se ligado)

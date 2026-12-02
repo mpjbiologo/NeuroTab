@@ -1,0 +1,93 @@
+// Widget: Sugestões do NeuroPilot (0.9.4, #8) — o que pede atenção, com origem e motivo.
+// Sem IA: regras locais (lib/pilot.js). Cada sugestão: Abrir · Adiar · Dispensar · Não sugerir mais.
+import { h, showCtx } from '../lib/ui.js';
+import { PILOT_KEY, RULES } from '../lib/pilot.js';
+import { currentSuggestions, pilotAct } from '../lib/pilot-run.js';
+import { FIN_KEY } from '../lib/finance/model.js';
+import { t as tr } from '../lib/i18n.js';
+
+const LEVEL = { 3: 'urgente', 2: 'atencao', 1: 'leve' };
+
+/** Abre o menu junto do botão (também pelo teclado), sem o clique fechá-lo na hora. */
+function menuAt(e, items) {
+  e.stopPropagation();
+  const r = e.currentTarget.getBoundingClientRect();
+  showCtx({ preventDefault: () => e.preventDefault(), clientX: r.left, clientY: r.bottom }, items);
+}
+
+export default {
+  id: 'pilot',
+  title: 'Sugestões',
+  icon: '🧭',
+  description: 'NeuroPilot: tarefas atrasadas, prazos, contas a vencer, orçamento e itens parados, com o motivo de cada sugestão.',
+  defaultW: 4,
+  mount(el, ctx) {
+    const list = h('div', { class: 'pilot-list', role: 'list' });
+    const foot = h('p', { class: 'muted small pilot-foot' });
+    el.append(list, foot);
+    let busy = false;
+
+    async function open(s) {
+      await pilotAct(s, 'accept');
+      if (s.target.kind === 'item') {
+        const it = ctx.items.find((i) => i.id === s.target.id);
+        if (it) ctx.openItem(it);
+      } else {
+        const hash = s.target.kind === 'bill' ? 'pagar' : 'orcamento';
+        chrome.tabs.create({ url: chrome.runtime.getURL(`src/finance.html#${hash}`) });
+      }
+    }
+    async function act(s, a, opts, msg) {
+      await pilotAct(s, a, opts);
+      ctx.toast(msg);
+      render();
+    }
+
+    function card(s) {
+      const snooze = (e) => menuAt(e, [
+        ['⏱ ' + tr('Daqui a 1 hora'), () => act(s, 'snooze', { until: 'hour' }, tr('Adiada por 1 hora'))],
+        ['📅 ' + tr('Amanhã às 9h'), () => act(s, 'snooze', { until: 'tomorrow' }, tr('Adiada para amanhã'))],
+        ['🗓 ' + tr('Daqui a uma semana'), () => act(s, 'snooze', { until: 'week' }, tr('Adiada por uma semana'))],
+      ]);
+      const more = (e) => menuAt(e, [
+        ['🔕 ' + tr('Não sugerir mais isso'), () => act(s, 'mute', {}, tr('Não vou sugerir mais isso'))],
+        ['⚙ ' + tr('Regras do NeuroPilot'), () => ctx.openSettings('#neuropilot')],
+      ]);
+      return h('div', { class: `pilot-item lvl-${LEVEL[s.urgency]}`, role: 'listitem', 'data-rule': s.rule },
+        h('span', { class: 'pilot-ic', 'aria-hidden': 'true' }, s.icon),
+        h('div', { class: 'pilot-txt' },
+          h('b', { class: 'pilot-title' }, s.title),
+          h('span', { class: 'pilot-why' }, s.why),
+          h('small', { class: 'muted pilot-from' }, `${RULES[s.rule].label} · ${s.from}`)),
+        h('div', { class: 'pilot-acts' },
+          h('button', { class: 'chip primary', onclick: () => open(s), title: tr('Abrir o item') }, tr('Abrir')),
+          h('button', { class: 'chip', onclick: snooze, title: tr('Adiar') }, '😴'),
+          h('button', { class: 'chip', onclick: () => act(s, 'dismiss', {}, tr('Sugestão dispensada')), title: tr('Dispensar') }, '✕'),
+          h('button', { class: 'chip', onclick: more, title: tr('Mais opções'), 'aria-label': tr('Mais opções') }, '⋯')));
+    }
+
+    async function render() {
+      if (busy) return;
+      busy = true;
+      try {
+        const { list: sug, prefs, finLocked } = await currentSuggestions({ data: ctx.data, items: ctx.items });
+        if (!prefs.on) {
+          list.replaceChildren(h('p', { class: 'empty' }, '🧭 O NeuroPilot está desligado.', ' ', h('button', { class: 'link', onclick: () => ctx.openSettings('#neuropilot') }, 'Ligar')));
+          foot.textContent = '';
+          return;
+        }
+        list.replaceChildren(...(sug.length ? sug.map(card) : [h('p', { class: 'empty' }, '✅ Tudo em dia. Nada pede atenção agora.')]));
+        foot.textContent = finLocked ? tr('🔒 Finanças bloqueadas: contas e orçamento aparecem quando você desbloquear.') : '';
+      } finally { busy = false; }
+    }
+
+    render();
+    ctx.on('brain', render);
+    ctx.on('data', render);
+    ctx.every(60_000, render);
+    const onStore = (c, area) => { if ((area === 'local' && (c[PILOT_KEY] || c[FIN_KEY])) || area === 'session') render(); };
+    chrome.storage.onChanged.addListener(onStore);
+    ctx.onCleanup(() => chrome.storage.onChanged.removeListener(onStore));
+  },
+
+};

@@ -94,7 +94,7 @@ A nova aba junta as respostas (`ctx.brainExtras(pergunta)`) e envia à IA junto 
 
 ## Lógica de domínio fora da tela
 
-Regras que o cérebro, a voz ou o NeuroPilot (v0.9) também usam ficam em `src/lib/`, com testes de unidade, e o widget só as exibe. Exemplos: `lib/places.js` (mapas), `lib/weather.js` (clima), `lib/brain.js` (itens), `lib/wake-word.js` (voz), `lib/layout-geometry.js` (painel).
+Regras que o cérebro, a voz ou o NeuroPilot também usam ficam em `src/lib/`, com testes de unidade, e o widget só as exibe. Exemplos: `lib/places.js` (mapas), `lib/weather.js` (clima), `lib/brain.js` (itens), `lib/wake-word.js` (voz), `lib/layout-geometry.js` (painel), `lib/pilot.js` (NeuroPilot: o motor de sugestões é puro; `lib/pilot-run.js` junta os dados para o widget Sugestões, o selo do 🧩 e o service worker).
 
 
 ## Layout travado (0.9.3.5)
