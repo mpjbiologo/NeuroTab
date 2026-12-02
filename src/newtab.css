@@ -1337,3 +1337,12 @@ body.narrow .corner-stack { gap: 8px; }
 body.narrow .corner-stack .corner-btn, body.narrow .corner-stack .mode-fab { width: 36px; min-width: 36px; height: 36px; opacity: .72; }
 body.narrow .corner-stack .corner-btn:hover, body.narrow .corner-stack .mode-fab:hover, body.narrow .corner-stack .mode-fab.on, body.narrow .corner-stack :focus-visible { opacity: 1; }
 body.clean-mode .corner-stack .corner-tools { display: none; } /* no Modo Clean já há o ⚙ dele, e organizar widgets não se aplica */
+
+/* clima junto do relógio com mais informações (0.9.3.13) */
+.wx-pill .wxp, .pl-wx .wxp { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wx-pill .wxp:not(.wi):not(.temp) { font-size: .86em; opacity: .9; }
+.pl-wx { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.pl-wx .wxp:not(.wi):not(.temp) { font-size: .82em; opacity: .85; }
+.wx-alert-dot { animation: wx-pulse 2s ease-in-out infinite; }
+@keyframes wx-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .wx-alert-dot { animation: none; } }

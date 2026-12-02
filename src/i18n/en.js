@@ -2944,6 +2944,24 @@ export default {
     // Layout (0.9.3.12)
     "Desaparecer (some de todo; aparece ao passar o mouse na borda)": "Vanish (fully hidden; appears when the mouse reaches the edge)",
     "Esconder sozinha (fica uma faixa; aparece ao chegar perto)": "Auto-hide (leaves a thin strip; shows when you get close)",
+    // Pasta da dock e clima do relógio (0.9.3.13)
+    "Janela larga (do tamanho da dock)": "Wide window (as wide as the dock)",
+    "Máxima e mínima de hoje": "Today's high and low",
+    "Sensação térmica": "Feels like",
+    "Chance de chuva hoje": "Chance of rain today",
+    "Vento (km/h)": "Wind (km/h)",
+    "Nascer e pôr do sol": "Sunrise and sunset",
+    "O que o clima mostra": "What the weather shows",
+    "Escolha as informações ao lado do relógio. Muitas juntas ficam apertadas em tela pequena.": "Choose the info shown next to the clock. Too many get cramped on small screens.",
+    "Ícone do tempo": "Weather icon",
+    "Temperatura agora": "Current temperature",
+    "Máxima e mínima": "High and low",
+    "Chance de chuva": "Chance of rain",
+    "Índice UV": "UV index",
+    "Fase da Lua": "Moon phase",
+    "Alerta da Defesa Civil ativo (⚠️)": "Active Civil Defense alert (⚠️)",
+    "Mesmas informações nas outras cidades": "Same info for the other cities",
+    "Desligado, as outras cidades mostram só o ícone e a temperatura.": "When off, the other cities show only the icon and temperature.",
   },
   // Textos com partes variáveis: {0}, {1}… (a ordem pode mudar na tradução)
   patterns: [

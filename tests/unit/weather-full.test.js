@@ -87,3 +87,15 @@ test('INMET: pela lista de municípios + estado, ou pelo polígono; ignora venci
   assert.deepEqual(r.map((x) => [x.id, x.severity]), [['inmet-51', 'Severe'], ['inmet-54', 'Extreme']]);
   assert.equal(r[0].web, 'https://alertas2.inmet.gov.br/51');
 });
+
+test('clima do relógio: escolhas do que mostrar (0.9.3.13)', async () => {
+  const { DEFAULT_SETTINGS, HERO_WX_DEFAULT, sanitizeHeroWx } = await import('../../src/lib/store.js');
+  assert.deepEqual(DEFAULT_SETTINGS.heroWx, HERO_WX_DEFAULT);
+  const s = sanitizeHeroWx({ moon: true, temp: 'sim', hack: true });
+  assert.equal(s.moon, true);
+  assert.equal(s.temp, true, 'valor inválido volta ao padrão');
+  assert.equal('hack' in s, false);
+  assert.deepEqual(sanitizeHeroWx(undefined), HERO_WX_DEFAULT);
+  assert.equal(DEFAULT_SETTINGS.heroWx.temp, true);
+  assert.equal(DEFAULT_SETTINGS.heroWx.others, true);
+});

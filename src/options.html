@@ -163,7 +163,7 @@
       </div>
       <div class="opt dk-opt">
         <div><b>Ao abrir uma pasta</b></div>
-        <select data-k="clean.dock.open"><option value="fan">Lista (leque)</option><option value="grid">Painel em grade</option></select>
+        <select data-k="clean.dock.open"><option value="fan">Lista (leque)</option><option value="grid">Painel em grade</option><option value="window">Janela larga (do tamanho da dock)</option></select>
       </div>
       <div class="opt dk-opt">
         <div><b>Tamanho dos ícones</b></div>
@@ -359,6 +359,26 @@
       <div class="opt">
         <div><b>Mostrar o clima ao lado do relógio</b><small>Clique nele para ver a previsão dos próximos dias.</small></div>
         <label class="sw"><input type="checkbox" data-k="heroWeather"><span></span></label>
+      </div>
+      <div class="opt">
+        <div><b>O que o clima mostra</b><small>Escolha as informações ao lado do relógio. Muitas juntas ficam apertadas em tela pequena.</small></div>
+        <div class="corner-opts hero-wx-opts">
+          <label class="chk"><input type="checkbox" data-k="heroWx.icon"> Ícone do tempo</label>
+          <label class="chk"><input type="checkbox" data-k="heroWx.temp"> Temperatura agora</label>
+          <label class="chk"><input type="checkbox" data-k="heroWx.minmax"> Máxima e mínima</label>
+          <label class="chk"><input type="checkbox" data-k="heroWx.feels"> Sensação térmica</label>
+          <label class="chk"><input type="checkbox" data-k="heroWx.rain"> Chance de chuva</label>
+          <label class="chk"><input type="checkbox" data-k="heroWx.humidity"> Umidade</label>
+          <label class="chk"><input type="checkbox" data-k="heroWx.wind"> Vento</label>
+          <label class="chk"><input type="checkbox" data-k="heroWx.uv"> Índice UV</label>
+          <label class="chk"><input type="checkbox" data-k="heroWx.sun"> Nascer e pôr do sol</label>
+          <label class="chk"><input type="checkbox" data-k="heroWx.moon"> Fase da Lua</label>
+          <label class="chk"><input type="checkbox" data-k="heroWx.alert"> Alerta da Defesa Civil ativo (⚠️)</label>
+        </div>
+      </div>
+      <div class="opt">
+        <div><b>Mesmas informações nas outras cidades</b><small>Desligado, as outras cidades mostram só o ícone e a temperatura.</small></div>
+        <label class="sw"><input type="checkbox" data-k="heroWx.others"><span></span></label>
       </div>
       <div class="opt">
         <div><b>Mostrar outras cidades e fusos horários</b><small>Adicione pelo botão "＋ cidade" que aparece ao passar o mouse no relógio.</small></div>

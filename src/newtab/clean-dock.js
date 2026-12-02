@@ -42,13 +42,15 @@ export function renderDock(box, data, dock, opts) {
       e.stopPropagation();
       if (openPop?.__btn === btn) { closePop(); return; }
       closePop();
-      const pop = h('div', { class: `dk-pop ${dock.open === 'grid' ? 'grid' : 'fan'} pos-${dock.position}`, role: 'menu', 'aria-label': g.name },
-        h('div', { class: 'dk-pop-h' }, `${g.icon || '📁'} ${g.name}`),
-        ...(it.links.length ? it.links.map((l) => linkBtn(l, 'dk-pop-item')) : [h('p', { class: 'muted small' }, t('Grupo vazio'))]));
+      // menu (lista/grade) ou janela larga, do tamanho da dock; o fundo segue o da dock (0.9.3.13)
+      const kind = dock.open === 'window' ? 'window grid' : dock.open === 'grid' ? 'grid' : 'fan';
+      const pop = h('div', { class: `dk-pop ${kind} pos-${dock.position} bg-${dock.bg}${dock.border ? ' bordered' : ''}`, role: 'menu', 'aria-label': g.name, style: `--dk-alpha:${dock.opacity / 100}` },
+        h('div', { class: 'dk-pop-h' }, `${g.icon || '📁'} ${g.name}`, dock.open === 'window' ? h('small', { class: 'muted' }, ` · ${it.links.length}`) : ''),
+        ...(it.links.length ? it.links.map((l, i) => { const a = linkBtn(l, 'dk-pop-item'); a.style.setProperty('--i', String(i)); return a; }) : [h('p', { class: 'muted small' }, t('Grupo vazio'))]));
       pop.__btn = btn;
       btn.setAttribute('aria-expanded', 'true');
       (opts.popHost || box).append(pop);
-      placePop(pop, btn, dock.position);
+      if (dock.open === 'window') placeWindow(pop, bar, dock.position); else placePop(pop, btn, dock.position);
       openPop = pop;
       pop.querySelector('a')?.focus({ preventScroll: true });
     });
@@ -83,6 +85,33 @@ export function renderDock(box, data, dock, opts) {
 function placePop(pop, btn, position) {
   const r = btn.getBoundingClientRect();
   const host = pop.offsetParent?.getBoundingClientRect() || { left: 0, top: 0 };
+  const pw = pop.offsetWidth;
+  const ph = pop.offsetHeight;
+  let x;
+  let y;
+  if (position === 'bottom') { x = r.left + r.width / 2 - pw / 2; y = r.top - ph - 10; }
+  else if (position === 'top') { x = r.left + r.width / 2 - pw / 2; y = r.bottom + 10; }
+  else if (position === 'left') { x = r.right + 10; y = r.top + r.height / 2 - ph / 2; }
+  else { x = r.left - pw - 10; y = r.top + r.height / 2 - ph / 2; }
+  x = Math.max(8, Math.min(innerWidth - pw - 8, x));
+  y = Math.max(8, Math.min(innerHeight - ph - 8, y));
+  pop.style.left = `${x - host.left}px`;
+  pop.style.top = `${y - host.top}px`;
+}
+
+/** Janela larga: mesma largura da dock (ou altura, nas laterais), encostada nela. */
+function placeWindow(pop, bar, position) {
+  const r = bar.getBoundingClientRect();
+  const host = pop.offsetParent?.getBoundingClientRect() || { left: 0, top: 0 };
+  const vertical = position === 'left' || position === 'right';
+  if (vertical) {
+    const w = Math.min(640, innerWidth - r.width - 48);
+    pop.style.width = `${Math.max(320, w)}px`;
+    pop.style.height = `${Math.max(260, Math.min(innerHeight - 16, r.height))}px`;
+  } else {
+    pop.style.width = `${Math.max(420, Math.min(innerWidth - 16, r.width))}px`;
+    pop.style.maxHeight = `${Math.round(innerHeight * 0.6)}px`;
+  }
   const pw = pop.offsetWidth;
   const ph = pop.offsetHeight;
   let x;

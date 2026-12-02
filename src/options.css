@@ -503,3 +503,4 @@ kbd.off { color: var(--text-3); border-style: dashed; }
 
 .corner-opts { display: grid; gap: 4px; }
 .corner-opts .chk { display: flex; gap: 6px; align-items: center; }
+.hero-wx-opts { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }

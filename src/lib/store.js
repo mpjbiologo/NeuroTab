@@ -44,6 +44,10 @@ export function normalizeWidgets(list) {
 
 export { DEFAULT_AI };
 
+// O que o clima junto do relógio mostra (0.9.3.13).
+export const HERO_WX_DEFAULT = { icon: true, temp: true, minmax: false, feels: false, rain: false, humidity: false, wind: false, uv: false, sun: false, moon: false, alert: true, others: true };
+export const sanitizeHeroWx = (o) => Object.fromEntries(Object.entries(HERO_WX_DEFAULT).map(([k, v]) => [k, typeof o?.[k] === 'boolean' ? o[k] : v]));
+
 export const DEFAULT_SETTINGS = {
   // Layout
   dockPosition: 'left', // left | right | top | bottom
@@ -93,6 +97,7 @@ export const DEFAULT_SETTINGS = {
   places: [], // [{ id, name, region, lat, lon, tz }] — o primeiro é a cidade principal
   heroWeather: true, // clima junto do relógio
   heroPlaces: true, // outras cidades/fusos abaixo do relógio
+  heroWx: null, // o que o clima do relógio mostra (0.9.3.13); preenchido abaixo
   mapPlaces: [], // [{ id, name, icon, address, lat, lon }]
   mapRoutes: [], // [{ id, from: placeId | 'here', to: placeId, mode, name }]
   quoteCurrencies: 'USD-BRL,EUR-BRL,BTC-BRL',
@@ -157,6 +162,8 @@ export const DEFAULT_SETTINGS = {
 };
 
 // Aba "Mídia" das configurações: análise de imagens (e, no futuro, vídeos e áudios).
+DEFAULT_SETTINGS.heroWx = { ...HERO_WX_DEFAULT };
+
 export const DEFAULT_MEDIA = {
   save: 'ask', // ao analisar uma imagem do botão direito: 'auto' guarda na biblioteca, 'ask' pergunta, 'never' só guarda se pedir
   provider: '', // IA para imagens ('' = a mesma da aba IA); usa a chave daquele provedor
@@ -174,6 +181,7 @@ export function mergeSettings(s = {}) {
     media: { ...DEFAULT_MEDIA, ...(s.media || {}) },
     tiles: sanitizeTiles(s.tiles),
     clean: sanitizeClean(s.clean),
+    heroWx: sanitizeHeroWx(s.heroWx),
     finance: sanitizeFinancePrefs(s.finance),
     datahub: sanitizeDatahub(s.datahub),
     watch: sanitizeWatch(s.watch, s),
