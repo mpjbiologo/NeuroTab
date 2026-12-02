@@ -22,5 +22,6 @@ import mood from './mood.js';
 import network from './network.js';
 import system from './system.js';
 import finance from './finance.js';
+import pilot from './pilot.js';
 
-export const WIDGETS = Object.fromEntries([capture, focus, reminders, agenda, email, clipboard, brain, ask, weather, quotes, clock, calc, browsing, traffic, photos, imageLibrary, habits, mood, finance, network, news, shortcuts, system].map((w) => [w.id, w]));
+export const WIDGETS = Object.fromEntries([capture, focus, pilot, reminders, agenda, email, clipboard, brain, ask, weather, quotes, clock, calc, browsing, traffic, photos, imageLibrary, habits, mood, finance, network, news, shortcuts, system].map((w) => [w.id, w]));

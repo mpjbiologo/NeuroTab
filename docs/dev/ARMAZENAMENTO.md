@@ -10,6 +10,7 @@
 | | `nt_bg` | Imagem de fundo fixa (data URL) |
 | | `nt_alarms`, `nt_timer`, `nt_pomo`, `nt_stopwatch`, `nt_sound` | Relógio |
 | | `nt_habits`, `nt_focus` | Widgets Hábitos e Foco do dia |
+| | `nt_pilot` | NeuroPilot: sugestões adiadas, dispensadas e silenciadas, e um histórico mínimo (regra, ação e quando; nunca o conteúdo) |
 | | `nt_meta` | Versão do esquema (`schema`) e histórico de migrações |
 | | `nt_migration_backup` | Cópia de `nt_data`, `nt_brain` e `nt_trash` antes da última migração |
 | | `nt_update`, `nt_whatsnew`, `nt_cache_*`, `nt_wx_*` | Avisos e caches (podem ser apagados sem perda) |

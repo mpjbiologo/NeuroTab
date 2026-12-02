@@ -32,6 +32,7 @@ import { setupPhone } from './options-phone.js';
 import { setupTrash, setupLinksManager } from './options-trash.js';
 import { setupStorage } from './options-storage.js';
 import { setupDatahub } from './options-datahub.js';
+import { setupPilotOptions } from './options-pilot.js';
 import { setupKeysAndPages } from './options-keys.js';
 import { getKeys as getDataKeys, importKeys as importDataKeys, migrateBrapiToken } from './lib/datahub/keys.js';
 import { setupMenuOptions } from './options-menu.js';
@@ -78,6 +79,7 @@ async function init() {
   linksManager = setupLinksManager({ data: () => data, save: (d) => saveData(d), toast });
   setupStorage({ data: () => data });
   setupDatahub({ data: () => data, toast });
+  setupPilotOptions({ toast });
   setupKeysAndPages({ data: () => data, toast });
   setupMenuOptions({ data: () => data, toast });
   setupDonation();

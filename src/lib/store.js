@@ -5,6 +5,7 @@ import { DEFAULT_LOOK, sanitizeLook, sanitizeTheme, MAX_THEMES } from './look.js
 import { DEFAULT_TILES, sanitizeTiles, cleanIcon, SHAPES } from './tiles.js';
 import { DEFAULT_CLEAN, sanitizeClean } from './clean.js';
 import { SURFACE_DEFAULT, sanitizeSurface } from './surface.js';
+import { PILOT_DEFAULT, sanitizePilot } from './pilot.js';
 import { DEFAULT_FINANCE, sanitizeFinancePrefs } from './finance/prefs.js';
 import { DEFAULT_DATAHUB, DEFAULT_WATCH, sanitizeDatahub, sanitizeWatch } from './datahub/prefs.js';
 import { sanitizeHotkeys } from './hotkeys.js';
@@ -169,6 +170,7 @@ export const DEFAULT_SETTINGS = {
 // Aba "Mídia" das configurações: análise de imagens (e, no futuro, vídeos e áudios).
 DEFAULT_SETTINGS.heroWx = { ...HERO_WX_DEFAULT };
 DEFAULT_SETTINGS.widgetBg = { ...WIDGET_BG_DEFAULT };
+DEFAULT_SETTINGS.pilot = sanitizePilot(PILOT_DEFAULT); // NeuroPilot (0.9.4, #8)
 
 export const DEFAULT_MEDIA = {
   save: 'ask', // ao analisar uma imagem do botão direito: 'auto' guarda na biblioteca, 'ask' pergunta, 'never' só guarda se pedir
@@ -189,6 +191,7 @@ export function mergeSettings(s = {}) {
     clean: sanitizeClean(s.clean),
     heroWx: sanitizeHeroWx(s.heroWx),
     widgetBg: sanitizeWidgetBg(s.widgetBg),
+    pilot: sanitizePilot(s.pilot),
     finance: sanitizeFinancePrefs(s.finance),
     datahub: sanitizeDatahub(s.datahub),
     watch: sanitizeWatch(s.watch, s),

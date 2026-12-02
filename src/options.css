@@ -506,3 +506,5 @@ kbd.off { color: var(--text-3); border-style: dashed; }
 .hero-wx-opts { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 .row-inline { display: inline-flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .row-inline input[type=color] { width: 40px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: none; cursor: pointer; }
+.opt:has(> .pilot-rules) { grid-column: 1 / -1; }
+.pilot-rules { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); flex: 1; max-width: 720px; }
