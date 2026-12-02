@@ -69,9 +69,9 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.3.11 — Botões no canto e barra de grupos opcional:** ⚙ e 🧩 ao lado da voz, botões do canto escondíveis (inclui a foto do dia) e barra desativável.
 - ✅ **0.9.3.10 — Dock também no modo normal** e efeito de aumentar sem tremida.
 - ✅ **0.9.3.9 — Clima completo, alertas e dock:** widget Clima com 48 h, 14 dias, Sol, fases da Lua (calculadas aqui), qualidade do ar e alertas oficiais da Defesa Civil (IDAP, CAP) e do INMET; texto que se adapta ao papel de parede; dock de atalhos no Modo Clean (#87, parte 3); salvaguardas do Google Workspace (#92).
-- **0.9.4 — NeuroPilot:** sugestões proativas locais, sem IA (#8).
-- **0.9.5 — Modo Estudante:** projetos de estudo, flashcards e questionários ligados às fontes (#11), já usando a central de IA da 0.8.0.
-- **0.9.6 — Open Notebook:** adaptador opcional para uma instância própria (#10), sobre a camada de fontes da 0.9.3.
+- **0.9.4 — NeuroPilot:** sugestões proativas locais, sem IA (#8): tarefas atrasadas, prazos, contas a vencer, orçamento e itens parados, num painel "Sugestões" com aceitar, adiar e dispensar.
+- **0.9.5 — Modo Estudante** (#11): projetos de estudo, tópicos, fontes ligadas e flashcards com revisão espaçada, já usando a central de IA da 0.8.0.
+- **0.9.5.1 — Modo Estudante, parte 2:** questionários e simulados, glossário e cronograma.
 
 ### [v1.0 — Estável e completa](https://github.com/mpjbiologo/NeuroTab/milestone/6) · 1 a 2 atualizações
 - Painel de privacidade, permissões e fluxo de dados (#28). Já começou: as páginas *Permissões e sites* e *Apps externos* (0.7.11.1) são a base; falta o fluxo de dados por recurso (o que sai, para onde e quando).
@@ -79,14 +79,15 @@ Primeiro a base, depois os recursos.
 - Revisão geral: textos, acessibilidade, desempenho e documentação.
 
 ### [1.x — Depois da 1.0](https://github.com/mpjbiologo/NeuroTab/milestone/7)
-Modo Investigação (#23), mapa de conhecimento (#22), automações visuais (#24), espaços de trabalho (#25), notificações de celular (#19), diálogo entre dois modelos de IA (#21), linha do tempo e métricas (#30, #31), widgets de terceiros (#32), versão desktop (#33), perfis independentes para computadores compartilhados (#47), modo múltiplos monitores com um perfil por monitor (#65, junto com #25 e #47, que pedem a mesma base de "configurações por contexto"), conector de Open Finance para as finanças (#74), canais compartilhados com outras pessoas (#81, em espera), central de entretenimento por voz (#48) navegador para Android baseado em Chromium com atualizações pelo GitHub (#42) e Saúde da mulher com Modo feminino (#73, formato ainda em estudo).
+**NeuroTab Connect (#93)**, o app Android que liga celular e computador só pela rede local e Bluetooth: gastos e recebimentos para as Finanças, notificações e ligações na NeuroTab (absorveu a #19). Depois: cadernos de pesquisa nativos, sem servidor próprio (#10, no lugar do adaptador do Open Notebook), Modo Investigação (#23), mapa de conhecimento (#22), automações visuais (#24), espaços de trabalho (#25), diálogo entre dois modelos de IA (#21), linha do tempo e métricas (#30, #31), widgets de terceiros (#32), versão desktop (#33), perfis independentes para computadores compartilhados (#47), modo múltiplos monitores com um perfil por monitor (#65, junto com #25 e #47, que pedem a mesma base de "configurações por contexto"), conector de Open Finance para as finanças (#74), canais compartilhados com outras pessoas (#81), central de entretenimento por voz (#48) navegador para Android baseado em Chromium com atualizações pelo GitHub (#42) e Saúde da mulher com Modo feminino (#73, formato ainda em estudo).
 
 ### [2.x — Plataforma](https://github.com/mpjbiologo/NeuroTab/milestone/8)
-A NeuroTab como plataforma: construtor de widgets próprios, privados ou publicados (#72), sobre a API de extensibilidade e o catálogo da #32.
+A NeuroTab como plataforma: construtor de widgets próprios, privados ou publicados (#72), sobre a API de extensibilidade e o catálogo da #32. Conector opcional para quem já tem uma instância do Open Notebook.
 
 ## Regras do caminho
 
 - **Uma versão grande pode virar várias pequenas** se crescer demais: é melhor para quem usa e para as revisões das lojas.
 - **Permissão nova só com justificativa** pronta para as três lojas (ex.: gravar o áudio de uma aba no modo reunião).
 - **Cada atualização** passa nos testes do Chromium e do Firefox antes de ir para as lojas, e entra no [CHANGELOG](../CHANGELOG.md) (que aparece na seção Novidades do site).
+- **Chrome é a loja principal.** A Edge publica no ritmo dela; as versões seguem normalmente e ela alcança quando a análise andar.
 - A ordem dentro de cada marco pode mudar conforme o uso e as sugestões nas [Issues](https://github.com/mpjbiologo/NeuroTab/issues).
