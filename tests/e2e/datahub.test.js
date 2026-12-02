@@ -128,6 +128,8 @@ test('Data Hub: lista com fonte e horário, token, plano pago, cota e alertas', 
     await o.fill('#dhAlValue', '38');
     await o.click('#dhAlGo');
     await o.locator('[data-alert]').waitFor();
+    // espera o alerta e o "ligado" chegarem ao armazenamento (o service worker lê de lá; antes corria contra o salvamento)
+    await o.waitForFunction(async () => { const dh = (await chrome.storage.local.get('nt_data')).nt_data.settings.datahub; return dh?.alertsOn && dh.alerts?.some((a) => a.item === 'stock:PETR4' && a.armed !== false); });
     await o.evaluate(async () => {
       // o service worker não passa pela rede simulada: o valor já está no cache, como depois de o widget buscar
       await chrome.storage.local.set({ nt_cache_dh: { 'stock:PETR4': { v: { price: 38.2, pct: 1.25, cur: 'BRL', name: 'PETR4 PN', at: Date.now() }, src: 'brapi', fetchedAt: Date.now() } } });
