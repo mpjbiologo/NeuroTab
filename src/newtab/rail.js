@@ -2,6 +2,7 @@
 import { ACTIVE_KEY, saveData, uid, hostOf, normalizeUrl, faviconUrl, inspectFavicon, cssColorToHex } from '../lib/store.js';
 import { $, $$, h, toast, showCtx } from '../lib/ui.js';
 import { S, EMOJIS } from './state.js';
+import { groupIconEl, suggestIconLocal } from '../lib/group-icons.js';
 import { ctx } from './context.js';
 import { onEscape } from '../lib/window-manager.js';
 import { linkIconEl, tileEl, cleanIcon, iconOf, iconFromFile, letterOf, SHAPES } from '../lib/tiles.js';
@@ -22,7 +23,7 @@ export function renderDock() {
   for (const g of S.data.groups) {
     const n = S.data.links.filter((l) => l.groupId === g.id).length;
     const b = h('button', { class: 'rail-btn' + (g.id === panelGroup ? ' active' : ''), title: `${g.name} (${n})`, draggable: true },
-      h('span', { class: 'ico' }, g.icon),
+      h('span', { class: 'ico' }, groupIconEl(g.icon, S.data.settings.groupIconStyle)),
       horizontal && h('span', { class: 'lbl' }, g.name),
     );
     b.addEventListener('mouseenter', () => {
@@ -326,12 +327,19 @@ export function editGroup(group) {
   $('#groupDlgTitle').textContent = group ? 'Editar grupo' : 'Novo grupo';
   f.name.value = group?.name || '';
   f.icon.value = group?.icon || '📁';
-  $('#emojiPick').replaceChildren(...EMOJIS.map((em) => h('button', { type: 'button', onclick: () => { f.icon.value = em; } }, em)));
+  // o primeiro botão é o ícone que combina com o nome (muda enquanto a pessoa digita); mais coleções em Configurações → Atalhos
+  const sugBtn = h('button', { type: 'button', class: 'emoji-sug', title: 'Combina com o nome', hidden: true, onclick: () => { f.icon.value = sugBtn.dataset.em; } });
+  const paintSug = () => { const em = suggestIconLocal(f.name.value); sugBtn.hidden = !em || EMOJIS.includes(em); if (em) { sugBtn.dataset.em = em; sugBtn.textContent = em; } };
+  f.name.oninput = paintSug;
+  paintSug();
+  $('#emojiPick').replaceChildren(sugBtn, ...EMOJIS.map((em) => h('button', { type: 'button', onclick: () => { f.icon.value = em; } }, em)));
   dlg.onclose = async () => {
     if (dlg.returnValue !== 'ok') return;
     const name = f.name.value.trim();
     if (!name) return;
-    const icon = f.icon.value.trim() || '📁';
+    // grupo novo sem ícone escolhido: usa o que combina com o nome, se houver
+    const picked = f.icon.value.trim();
+    const icon = (!group && (!picked || picked === '📁') && suggestIconLocal(name)) || picked || '📁';
     if (group) Object.assign(group, { name, icon });
     else {
       const g = { id: uid(), name, icon };

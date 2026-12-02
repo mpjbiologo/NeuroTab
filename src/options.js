@@ -30,6 +30,7 @@ import { setupLook, refreshLook } from './options-look.js';
 import { setupMediaSave } from './options-media.js';
 import { setupPhone } from './options-phone.js';
 import { setupTrash, setupLinksManager } from './options-trash.js';
+import { setupGroupIcons, paintGroupIcons } from './options-groups.js';
 import { setupStorage } from './options-storage.js';
 import { setupDatahub } from './options-datahub.js';
 import { setupPilotOptions } from './options-pilot.js';
@@ -77,6 +78,7 @@ async function init() {
   setupPhone({ toast });
   setupTrash({ data: () => data, save: (d) => saveData(d), toast });
   linksManager = setupLinksManager({ data: () => data, save: (d) => saveData(d), toast });
+  setupGroupIcons({ data: () => data, save: (d) => saveData(d), toast });
   setupStorage({ data: () => data });
   setupDatahub({ data: () => data, toast });
   setupPilotOptions({ toast });
@@ -91,7 +93,7 @@ async function init() {
   startIconizer();
 
   chrome.storage.onChanged.addListener(async (c, area) => {
-    if (area === 'local' && c[DATA_KEY]) { data = await loadData(); applyLook(data.settings); paintThemePicker(); fillSettings(); showStats(); renderPlaces(); refreshLook(); repaintAi(); linksManager?.paint(); }
+    if (area === 'local' && c[DATA_KEY]) { data = await loadData(); applyLook(data.settings); paintThemePicker(); fillSettings(); showStats(); renderPlaces(); refreshLook(); repaintAi(); linksManager?.paint(); paintGroupIcons(); }
   });
 }
 

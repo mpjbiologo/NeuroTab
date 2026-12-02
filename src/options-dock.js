@@ -68,7 +68,7 @@ function paintPreview() {
   const inner = h('nav', { class: 'cl-dock' });
   box.replaceChildren(inner);
   box.dataset.pos = dock.position;
-  renderDock(inner, data, { ...dock, behavior: 'always' }, { preview: true, popHost: box, iconEl: (l) => linkIconEl(l, (x) => x.favicon || faviconUrl(x.url, 64)) });
+  renderDock(inner, data, { ...dock, behavior: 'always' }, { preview: true, popHost: box, iconStyle: data.settings.groupIconStyle, iconEl: (l) => linkIconEl(l, (x) => x.favicon || faviconUrl(x.url, 64)) });
 }
 
 export function setupDock({ getData, save }) {

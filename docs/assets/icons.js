@@ -49,7 +49,7 @@ export const ICON_TARGETS = [
   '.cr-ic', '.rmap-pin', '.pill-ic', '.sec', '.group-label', 'label.inline', '.hint-ic', '.voice-orb', '.empty', '.pillar > span', '.game-ic', '.gi', '.feat .ic',
 ].join(',');
 /** Nunca trocar dentro destes (conteúdo escolhido pela pessoa ou que precisa do emoji). */
-export const ICON_SKIP = '.rail-groups, .emoji-pick, .tile, .plink, .msg, .reply, .heard, textarea, input, select, option, [data-emoji], .no-icon, .pill, .item .tt, .item .tx';
+export const ICON_SKIP = '.rail-groups, .emoji-pick, .gicon, .gi-cell, .gi-prev, .tile, .plink, .msg, .reply, .heard, textarea, input, select, option, [data-emoji], .no-icon, .pill, .item .tt, .item .tx';
 
 /** Troca o emoji do começo de um elemento por ícone. Devolve true se trocou. */
 export function iconizeEl(el) {

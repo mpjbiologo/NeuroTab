@@ -454,6 +454,19 @@
         <div><b>Blocos por linha no widget "Atalhos"</b><small>Formato, cores e tamanho: Aparência → Estilo dos atalhos.</small></div>
         <select data-k="columns" data-num id="cols"></select>
       </div>
+      <div class="opt">
+        <div><b>Estilo dos ícones dos grupos</b><small>Vale para a barra de grupos e a dock. Sem desenho de traço para algum emoji, ele aparece como emoji.</small></div>
+        <select data-k="groupIconStyle" id="giStyle"></select>
+      </div>
+      <div class="opt-block">
+        <b>Ícones dos grupos</b><small class="muted"> Clique no ícone para escolher entre as coleções por tema (Trabalho, Estudos, Finanças, Saúde, Lazer…) ou digitar outro emoji.</small>
+        <div id="groupIcons" class="gi-list"></div>
+        <div class="row-inline">
+          <button class="btn" id="giLocal" type="button">🪄 Sugerir pelo nome</button>
+          <button class="btn" id="giAI" type="button">✨ Escolher com IA</button>
+        </div>
+        <small class="muted">Com IA (opcional): vão para a IA configurada só os nomes dos grupos e os títulos dos atalhos, nunca os endereços. Você vê a prévia antes de trocar.</small>
+      </div>
       <div class="opt-block">
         <b>Gerenciar atalhos</b><small class="muted"> Marque vários (Shift marca um intervalo) para mover de grupo ou mandar para a lixeira.</small>
         <div id="linksManage"></div>
@@ -747,6 +760,10 @@
           <option value="light">Sempre letra clara</option>
           <option value="dark">Sempre letra escura</option>
         </select>
+      </div>
+      <div class="opt">
+        <div><b>Caixas de texto que combinam com o fundo</b><small>Em widgets e barras translúcidas, os campos de texto pegam um pouco da cor do papel de parede e escolhem letra clara ou escura pelo que aparece atrás deles.</small></div>
+        <label class="sw"><input type="checkbox" data-k="fieldsAdapt"><span></span></label>
       </div>
     </section>
 
