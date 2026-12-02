@@ -182,6 +182,10 @@
         <input type="range" min="20" max="100" step="5" data-k="clean.dock.opacity" data-num>
       </div>
       <div class="opt dk-opt">
+        <div><b>Cor própria do fundo</b><small>Desligado, usa a cor dos painéis do tema. O texto fica claro ou escuro conforme a cor.</small></div>
+        <div class="row-inline"><input type="color" data-k="clean.dock.color" aria-label="Cor do fundo da dock"><label class="sw"><input type="checkbox" data-k="clean.dock.colorOn"><span></span></label></div>
+      </div>
+      <div class="opt dk-opt">
         <div><b>Borda e sombra</b></div>
         <label class="sw"><input type="checkbox" data-k="clean.dock.border"><span></span></label>
       </div>
@@ -250,6 +254,31 @@
           <option value="en">English</option>
           <option value="es">Español</option>
         </select>
+      </div>
+      <h3 class="opt-sub" id="widgetBgSub">Fundo dos widgets</h3>
+      <div class="opt">
+        <div><b>Fundo dos widgets como o da dock</b><small>Mesmas opções da dock: vidro, sólido ou sem fundo, opacidade, cor própria e borda. Desligado, vale o "Estilo dos widgets" do Editor visual.</small></div>
+        <label class="sw"><input type="checkbox" data-k="widgetBg.custom"><span></span></label>
+      </div>
+      <div class="opt wb-opt">
+        <div><b>Fundo</b></div>
+        <select data-k="widgetBg.bg"><option value="glass">Vidro (desfocado)</option><option value="solid">Sólido</option><option value="none">Sem fundo</option></select>
+      </div>
+      <div class="opt wb-opt">
+        <div><b>Opacidade do fundo</b></div>
+        <input type="range" min="20" max="100" step="5" data-k="widgetBg.opacity" data-num>
+      </div>
+      <div class="opt wb-opt">
+        <div><b>Cor própria do fundo</b><small>Desligado, usa a cor dos painéis do tema. O texto fica claro ou escuro conforme a cor.</small></div>
+        <div class="row-inline"><input type="color" data-k="widgetBg.color" aria-label="Cor do fundo dos widgets"><label class="sw"><input type="checkbox" data-k="widgetBg.colorOn"><span></span></label></div>
+      </div>
+      <div class="opt wb-opt">
+        <div><b>Borda e sombra</b></div>
+        <label class="sw"><input type="checkbox" data-k="widgetBg.border"><span></span></label>
+      </div>
+      <div class="opt wb-opt">
+        <div><b>Copiar entre dock e widgets</b><small>Deixa os dois com o mesmo visual de uma vez.</small></div>
+        <div class="row-inline"><button class="btn" id="wbFromDock" type="button">⬇ Igual à dock</button><button class="btn" id="wbToDock" type="button">⬆ Levar para a dock</button></div>
       </div>
       <p class="hint">Os widgets do centro (notas, clima, cotações…) são organizados direto na nova aba, pelo botão 🧩.</p>
       <h2 data-page="estilo-atalhos">Estilo dos atalhos</h2>

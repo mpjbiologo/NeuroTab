@@ -1346,3 +1346,19 @@ body.clean-mode .corner-stack .corner-tools { display: none; } /* no Modo Clean 
 .wx-alert-dot { animation: wx-pulse 2s ease-in-out infinite; }
 @keyframes wx-pulse { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .wx-alert-dot { animation: none; } }
+
+/* fundo dos widgets com as mesmas opções da dock (0.9.3.14); vale por cima do estilo do editor visual */
+[data-wbg] .widget { background: color-mix(in oklch, var(--wb-base, var(--surface-solid)) calc(var(--wb-alpha, .7) * 100%), transparent); }
+[data-wbg="glass"] .widget { backdrop-filter: blur(18px) saturate(1.4); }
+[data-wbg="solid"] .widget { backdrop-filter: none; }
+[data-wbg="none"] .widget { background: transparent; backdrop-filter: none; }
+[data-wbg="none"] .widget > header, [data-wbg="none"] .widget .wbody { text-shadow: 0 1px 6px var(--bg); }
+[data-wbborder="1"] .widget { border-color: var(--line); box-shadow: var(--shadow-card); }
+[data-wbborder="0"] .widget { border-color: transparent; box-shadow: none; }
+[data-wbtext] .widget {
+  color: var(--wb-text); --text: var(--wb-text); --text-2: var(--wb-text-2); --text-3: var(--wb-text-2);
+  --field: color-mix(in oklch, var(--wb-text) 7%, transparent); --border: color-mix(in oklch, var(--wb-text) 16%, transparent); --border-strong: color-mix(in oklch, var(--wb-text) 30%, transparent);
+  --tint-1: color-mix(in oklch, var(--wb-text) 5%, transparent); --tint-2: color-mix(in oklch, var(--wb-text) 9%, transparent); --tint-3: color-mix(in oklch, var(--wb-text) 14%, transparent);
+}
+[data-wbtext] .widget { --accent-text: color-mix(in oklch, var(--accent) 55%, var(--wb-text)); }
+[data-wbtext] .widget ::placeholder { color: var(--wb-text-2); opacity: .7; }

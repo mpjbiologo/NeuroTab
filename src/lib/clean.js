@@ -1,5 +1,6 @@
 // NeuroTab — Modo Clean (0.9.0, #69): tela limpa com data, relógio grande, barra do dia, busca e atalhos.
 // Parte pura (opções, horas, barra do dia), testada em tests/unit/clean.test.js.
+import { sanitizeSurface, SURFACE_DEFAULT } from './surface.js';
 
 export const CLEAN_FONTS = {
   playfair: { label: 'Playfair Display (com serifa, embutida)', css: '"Playfair NT", "Playfair Display", Georgia, serif', weight: 700 },
@@ -28,6 +29,8 @@ export const DEFAULT_DOCK = {
   opacity: 70, // 20–100 (%) do fundo da dock
   bg: 'glass', // glass | solid | none
   border: true,
+  colorOn: false, // cor própria do fundo (0.9.3.14); desligado = a do tema
+  color: '#2a3350',
   magnify: true, // aumenta o ícone sob o mouse
   labels: false, // nomes embaixo dos ícones
   open: 'fan', // fan (leque) | grid (painel) | window (janela larga, do tamanho da dock)
@@ -98,6 +101,8 @@ export function sanitizeDock(d = {}) {
     opacity: num(o.opacity, 20, 100, D.opacity),
     bg: pick(o.bg, ['glass', 'solid', 'none'], D.bg),
     border: bool(o.border, D.border),
+    colorOn: bool(o.colorOn, D.colorOn),
+    color: sanitizeSurface({ color: o.color }, { ...SURFACE_DEFAULT, color: D.color }).color,
     magnify: bool(o.magnify, D.magnify),
     labels: bool(o.labels, D.labels),
     open: pick(o.open, ['fan', 'grid', 'window'], D.open),

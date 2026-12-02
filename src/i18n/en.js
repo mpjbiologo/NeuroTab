@@ -2962,6 +2962,18 @@ export default {
     "Alerta da Defesa Civil ativo (⚠️)": "Active Civil Defense alert (⚠️)",
     "Mesmas informações nas outras cidades": "Same info for the other cities",
     "Desligado, as outras cidades mostram só o ícone e a temperatura.": "When off, the other cities show only the icon and temperature.",
+    // Fundo dos widgets como o da dock (0.9.3.14)
+    "Cor própria do fundo": "Custom background color",
+    "Desligado, usa a cor dos painéis do tema. O texto fica claro ou escuro conforme a cor.": "When off, it uses the theme's panel color. Text turns light or dark to match the color.",
+    "Cor do fundo da dock": "Dock background color",
+    "Fundo dos widgets": "Widget background",
+    "Fundo dos widgets como o da dock": "Widget background like the dock",
+    "Mesmas opções da dock: vidro, sólido ou sem fundo, opacidade, cor própria e borda. Desligado, vale o \"Estilo dos widgets\" do Editor visual.": "Same options as the dock: glass, solid or no background, opacity, custom color and border. When off, the Visual editor's \"Widget style\" applies.",
+    "Cor do fundo dos widgets": "Widget background color",
+    "Copiar entre dock e widgets": "Copy between dock and widgets",
+    "Deixa os dois com o mesmo visual de uma vez.": "Gives both the same look in one click.",
+    "⬇ Igual à dock": "⬇ Same as the dock",
+    "⬆ Levar para a dock": "⬆ Apply to the dock",
   },
   // Textos com partes variáveis: {0}, {1}… (a ordem pode mudar na tradução)
   patterns: [

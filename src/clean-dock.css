@@ -13,8 +13,8 @@
 .pos-top .dk-bar { align-items: flex-start; }
 .pos-left .dk-bar, .pos-right .dk-bar { flex-direction: column; align-items: flex-start; }
 .pos-right .dk-bar { align-items: flex-end; }
-.bg-glass .dk-bar { background: color-mix(in oklch, var(--surface-solid) calc(var(--dk-alpha, .7) * 100%), transparent); backdrop-filter: blur(18px) saturate(1.4); }
-.bg-solid .dk-bar { background: color-mix(in oklch, var(--surface-solid) calc(var(--dk-alpha, .7) * 100%), transparent); }
+.bg-glass .dk-bar { background: color-mix(in oklch, var(--dk-base, var(--surface-solid)) calc(var(--dk-alpha, .7) * 100%), transparent); backdrop-filter: blur(18px) saturate(1.4); }
+.bg-solid .dk-bar { background: color-mix(in oklch, var(--dk-base, var(--surface-solid)) calc(var(--dk-alpha, .7) * 100%), transparent); }
 .bg-none .dk-bar { background: none; }
 .bordered .dk-bar { border: 1px solid var(--border); box-shadow: var(--shadow-md, 0 8px 30px rgba(0,0,0,.25)); }
 .dk-item { position: relative; display: grid; justify-items: center; gap: 3px; border: 0; background: none; padding: 0; color: var(--text); text-decoration: none; font: inherit; cursor: pointer; transform-origin: center bottom; transform: scale(var(--dk-scale, 1)); transition: transform .12s ease; }
@@ -86,8 +86,8 @@ body.dock-top.has-sdock.sdock-top #center { padding-top: calc(52px + var(--sdock
 body.has-sdock .cl-dock.normal.pos-bottom, body.has-sdock .cl-dock.normal.pos-top { padding-right: 96px; padding-left: 96px; }
 body.has-sdock .cl-dock.normal.pos-right { bottom: calc(var(--stack-top, 90px) + 10px); }
 /* a pasta aberta usa o mesmo fundo da dock (0.9.3.13) */
-.dk-pop.bg-glass { background: color-mix(in oklch, var(--surface-solid) calc(var(--dk-alpha, .7) * 100%), transparent); backdrop-filter: blur(18px) saturate(1.4); }
-.dk-pop.bg-solid { background: color-mix(in oklch, var(--surface-solid) calc(var(--dk-alpha, .7) * 100%), transparent); backdrop-filter: none; }
+.dk-pop.bg-glass { background: color-mix(in oklch, var(--dk-base, var(--surface-solid)) calc(var(--dk-alpha, .7) * 100%), transparent); backdrop-filter: blur(18px) saturate(1.4); }
+.dk-pop.bg-solid { background: color-mix(in oklch, var(--dk-base, var(--surface-solid)) calc(var(--dk-alpha, .7) * 100%), transparent); backdrop-filter: none; }
 .dk-pop.bg-none { background: transparent; backdrop-filter: blur(14px); }
 .dk-pop:not(.bordered) { border-color: transparent; box-shadow: none; }
 .dk-pop.bg-none .dk-pop-item, .dk-pop.bg-none .dk-pop-h { text-shadow: 0 1px 6px var(--bg); }
@@ -97,3 +97,5 @@ body.has-sdock .cl-dock.normal.pos-right { bottom: calc(var(--stack-top, 90px) +
 .dk-pop.window .dk-pop-item { flex-direction: column; text-align: center; padding: 10px 6px; font-size: var(--fs-sm); }
 .dk-pop.window .dk-pop-item .dk-ic { width: 52px; height: 52px; }
 .dk-pop.window .dk-pop-item .dk-name { max-width: 100%; }
+/* cor própria: texto legível sobre ela (0.9.3.14) */
+.cl-dock[style*="--dk-text"] .dk-bar, .dk-pop[style*="--dk-text"] { color: var(--dk-text); --text: var(--dk-text); --text-2: var(--dk-text-2); --text-3: var(--dk-text-2); --tint-2: color-mix(in oklch, var(--dk-text) 9%, transparent); --border: color-mix(in oklch, var(--dk-text) 16%, transparent); }

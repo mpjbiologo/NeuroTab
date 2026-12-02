@@ -4,6 +4,8 @@ import { $, $$, h } from '../lib/ui.js';
 import { photoList, photoUrl, preload } from '../lib/photos.js';
 import { t } from '../lib/i18n.js';
 import { applyLook } from '../lib/theme.js';
+import { paintSurface } from '../lib/surface.js';
+import { sanitizeWidgetBg } from '../lib/store.js';
 import { S, heroEl, omniEl } from './state.js';
 import { dockPos, openPanel } from './rail.js';
 import { applyDockMode } from './dock-hide.js';
@@ -21,6 +23,18 @@ export function applySettings() {
   if (s.bgColor && !/^#141418$/i.test(s.bgColor)) root.setProperty('--bg-color', s.bgColor);
   else root.removeProperty('--bg-color');
   applyLook(s);
+  // fundo dos widgets com as opções da dock (0.9.3.14)
+  const wb = sanitizeWidgetBg(s.widgetBg);
+  const de = document.documentElement;
+  if (wb.custom) {
+    de.dataset.wbg = wb.bg;
+    de.dataset.wbborder = wb.border ? '1' : '0';
+    const v = paintSurface(de, wb, 'wb');
+    if ('--wb-text' in v) de.dataset.wbtext = '1'; else delete de.dataset.wbtext;
+  } else {
+    for (const k of ['wbg', 'wbborder', 'wbtext']) delete de.dataset[k];
+    paintSurface(de, { bg: 'none', colorOn: false }, 'wb');
+  }
   const b = document.body.classList;
   const pos = dockPos();
   ['left', 'right', 'top', 'bottom'].forEach((p) => b.toggle('dock-' + p, pos === p));
