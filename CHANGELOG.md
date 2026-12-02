@@ -1,12 +1,13 @@
 # Changelog
 
 ## v0.9.4.1
-**Ícones dos grupos por tema e caixas de texto que combinam com o papel de parede.**
+**Atalhos organizados por categoria, ícones dos grupos por tema e caixas de texto que combinam com o papel de parede.**
 
 - 🗂️ **Troque o ícone de cada grupo nas Configurações** (Nova aba → Atalhos → Ícones dos grupos), escolhendo entre **11 coleções por tema**: Essenciais, Trabalho, Estudos, Finanças e compras, Saúde e bem-estar, Casa e família, Lazer e mídia, Tecnologia, Viagem e lugares, Comunicação e notícias, Natureza. Também dá para buscar ou digitar qualquer emoji
 - ✏️ **Estilo dos ícones:** emoji colorido, traço (linhas finas), traço na cor de destaque ou emoji monocromático. Vale na barra de grupos e na dock
 - 🪄 **Sugerir pelo nome:** a NeuroTab propõe o ícone que combina com cada grupo, sem IA. Grupos novos já ganham o ícone que combina com o nome
 - ✨ **Escolher com IA (opcional):** vão só os nomes dos grupos e os títulos dos atalhos, nunca os endereços. Nas duas formas, você vê a prévia e escolhe o que trocar
+- 🧠 **Organizar atalhos por categoria** (Nova aba → Atalhos): cada atalho vai para o grupo da sua categoria (E-mail, Redes sociais, Trabalho, Compras, Finanças…), e os grupos que faltarem são criados com ícone. Funciona **com IA (opcional)**, que recebe só o título e o domínio de cada atalho, ou **sem IA**, pelos sites conhecidos. Antes de mudar, aparece uma prévia: você desmarca o que não quiser e pode apagar os grupos que ficarem vazios. Dá para **desfazer** depois
 - 🔍 **Caixas de texto que combinam com o fundo:** em widgets e barras translúcidas, os campos pegam um pouco da cor do papel de parede e escolhem letra clara ou escura pelo que aparece atrás deles. Em widgets quase sem fundo, o texto do widget também se ajusta. Dá para desligar em Aparência
 
 ## v0.9.4
