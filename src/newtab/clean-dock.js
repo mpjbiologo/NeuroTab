@@ -1,5 +1,6 @@
 // Dock de atalhos do Modo Clean (0.9.3.9, #87 parte 3). Usada na nova aba e na prévia das Configurações.
 // Grupos viram pastas: clique abre um leque (ou painel em grade) com os atalhos do grupo.
+import { paintSurface, surfaceVars } from '../lib/surface.js';
 import { h } from '../lib/ui.js';
 import { t } from '../lib/i18n.js';
 import { dockItems } from '../lib/clean.js';
@@ -16,7 +17,7 @@ export function renderDock(box, data, dock, opts) {
   box.className = `cl-dock${opts.normal ? ' normal' : ''} pos-${dock.position} al-${dock.align} bg-${dock.bg}${dock.border ? ' bordered' : ''}${dock.magnify ? ' magnify' : ''}${dock.labels ? ' labels' : ''}${dock.behavior !== 'always' && !opts.preview ? ` autohide${dock.behavior === 'vanish' ? ' vanish' : ''}` : ''}`;
   box.style.setProperty('--dk-size', `${dock.size}px`);
   box.style.setProperty('--dk-gap', `${dock.gap}px`);
-  box.style.setProperty('--dk-alpha', String(dock.opacity / 100));
+  paintSurface(box, dock, 'dk'); // --dk-alpha, --dk-base e texto legível sobre a cor própria
   box.setAttribute('aria-label', t('Dock de atalhos'));
   const items = dockItems(data, dock);
   const bar = h('div', { class: 'dk-bar', role: 'toolbar', 'aria-orientation': ['left', 'right'].includes(dock.position) ? 'vertical' : 'horizontal' });
@@ -44,7 +45,7 @@ export function renderDock(box, data, dock, opts) {
       closePop();
       // menu (lista/grade) ou janela larga, do tamanho da dock; o fundo segue o da dock (0.9.3.13)
       const kind = dock.open === 'window' ? 'window grid' : dock.open === 'grid' ? 'grid' : 'fan';
-      const pop = h('div', { class: `dk-pop ${kind} pos-${dock.position} bg-${dock.bg}${dock.border ? ' bordered' : ''}`, role: 'menu', 'aria-label': g.name, style: `--dk-alpha:${dock.opacity / 100}` },
+      const pop = h('div', { class: `dk-pop ${kind} pos-${dock.position} bg-${dock.bg}${dock.border ? ' bordered' : ''}`, role: 'menu', 'aria-label': g.name, style: Object.entries(surfaceVars(dock, 'dk')).map(([k, v]) => `${k}:${v}`).join(';') },
         h('div', { class: 'dk-pop-h' }, `${g.icon || '📁'} ${g.name}`, dock.open === 'window' ? h('small', { class: 'muted' }, ` · ${it.links.length}`) : ''),
         ...(it.links.length ? it.links.map((l, i) => { const a = linkBtn(l, 'dk-pop-item'); a.style.setProperty('--i', String(i)); return a; }) : [h('p', { class: 'muted small' }, t('Grupo vazio'))]));
       pop.__btn = btn;

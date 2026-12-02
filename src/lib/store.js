@@ -4,6 +4,7 @@ import { migrateIfNeeded, normalizeItems, CURRENT_SCHEMA } from './migrations.js
 import { DEFAULT_LOOK, sanitizeLook, sanitizeTheme, MAX_THEMES } from './look.js';
 import { DEFAULT_TILES, sanitizeTiles, cleanIcon, SHAPES } from './tiles.js';
 import { DEFAULT_CLEAN, sanitizeClean } from './clean.js';
+import { SURFACE_DEFAULT, sanitizeSurface } from './surface.js';
 import { DEFAULT_FINANCE, sanitizeFinancePrefs } from './finance/prefs.js';
 import { DEFAULT_DATAHUB, DEFAULT_WATCH, sanitizeDatahub, sanitizeWatch } from './datahub/prefs.js';
 import { sanitizeHotkeys } from './hotkeys.js';
@@ -47,6 +48,10 @@ export { DEFAULT_AI };
 // O que o clima junto do relógio mostra (0.9.3.13).
 export const HERO_WX_DEFAULT = { icon: true, temp: true, minmax: false, feels: false, rain: false, humidity: false, wind: false, uv: false, sun: false, moon: false, alert: true, others: true };
 export const sanitizeHeroWx = (o) => Object.fromEntries(Object.entries(HERO_WX_DEFAULT).map(([k, v]) => [k, typeof o?.[k] === 'boolean' ? o[k] : v]));
+
+// Fundo dos widgets com as mesmas opções da dock (0.9.3.14). custom desligado = o estilo do editor visual.
+export const WIDGET_BG_DEFAULT = { custom: false, ...SURFACE_DEFAULT };
+export const sanitizeWidgetBg = (o) => ({ custom: typeof o?.custom === 'boolean' ? o.custom : false, ...sanitizeSurface(o) });
 
 export const DEFAULT_SETTINGS = {
   // Layout
@@ -163,6 +168,7 @@ export const DEFAULT_SETTINGS = {
 
 // Aba "Mídia" das configurações: análise de imagens (e, no futuro, vídeos e áudios).
 DEFAULT_SETTINGS.heroWx = { ...HERO_WX_DEFAULT };
+DEFAULT_SETTINGS.widgetBg = { ...WIDGET_BG_DEFAULT };
 
 export const DEFAULT_MEDIA = {
   save: 'ask', // ao analisar uma imagem do botão direito: 'auto' guarda na biblioteca, 'ask' pergunta, 'never' só guarda se pedir
@@ -182,6 +188,7 @@ export function mergeSettings(s = {}) {
     tiles: sanitizeTiles(s.tiles),
     clean: sanitizeClean(s.clean),
     heroWx: sanitizeHeroWx(s.heroWx),
+    widgetBg: sanitizeWidgetBg(s.widgetBg),
     finance: sanitizeFinancePrefs(s.finance),
     datahub: sanitizeDatahub(s.datahub),
     watch: sanitizeWatch(s.watch, s),

@@ -504,3 +504,5 @@ kbd.off { color: var(--text-3); border-style: dashed; }
 .corner-opts { display: grid; gap: 4px; }
 .corner-opts .chk { display: flex; gap: 6px; align-items: center; }
 .hero-wx-opts { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.row-inline { display: inline-flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row-inline input[type=color] { width: 40px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: none; cursor: pointer; }

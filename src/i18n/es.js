@@ -2962,6 +2962,18 @@ export default {
     "Alerta da Defesa Civil ativo (⚠️)": "Alerta activa de la Defensa Civil (⚠️)",
     "Mesmas informações nas outras cidades": "La misma información en las otras ciudades",
     "Desligado, as outras cidades mostram só o ícone e a temperatura.": "Desactivado, las otras ciudades muestran solo el ícono y la temperatura.",
+    // Fundo dos widgets como o da dock (0.9.3.14)
+    "Cor própria do fundo": "Color propio del fondo",
+    "Desligado, usa a cor dos painéis do tema. O texto fica claro ou escuro conforme a cor.": "Desactivado, usa el color de los paneles del tema. El texto se vuelve claro u oscuro según el color.",
+    "Cor do fundo da dock": "Color del fondo del dock",
+    "Fundo dos widgets": "Fondo de los widgets",
+    "Fundo dos widgets como o da dock": "Fondo de los widgets como el del dock",
+    "Mesmas opções da dock: vidro, sólido ou sem fundo, opacidade, cor própria e borda. Desligado, vale o \"Estilo dos widgets\" do Editor visual.": "Las mismas opciones del dock: vidrio, sólido o sin fondo, opacidad, color propio y borde. Desactivado, vale el \"Estilo de los widgets\" del Editor visual.",
+    "Cor do fundo dos widgets": "Color del fondo de los widgets",
+    "Copiar entre dock e widgets": "Copiar entre dock y widgets",
+    "Deixa os dois com o mesmo visual de uma vez.": "Deja ambos con el mismo aspecto de una vez.",
+    "⬇ Igual à dock": "⬇ Igual al dock",
+    "⬆ Levar para a dock": "⬆ Llevar al dock",
   },
   patterns: [
     ["Gasto de {0} lançado em {1}.", "Gasto de {0} registrado en {1}."],

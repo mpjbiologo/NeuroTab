@@ -4,7 +4,7 @@ import { h } from './lib/ui.js';
 import { t } from './lib/i18n.js';
 import { sanitizeDock, DEFAULT_DOCK } from './lib/clean.js';
 import { linkIconEl } from './lib/tiles.js';
-import { faviconUrl } from './lib/store.js';
+import { faviconUrl, sanitizeWidgetBg } from './lib/store.js';
 import { renderDock } from './newtab/clean-dock.js';
 
 let api = null; // { getData, save }
@@ -16,10 +16,17 @@ export function ensureDock(data) {
   return data.settings.clean.dock;
 }
 
+/** Fundo dos widgets (0.9.3.14): as opções só aparecem com "como o da dock" ligado. */
+function paintWidgetBg(data) {
+  data.settings.widgetBg = sanitizeWidgetBg(data.settings.widgetBg);
+  for (const el of document.querySelectorAll('.wb-opt')) el.hidden = !data.settings.widgetBg.custom;
+}
+
 export function paintDockOptions() {
   if (!api) return;
   const data = api.getData();
   const dock = ensureDock(data);
+  paintWidgetBg(data);
   const flat = document.getElementById('dockFlat');
   if (flat) {
     flat.replaceChildren(new Option(t('Nenhum (todos como pastas)'), ''), ...data.groups.map((g) => new Option(`${g.icon || ''} ${g.name}`.trim(), g.id)));
@@ -74,6 +81,22 @@ export function setupDock({ getData, save }) {
     document.dispatchEvent(new CustomEvent('nt-refill'));
     paintDockOptions();
   });
+  // fundo dos widgets: copiar da dock e para a dock
+  const SURF = ['bg', 'opacity', 'border', 'colorOn', 'color'];
+  const copy = async (toWidgets) => {
+    const data = getData();
+    const dock = ensureDock(data);
+    const wb = sanitizeWidgetBg(data.settings.widgetBg);
+    for (const k of SURF) { if (toWidgets) wb[k] = dock[k]; else dock[k] = wb[k]; }
+    if (toWidgets) wb.custom = true;
+    data.settings.widgetBg = wb;
+    await save();
+    document.dispatchEvent(new CustomEvent('nt-refill'));
+    paintDockOptions();
+  };
+  document.getElementById('wbFromDock')?.addEventListener('click', () => copy(true));
+  document.getElementById('wbToDock')?.addEventListener('click', () => copy(false));
+  document.querySelector('[data-k="widgetBg.custom"]')?.addEventListener('change', () => setTimeout(() => paintWidgetBg(getData()), 30));
   // qualquer campo da dock muda a prévia
   for (const el of document.querySelectorAll('[data-k^="clean.dock."]')) el.addEventListener(el.type === 'range' ? 'input' : 'change', () => setTimeout(paintPreview, 30));
   paintDockOptions();

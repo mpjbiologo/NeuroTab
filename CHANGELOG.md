@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.9.3.14
+**Widgets com as mesmas opções de fundo e cor da dock.**
+
+- 🎨 **Fundo dos widgets como o da dock:** em Aparência → Layout → Fundo dos widgets, escolha vidro (desfocado), sólido ou sem fundo, a opacidade, uma cor própria e borda/sombra. Desligado, continua valendo o "Estilo dos widgets" do Editor visual
+- 🖌️ **Cor própria também na dock** (Modo Clean → Dock de atalhos). Com uma cor clara ou escura, o texto, os campos e os botões se ajustam para continuar legíveis
+- 🔁 **Copiar entre dock e widgets:** "Igual à dock" e "Levar para a dock" deixam os dois com o mesmo visual num clique
+
 ## v0.9.3.13
 **Pasta da dock com o mesmo fundo, janela larga e clima do relógio do seu jeito.**
 
