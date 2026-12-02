@@ -86,3 +86,62 @@ test('ícones dos grupos por tema e caixas de texto que reagem ao fundo (0.9.4.1
     await x.close();
   }
 });
+
+test('organizar atalhos por categoria, com prévia e desfazer (0.9.4.1)', async () => {
+  const x = await launch();
+  try {
+    const o = await x.open('src/options.html#atalhos');
+    const d = await x.storage(o, 'nt_data');
+    d.groups = [{ id: 'g1', name: 'Geral', icon: '📁' }];
+    d.links = [['Gmail', 'https://mail.google.com'], ['Instagram', 'https://instagram.com'], ['YouTube', 'https://youtube.com'], ['Blog', 'https://exemplo-pessoal.net']]
+      .map(([title, url], i) => ({ id: `l${i}`, groupId: 'g1', title, url, color: '#3366ff', favicon: '' }));
+    await x.seed(o, { nt_data: d });
+    await o.locator('#orgLocal').click();
+    await o.locator('.org-dlg .org-g').nth(2).waitFor();
+    assert.match(await o.locator('.org-dlg').textContent(), /Ficam onde estão: 1 atalho/);
+    await o.locator('.org-dlg .org-g', { hasText: 'Vídeos e música' }).locator('input').uncheck();
+    await o.locator('#orgRmEmpty').check();
+    await o.locator('.org-dlg button', { hasText: 'Organizar' }).click();
+    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.groups.length === 3);
+    const after = await x.storage(o, 'nt_data');
+    const gOf = (t) => after.groups.find((g) => g.id === after.links.find((l) => l.title === t).groupId).name;
+    assert.equal(gOf('Gmail'), 'E-mail e comunicação');
+    assert.equal(gOf('Instagram'), 'Redes sociais');
+    assert.equal(gOf('YouTube'), 'Geral', 'grupo desmarcado não muda');
+    assert.equal(gOf('Blog'), 'Geral');
+    // desfazer
+    await o.locator('#orgUndo').waitFor();
+    await o.locator('#orgUndo').click();
+    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.groups.length === 1);
+    assert.ok((await x.storage(o, 'nt_data')).links.every((l) => l.groupId === 'g1'));
+    assert.deepEqual(x.errors, []);
+  } finally {
+    await x.close();
+  }
+});
+
+test('organizar atalhos e escolher ícones com a IA (0.9.4.1)', async () => {
+  const sent = [];
+  const x = await launch({ ai: (sys, body) => {
+    if (sys.includes('organiza atalhos')) { sent.push(JSON.stringify(body)); return JSON.stringify({ grupos: [{ nome: 'Trabalho', icone: '💼', atalhos: ['l0', 'l1'] }, { nome: 'Diversão', icone: '🎮', atalhos: ['l2'] }] }); }
+    return undefined;
+  } });
+  try {
+    const o = await x.open('src/options.html#atalhos');
+    const d = await x.storage(o, 'nt_data');
+    d.settings.ai = { ...d.settings.ai, provider: 'gemini', keys: { gemini: 'chave-de-teste' }, autoEnrich: false };
+    d.groups = [{ id: 'g1', name: 'Geral', icon: '📁' }];
+    d.links = [['Gmail', 'https://mail.google.com/mail/u/0/?token=abc'], ['Drive', 'https://drive.google.com'], ['Jogo', 'https://jogo.example.com']]
+      .map(([title, url], i) => ({ id: `l${i}`, groupId: 'g1', title, url, color: '#3366ff', favicon: '' }));
+    await x.seed(o, { nt_data: d });
+    await o.locator('#orgAI').click();
+    await o.locator('.org-dlg .org-g').nth(1).waitFor();
+    await o.locator('#orgRmEmpty').check();
+    await o.locator('.org-dlg button', { hasText: 'Organizar' }).click();
+    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.groups.map((g) => g.name).join() === 'Trabalho,Diversão');
+    assert.ok(sent.length && !sent.join().includes('token=abc') && sent.join().includes('mail.google.com'), 'só o domínio vai para a IA');
+    assert.deepEqual(x.errors, []);
+  } finally {
+    await x.close();
+  }
+});
