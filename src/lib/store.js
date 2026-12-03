@@ -84,6 +84,7 @@ export const DEFAULT_SETTINGS = {
   wallText: 'auto', // texto sobre o papel de parede: auto | light (letra clara) | dark (letra escura)
   groupIconStyle: 'emoji', // desenho dos ícones dos grupos: emoji | line | accent | mono (0.9.4.1)
   fieldsAdapt: true, // caixas de texto translúcidas pegam a cor e o tom do papel de parede (0.9.4.1)
+  themeWall: false, // usar o papel de parede que vem com o tema (0.9.4.3); vale no lugar da imagem própria
   bgMode: 'image', // image | slides
   slideSource: 'local', // local | bing | nasa | all
   slideInterval: 5, // minutos

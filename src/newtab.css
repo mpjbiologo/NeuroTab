@@ -1406,3 +1406,4 @@ body.clean-mode .corner-stack .corner-tools { display: none; } /* no Modo Clean 
 @media (prefers-reduced-motion: reduce) { :is(.fx-light, .fx-dark) :is(.wbody textarea, .wbody input, #omni) { transition: none; } }
 .widget.fx-see { --tint-1: color-mix(in oklch, var(--text) 6%, transparent); --tint-2: color-mix(in oklch, var(--text) 10%, transparent); --tint-3: color-mix(in oklch, var(--text) 15%, transparent); --border: color-mix(in oklch, var(--text) 18%, transparent); --accent-text: color-mix(in oklch, var(--accent) 60%, var(--text)); }
 .emoji-pick .emoji-sug { outline: 2px solid var(--accent); outline-offset: -2px; }
+body.theme-wall #bgCredit:not(.msg) { display: none; }

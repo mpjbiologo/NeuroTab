@@ -25,7 +25,8 @@ import { PROJECT, DONATION } from './config.js';
 import { setHTML } from './lib/safe-html.js';
 import { assistantName, wakePhraseOf, phraseSuggestions } from './lib/wake-word.js';
 import { commandLang } from './lib/assistant.js';
-import { applyLook, themeOf, THEMES } from './lib/theme.js';
+import { applyLook, themeOf, THEMES, cssThemeOf } from './lib/theme.js';
+import { paletteOf } from './lib/palettes.js';
 import { setupLook, refreshLook } from './options-look.js';
 import { setupMediaSave } from './options-media.js';
 import { setupPhone } from './options-phone.js';
@@ -103,14 +104,25 @@ async function init() {
 // ---------- Tema (#51) ----------
 function setupThemePicker() {
   const box = $('#themePick');
-  box.replaceChildren(...Object.entries(THEMES).map(([id, th]) => {
-    // Cada cartão usa o próprio tema (data-theme), então a prévia mostra as cores de verdade.
-    const card = h('button', { class: 'theme-card', type: 'button', role: 'radio', 'data-theme': id, 'data-id': id, onclick: () => chooseTheme(id) },
+  const card = (id, th) => {
+    // Cada cartão usa o próprio tema (data-theme e, nos de paleta, as cores calculadas), então a prévia mostra as cores de verdade.
+    const c = h('button', { class: `theme-card${th.palette ? ' pal' : ''}`, type: 'button', role: 'radio', 'data-theme': cssThemeOf(id), 'data-id': id, onclick: () => chooseTheme(id) },
       h('span', { class: 'sw-prev', 'aria-hidden': 'true' }, h('i'), h('i'), h('b', {}, 'Salvar')),
+      th.palette ? h('span', { class: 'sw-strip', 'aria-hidden': 'true', style: { background: `linear-gradient(90deg, ${th.colors.join(', ')})` } }) : '',
       h('span', { class: 'tn' }, th.label, ' ', icon('check')),
-      h('small', {}, th.desc));
-    return card;
-  }));
+      h('small', {}, t(th.desc)));
+    if (th.palette) {
+      for (const [k, v] of Object.entries(paletteOf(id).vars)) c.style.setProperty(k, v);
+      c.style.colorScheme = th.scheme;
+    }
+    return c;
+  };
+  const section = (title, entries) => [h('h3', { class: 'theme-sec' }, t(title), h('small', { class: 'muted' }, ` · ${entries.length}`)), ...entries.map(([id, th]) => card(id, th))];
+  const pal = Object.entries(THEMES).filter(([, th]) => th.palette);
+  box.replaceChildren(
+    ...section('Clássicos', Object.entries(THEMES).filter(([, th]) => !th.palette)),
+    ...section('Paletas escuras', pal.filter(([, th]) => th.scheme === 'dark')),
+    ...section('Paletas claras', pal.filter(([, th]) => th.scheme === 'light')));
   box.addEventListener('keydown', (e) => {
     const ids = Object.keys(THEMES);
     const i = ids.indexOf(themeOf(data.settings));
@@ -136,7 +148,7 @@ async function chooseTheme(id) {
   applyLook(data.settings);
   paintThemePicker();
   await saveData(data);
-  toast(`Tema ${THEMES[id].label} aplicado`);
+  toast(`${t('Tema')} ${THEMES[id].label} ${t('aplicado')}${data.settings.themeWall ? ` · ${t('com o fundo do tema')}` : ''}`);
 }
 
 // data-k aceita caminho com ponto (ex.: "media.save").
