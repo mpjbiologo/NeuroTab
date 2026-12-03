@@ -1,4 +1,5 @@
 // NeuroTab — Assistente de voz: ouvir um comando, executar e responder (falando e na tela).
+import { reapplyLayout, undoLayout } from '../lib/layout-apply.js';
 import { hostOf } from '../lib/store.js';
 import { registerHotkey } from './keys.js';
 import { voicePage } from './pages.js';
@@ -127,6 +128,13 @@ export function voiceApi(o = {}) {
     },
     tasksText: () => tasksSummary(S.items),
     goPage: (txt) => voicePage(txt),
+    // "atualize meu layout" (0.9.4.3): refaz com as preferências guardadas, com desfazer
+    updateLayout: async () => {
+      const r = await reapplyLayout();
+      if (!r) { chrome.tabs.create({ url: chrome.runtime.getURL('src/welcome.html#quiz') }); return 'Ainda não sei suas preferências. Abri o questionário "Montar meu layout".'; }
+      toast(t('Layout atualizado com as suas preferências.'), t('Desfazer'), async () => { await undoLayout(); location.reload(); });
+      return 'Pronto, refiz o layout com as suas preferências.';
+    },
     // Finanças (#66): lança na hora e oferece desfazer.
     financeAdd: async (p) => {
       const fp = S.data.settings.finance;

@@ -203,6 +203,15 @@
       </div>
       <div class="opt"><div></div><button class="btn" type="button" id="cleanDockReset">Restaurar o padrão da dock</button></div>
       <h2 data-page="layout">Layout</h2>
+      <div class="opt-block">
+        <b>🧭 Montar meu layout</b><small class="muted"> Responda até 10 perguntas e a NeuroTab escolhe tema, fundo, widgets e atalhos para você. As respostas ficam guardadas no cérebro (nota "Minhas preferências de layout").</small>
+        <div class="row-inline">
+          <a class="btn" id="layoutQuiz" href="welcome.html#quiz">✨ Responder o questionário</a>
+          <button class="btn" id="layoutReapply" type="button">🔄 Atualizar com minhas preferências</button>
+          <button class="btn" id="layoutUndo" type="button" hidden>↩ Desfazer o último layout gerado</button>
+        </div>
+        <small class="muted" id="layoutPrefsInfo"></small>
+      </div>
       <div class="opt">
         <div><b>Posição da barra de atalhos</b><small>Os grupos ficam na barra; os atalhos abrem num painel ao passar o mouse.</small></div>
         <select data-k="dockPosition">

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { check, themes } from '../../scripts/theme-contrast.mjs';
-import { THEMES, DEFAULT_THEME, themeOf } from '../../src/lib/theme.js';
+import { THEMES, CLASSIC_THEMES, DEFAULT_THEME, themeOf } from '../../src/lib/theme.js';
 import { leadingIcon } from '../../src/lib/icons.js';
 import { ICONS, EMOJI_ICON } from '../../src/lib/icon-data.js';
 
@@ -16,7 +16,7 @@ test('os três temas passam no contraste mínimo (WCAG AA)', () => {
 
 test('cada tema define todos os tokens do padrão', () => {
   const t = themes(css);
-  assert.deepEqual(Object.keys(t).sort(), Object.keys(THEMES).sort());
+  assert.deepEqual(Object.keys(t).sort(), Object.keys(CLASSIC_THEMES).sort(), 'os clássicos estão no CSS; os de paleta são calculados (lib/palettes.js)');
   const base = Object.keys(t[DEFAULT_THEME]).sort();
   for (const [name, tokens] of Object.entries(t)) assert.deepEqual(Object.keys(tokens).sort(), base, `tema ${name}`);
   assert.equal(themeOf({ theme: 'calorosa' }), 'calorosa');

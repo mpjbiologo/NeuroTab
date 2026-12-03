@@ -128,7 +128,7 @@ export function fakeMicWav(pattern = [[1.2, 0.4], [2.5, 0]], rate = 16000) {
   return file;
 }
 
-export async function launch({ locale = 'pt-BR', viewport = { width: 1366, height: 850 }, voice = false, ai, fakeMic = null, args = [], ext = EXT, env = null } = {}) {
+export async function launch({ locale = 'pt-BR', viewport = { width: 1366, height: 850 }, voice = false, ai, fakeMic = null, args = [], ext = EXT, env = null, welcome = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'neurotab-e2e-'));
   const ctx = await chromium.launchPersistentContext(dir, {
     headless: true,
@@ -141,6 +141,9 @@ export async function launch({ locale = 'pt-BR', viewport = { width: 1366, heigh
       ...args,
       ...(fakeMic ? ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${fakeMic}`, '--autoplay-policy=no-user-gesture-required'] : [])],
   });
+  // as boas-vindas abrem sozinhas na instalação (0.9.4.3); fecha, a menos que o teste queira vê-las
+  if (!welcome) ctx.on('page', (pg) => { pg.waitForURL(/welcome\.html/, { timeout: 4000 }).then(() => pg.close()).catch(() => {}); });
+  for (const pg of ctx.pages()) if (!welcome && /welcome\.html/.test(pg.url())) await pg.close();
   if (voice) await ctx.addInitScript(FAKE_VOICE);
   const calls = await mockNetwork(ctx, { ai });
   let [sw] = ctx.serviceWorkers();

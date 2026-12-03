@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.9.4.3
+**33 temas novos com papel de parede e boas-vindas com "Montar meu layout".**
+
+- 🎨 **33 temas de paleta** (Aparência → Tema), escuros e claros, separados por seção:
+  - Sunset, Sky, Amber, Neon, Orchid, Horizon, Ember, Ultraviolet, Tangerine, Peach, Blush, Nebula
+  - Forest, Oceanic, Cyberpunk, Desert, Mint, Midnight, Lava, Cotton, Royal, Grape, Steel, Sunrise
+  - Deep Sea, Berry Smoothie, Earthy, Neon Night, Pastel Dream, Toxic, Rose Gold, Monochrome, Cyber Lime
+
+  Cada um nasce das 4 cores da paleta, com o contraste do texto e dos botões conferido. O Editor visual continua funcionando por cima
+- 🖼️ **Papel de parede do tema (opcional):** cada tema, inclusive os 3 clássicos, tem um fundo que combina com ele. Os fundos já vêm com a extensão (36 imagens, menos de 0,5 MB no total) e nada é baixado
+- 👋 **Boas-vindas na primeira vez:** uma tela que apresenta a NeuroTab e oferece **"Montar meu layout"**, com 10 perguntas de marcar:
+  - usos e visual
+  - cor e fundo
+  - quanto mostrar e o que fica no topo
+  - atalhos, IA, sugestões e espaçamento
+
+  A página já mostra o tema enquanto você escolhe. No fim, **✨ Gerar meu layout** define tema, fundo, widgets, topo, atalhos e NeuroPilot, com **desfazer**
+- 🧠 **Preferências no cérebro:** as respostas ficam na nota "Minhas preferências de layout". Em Aparência → Layout dá para responder de novo ou **🔄 atualizar com as preferências guardadas**, e por voz basta dizer **"atualize meu layout"**
+
 ## v0.9.4.2
 **Importar favoritos do navegador, restaurar ao original e ajustes nas Configurações.**
 

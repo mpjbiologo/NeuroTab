@@ -36,6 +36,7 @@ import { setupStorage } from './options-storage.js';
 import { setupDatahub } from './options-datahub.js';
 import { setupPilotOptions } from './options-pilot.js';
 import { setupReset } from './options-reset.js';
+import { setupLayoutQuiz } from './options-layout.js';
 import { setupKeysAndPages } from './options-keys.js';
 import { getKeys as getDataKeys, importKeys as importDataKeys, migrateBrapiToken } from './lib/datahub/keys.js';
 import { setupMenuOptions } from './options-menu.js';
@@ -85,6 +86,7 @@ async function init() {
   setupDatahub({ data: () => data, toast });
   setupPilotOptions({ toast });
   setupReset({ data: () => data, save: (d) => saveData(d), toast });
+  const layoutQuiz = setupLayoutQuiz({ data: () => data, reload: async () => { data = await loadData(); fillSettings(); }, toast });
   setupKeysAndPages({ data: () => data, toast });
   setupMenuOptions({ data: () => data, toast });
   setupDonation();
@@ -96,7 +98,7 @@ async function init() {
   startIconizer();
 
   chrome.storage.onChanged.addListener(async (c, area) => {
-    if (area === 'local' && c[DATA_KEY]) { data = await loadData(); applyLook(data.settings); paintThemePicker(); fillSettings(); showStats(); renderPlaces(); refreshLook(); repaintAi(); linksManager?.paint(); paintGroupIcons(); }
+    if (area === 'local' && c[DATA_KEY]) { data = await loadData(); applyLook(data.settings); paintThemePicker(); fillSettings(); showStats(); renderPlaces(); refreshLook(); repaintAi(); linksManager?.paint(); paintGroupIcons(); layoutQuiz?.paint(); }
   });
 }
 
