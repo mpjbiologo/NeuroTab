@@ -149,8 +149,8 @@ footer {
 
 /* ---------- Aparência (#51): escolha do tema ---------- */
 .theme-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--sp-3); padding: 4px 0 12px; }
-.theme-card { position: relative; display: grid; gap: 8px; padding: 12px; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--tint-1); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
-.theme-card:hover { background: var(--tint-2); }
+.theme-card { position: relative; display: grid; gap: 8px; padding: 12px; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--bg); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.theme-card:hover { filter: brightness(1.08); }
 .theme-card[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .theme-card:focus-visible { outline: none; box-shadow: var(--ring); }
 .theme-card .sw-prev { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 74px; padding: 8px; border-radius: var(--radius-md); background: var(--bg); border: 1px solid var(--border); }
@@ -540,3 +540,7 @@ dialog.gi-dlg input[type=search] { padding: 8px 10px; border-radius: 8px; border
 .imp-dlg form { display: grid; gap: 8px; }
 .opt-sub.flash { animation: opt-flash 1.6s ease-out; border-radius: 6px; }
 @keyframes opt-flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); } 100% { background: transparent; box-shadow: none; } }
+/* Temas de paleta (0.9.4.3) */
+.theme-sec { grid-column: 1 / -1; margin: 10px 0 0; font-size: var(--fs-md); }
+.theme-card .sw-strip { display: block; height: 8px; border-radius: 999px; }
+.theme-card.pal small { color: var(--text-2); }

@@ -45,6 +45,10 @@
       <h2 data-page="tema">Tema</h2>
       <p class="hint">O tema vale para a nova aba, estas configurações e o botão da extensão.</p>
       <p class="hint look-note" id="lookNote" hidden>Você tem ajustes do Editor visual por cima do tema. <a href="#editor">Abrir o editor</a> · <button type="button" class="linkish" id="lookClear">Usar o tema puro</button></p>
+      <div class="opt">
+        <div><b>Usar o papel de parede do tema</b><small>Cada tema tem um fundo que combina com ele e já vem com a extensão (nada é baixado). Vale no lugar da sua imagem; os slides continuam como estão.</small></div>
+        <label class="sw"><input type="checkbox" data-k="themeWall"><span></span></label>
+      </div>
       <div class="theme-pick" id="themePick" role="radiogroup" aria-label="Tema"></div>
       <h2 data-page="clean">Modo Clean</h2>
       <p class="hint">Uma tela limpa: data, relógio grande, a barra do dia, a pesquisa e os atalhos. Widgets e barras ficam escondidos (nada se perde: desligue para voltar como estava). Atalho na nova aba: <kbd>Alt+Z</kbd> (muda em Sistema → Teclado).</p>
@@ -199,6 +203,15 @@
       </div>
       <div class="opt"><div></div><button class="btn" type="button" id="cleanDockReset">Restaurar o padrão da dock</button></div>
       <h2 data-page="layout">Layout</h2>
+      <div class="opt-block">
+        <b>🧭 Montar meu layout</b><small class="muted"> Responda até 10 perguntas e a NeuroTab escolhe tema, fundo, widgets e atalhos para você. As respostas ficam guardadas no cérebro (nota "Minhas preferências de layout").</small>
+        <div class="row-inline">
+          <a class="btn" id="layoutQuiz" href="welcome.html#quiz">✨ Responder o questionário</a>
+          <button class="btn" id="layoutReapply" type="button">🔄 Atualizar com minhas preferências</button>
+          <button class="btn" id="layoutUndo" type="button" hidden>↩ Desfazer o último layout gerado</button>
+        </div>
+        <small class="muted" id="layoutPrefsInfo"></small>
+      </div>
       <div class="opt">
         <div><b>Posição da barra de atalhos</b><small>Os grupos ficam na barra; os atalhos abrem num painel ao passar o mouse.</small></div>
         <select data-k="dockPosition">

@@ -7,7 +7,7 @@ try {
   if (location.hash === '#reset-tema') localStorage.removeItem('nt_look');
   const look = JSON.parse(localStorage.getItem('nt_look') || 'null');
   if (look && look.vars && typeof look.vars === 'object') {
-    for (const [k, v] of Object.entries(look.vars)) if (/^--[\w-]+$/.test(k) && typeof v === 'string') root.style.setProperty(k, v);
+    for (const [k, v] of Object.entries(look.vars)) if (/^(--[\w-]+|color-scheme)$/.test(k) && typeof v === 'string') root.style.setProperty(k, v);
     if (typeof look.wstyle === 'string') root.dataset.wstyle = look.wstyle;
   }
 } catch { /* sem localStorage: fica o padrão */ }

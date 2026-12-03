@@ -13,6 +13,9 @@ import { parseMoneyPhrase } from './finance/phrases.js';
 // Finanças (#66): "quanto gastei este mês?", "minhas finanças".
 const FIN_ASK = /^(quanto (eu )?(ja )?(gastei|recebi)|meus gastos|minhas financas|como (estao|andam) (minhas|as) financas|resumo (das|de) financas|how much (did|have) i (spend|spent)|my (spending|finances)|cuanto (he )?gaste|mis (gastos|finanzas))\b/;
 
+// "Montar meu layout" (0.9.4.3): "atualize meu layout", "refaça o layout com minhas preferências"
+export const LAYOUT_CMD = /^(atualiz[ae]r?|refaz(er)?|refaca|monta(r)?|gera(r)?|aplica(r)?|update|rebuild|redo|actualiza(r)?|rehace(r)?)\s+(o\s+|meu\s+|my\s+|the\s+|mi\s+|el\s+)?(layout|diseno|visual)\b/;
+
 const strip = (s, re) => s.replace(re, '').trim();
 // Pesquisa na web: pelo buscador padrão do navegador quando a tela oferece (api.search); senão, por endereço.
 const webSearch = (api, q) => (api.search ? api.search(q) : api.open(api.searchUrl(q)));
@@ -237,6 +240,8 @@ export async function runCommand(raw, api, lang = 'pt', opts = {}) {
     await api.capture({ type: L.idea.test(t) ? 'idea' : 'note', text: content, source: 'voice' });
     return { reply: 'Anotado.' };
   }
+
+  if (api.updateLayout && LAYOUT_CMD.test(t)) return { reply: await api.updateLayout() };
 
   // Páginas de widgets (#75): "ir para a página Trabalho", "próxima página", "página 2"
   if (api.goPage && /^(ir para a |vai para a |abrir a |abre a |mostrar a |go to |ir a la |next |previous )?(proxima |seguinte |anterior )?(pagina|page|pagina)\b/.test(t)) return { reply: await api.goPage(t) };

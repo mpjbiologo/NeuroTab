@@ -72,6 +72,7 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.4 — NeuroPilot** (#8): sugestões locais, sem IA (tarefas atrasadas, prazos, contas a vencer, orçamento e itens parados), no widget "Sugestões", com origem e motivo, abrir, adiar, dispensar e "não sugerir mais", selo no 🧩 e aviso diário opcional do urgente.
 - ✅ **0.9.4.1 — Atalhos por categoria, ícones dos grupos e caixas de texto:** organizar atalhos em grupos por categoria (com IA ou pelos sites conhecidos, com prévia e desfazer), coleções de ícones por tema, quatro estilos de desenho, sugestão pelo nome ou por IA, e campos de texto que combinam com o papel de parede.
 - ✅ **0.9.4.2 — Favoritos e restaurar:** importar favoritos do navegador (por categoria com IA, pelos sites conhecidos, pelas pastas ou num grupo próprio, com desfazer), restaurar ao original e ajustes no menu das Configurações.
+- ✅ **0.9.4.3 — Temas e boas-vindas:** 33 temas de paleta com papel de parede que vem com a extensão, tela de boas-vindas e "Montar meu layout" (10 perguntas, layout automático, preferências no cérebro e comando de voz).
 - **0.9.5 — Modo Estudante** (#11): projetos de estudo, tópicos, fontes ligadas e flashcards com revisão espaçada, já usando a central de IA da 0.8.0.
 - **0.9.5.1 — Modo Estudante, parte 2:** questionários e simulados, glossário e cronograma.
 

@@ -26,7 +26,8 @@ test('tema escolhido nas Opções vale na nova aba (e já na próxima abertura, 
     await o.focus('.theme-card[data-id="calorosa"]');
     await o.keyboard.press('ArrowRight');
     await o.waitForTimeout(300);
-    assert.equal((await x.storage(o, 'nt_data')).settings.theme, 'futurista');
+    assert.equal((await x.storage(o, 'nt_data')).settings.theme, 'sunset', 'depois dos clássicos vêm os temas de paleta');
+    assert.deepEqual(await o.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.dataset.palette]), ['futurista', 'sunset']);
     assert.deepEqual(x.errors, []);
   } finally {
     await x.close();

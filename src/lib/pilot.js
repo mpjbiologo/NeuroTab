@@ -108,7 +108,7 @@ export function computeSuggestions({ items = [], fin = null, now = Date.now(), p
 
   if (on('stale')) {
     const lim = p.staleDays * D;
-    items.filter((it) => ['note', 'idea', 'source'].includes(it.type) && !it.done && now - (it.updatedAt || it.createdAt || now) > lim && now - (it.createdAt || now) < lim * 4)
+    items.filter((it) => ['note', 'idea', 'source'].includes(it.type) && !it.done && it.id !== 'pref-layout' && now - (it.updatedAt || it.createdAt || now) > lim && now - (it.createdAt || now) < lim * 4)
       .sort((a, b) => Number(b.pinned) - Number(a.pinned) || (a.updatedAt || a.createdAt) - (b.updatedAt || b.createdAt)).slice(0, MAX_PER_RULE.stale)
       .forEach((it) => {
         out.push({ key: `stale:${it.id}:${it.updatedAt || it.createdAt}`, rule: 'stale', icon: it.type === 'idea' ? '💡' : it.type === 'source' ? '📚' : '📝', title: title(it), why: `Sem mexer há ${span(it.updatedAt || it.createdAt, now)}. Revisitar, concluir ou arquivar?`, from: 'Meu cérebro', urgency: 1, target: { kind: 'item', id: it.id }, at: it.updatedAt || it.createdAt });

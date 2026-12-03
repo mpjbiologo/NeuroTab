@@ -1,6 +1,6 @@
 // NeuroTab — configurações de aparência: barra que se esconde (#64), estilo dos atalhos (#59) e editor visual (#58).
 import { h } from './lib/ui.js';
-import { THEMES, DEFAULT_THEME, applyLook, paintLook, themeOf } from './lib/theme.js';
+import { THEMES, DEFAULT_THEME, applyLook, paintLook, themeOf, cssThemeOf } from './lib/theme.js';
 import {
   COLOR_KEYS, DEFAULT_LOOK, PALETTES, SHADOWS, DENSITIES, WIDGET_STYLES, MAX_THEMES,
   sanitizeLook, isDefaultLook, lookWarnings, rgbToHex, themeFile, parseThemeFile, sanitizeTheme,
@@ -298,8 +298,9 @@ function paintEditor() {
   draft.look = sanitizeLook(draft.look);
   const L = draft.look;
   const pv = $('#edPreview');
-  pv.dataset.theme = draft.base;
-  const vars = paintLook(pv, L);
+  pv.dataset.theme = cssThemeOf(draft.base);
+  pv.style.colorScheme = THEMES[draft.base]?.scheme === 'light' ? 'light' : '';
+  const vars = paintLook(pv, L, draft.base);
   pv.style.setProperty('--dens', vars['--dens'] || '1'); // não herda a densidade salva da página
   $('#edBase').value = draft.base;
   for (const k of COLOR_KEYS) {

@@ -3,7 +3,8 @@ import { withKey } from './keys.js';
 import { $, $$, h } from '../lib/ui.js';
 import { photoList, photoUrl, preload } from '../lib/photos.js';
 import { t } from '../lib/i18n.js';
-import { applyLook } from '../lib/theme.js';
+import { applyLook, themeOf } from '../lib/theme.js';
+import { themeWallPath } from '../lib/palettes.js';
 import { paintSurface } from '../lib/surface.js';
 import { sanitizeWidgetBg } from '../lib/store.js';
 import { S, heroEl, omniEl } from './state.js';
@@ -56,7 +57,10 @@ export function applySettings() {
 export function applyBackground() {
   const s = S.data.settings;
   const slides = s.bgEnabled && s.bgMode === 'slides';
-  const want = !slides && S.bgCache && s.bgEnabled ? S.bgCache : null;
+  // fundo do tema (0.9.4.3): vem com a extensão e vale no lugar da imagem própria
+  const themeWall = !slides && s.bgEnabled && s.themeWall ? chrome.runtime.getURL(themeWallPath(themeOf(s))) : null;
+  const want = themeWall || (!slides && S.bgCache && s.bgEnabled ? S.bgCache : null);
+  document.body.classList.toggle('theme-wall', !!themeWall);
   if (want !== applyBackground.last) {
     applyBackground.last = want;
     $('#bg').style.backgroundImage = want ? `url("${want}")` : 'none';

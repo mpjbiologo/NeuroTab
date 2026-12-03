@@ -6,6 +6,7 @@ import { DEFAULT_TILES, sanitizeTiles, cleanIcon, SHAPES } from './tiles.js';
 import { DEFAULT_CLEAN, sanitizeClean } from './clean.js';
 import { SURFACE_DEFAULT, sanitizeSurface } from './surface.js';
 import { PILOT_DEFAULT, sanitizePilot } from './pilot.js';
+import { sanitizeAnswers } from './onboarding.js';
 import { DEFAULT_FINANCE, sanitizeFinancePrefs } from './finance/prefs.js';
 import { DEFAULT_DATAHUB, DEFAULT_WATCH, sanitizeDatahub, sanitizeWatch } from './datahub/prefs.js';
 import { sanitizeHotkeys } from './hotkeys.js';
@@ -84,6 +85,8 @@ export const DEFAULT_SETTINGS = {
   wallText: 'auto', // texto sobre o papel de parede: auto | light (letra clara) | dark (letra escura)
   groupIconStyle: 'emoji', // desenho dos ícones dos grupos: emoji | line | accent | mono (0.9.4.1)
   fieldsAdapt: true, // caixas de texto translúcidas pegam a cor e o tom do papel de parede (0.9.4.1)
+  layoutPrefs: null, // respostas do "Montar meu layout" (0.9.4.3): { answers, at }
+  themeWall: false, // usar o papel de parede que vem com o tema (0.9.4.3); vale no lugar da imagem própria
   bgMode: 'image', // image | slides
   slideSource: 'local', // local | bing | nasa | all
   slideInterval: 5, // minutos
@@ -194,6 +197,8 @@ export function mergeSettings(s = {}) {
     heroWx: sanitizeHeroWx(s.heroWx),
     widgetBg: sanitizeWidgetBg(s.widgetBg),
     pilot: sanitizePilot(s.pilot),
+    layoutPrefs: s.layoutPrefs?.answers ? { answers: sanitizeAnswers(s.layoutPrefs.answers), at: Number(s.layoutPrefs.at) || 0 } : null,
+    themeWall: s.themeWall === true,
     groupIconStyle: ['emoji', 'line', 'accent', 'mono'].includes(s.groupIconStyle) ? s.groupIconStyle : 'emoji',
     finance: sanitizeFinancePrefs(s.finance),
     datahub: sanitizeDatahub(s.datahub),

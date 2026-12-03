@@ -1093,6 +1093,10 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   migrateShareLanOnly().catch(() => {}).then(() => syncShareAlarm()).catch(() => {});
   syncMailAlarm().catch(() => {});
   syncNetAlarm().catch(() => {});
+  // primeira vez: boas-vindas e "Montar meu layout" (0.9.4.3)
+  if (details.reason === 'install' && !(await chrome.storage.local.get('nt_onboarded')).nt_onboarded) {
+    chrome.tabs.create({ url: chrome.runtime.getURL('src/welcome.html') }).catch(() => {});
+  }
   if (details.reason === 'update') {
     await chrome.storage.local.set({ [WHATSNEW_KEY]: chrome.runtime.getManifest().version });
     await chrome.action.setBadgeText({ text: '' });
