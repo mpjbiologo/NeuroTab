@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.9.5
+**Modo Estudante: estude com projetos, flashcards, questões, simulados, glossário, mapa mental e cronograma, com ou sem IA.**
+
+- 🎓 **Página do Modo Estudante** (Configurações → Nova aba → Modo Estudante, ou o widget novo): projetos (com ícone e data da prova) e tópicos numa barra lateral, com uma visão geral do dia
+- 📎 **Fontes ligadas:** cada tópico liga notas, páginas e fontes do cérebro. Elas abrem ali mesmo e alimentam a IA quando você pede
+- 📝 **Resumo e anotações** por tópico, salvos sozinhos. Linhas "pergunta :: resposta" viram flashcards com um clique
+- 🃏 **Flashcards com revisão espaçada (SM-2):** adicionar um por um ou vários de uma vez (colados de planilha também), editar, pausar. A revisão mostra a frente, a resposta e quando cada botão (Errei, Difícil, Bom, Fácil) vai trazer o card de volta. Teclado: espaço e 1 a 4. O que você errou volta no fim da fila do dia
+- ❓ **Questionários** com múltipla escolha, verdadeiro ou falso e questões abertas, explicação depois de responder e histórico de resultados
+- 📝 **Simulado:** sorteia questões dos tópicos escolhidos (e, se quiser, dos flashcards). As abertas são corrigidas por palavras-chave, por você ("Acertei"/"Errei") ou pela IA
+- 📖 **Glossário** por tópico, que vira flashcards com um clique
+- 🗺️ **Mapa mental** desenhado a partir de um esboço com recuo, com download em SVG
+- 📈 **Progresso e cronograma:** dias seguidos, meta de cards por dia, cards aprendidos, acertos dos últimos 30 dias, média dos simulados, gráfico de 14 dias e progresso por tópico. O cronograma recebe itens à mão ou é montado sozinho até a data da prova
+- ✨ **IA opcional, sempre com a fonte:** gera cards, questões, glossário e mapa a partir das fontes ligadas. Cada item mostra de qual fonte veio e aparece com ⚠️ quando a fonte não sustenta bem. O **tutor** faz uma pergunta por vez, corrige a sua resposta e explica, e a pergunta pode virar card. Sem IA, a prática usa os seus próprios cards e questões
+- 🎓 **Widget "Estudar hoje":** cards para revisar, meta do dia, dias seguidos, próxima prova e o item do cronograma de hoje
+- 🧭 **NeuroPilot:** nova regra de estudos (revisões do dia, cronograma atrasado e prova chegando), que pode ser desligada
+- 🗣️ **Voz:** "abrir o modo estudante", "revisar os flashcards", "fazer um simulado"
+- 💾 **Backup:** os estudos entram no backup e voltam na importação (substituir ou juntar, sem duplicar)
+- 🌐 Tudo em português, inglês e espanhol
+
 ## v0.9.4.3
 **33 temas novos com papel de parede e boas-vindas com "Montar meu layout".**
 

@@ -72,7 +72,7 @@ export const themeFor = (a) => THEME_BY[a.mood]?.[a.color] || 'futurista';
 // usos → widgets (na ordem de importância)
 const WIDGETS_BY = {
   work: ['pilot', 'reminders', 'agenda', 'email', 'focus'],
-  study: ['capture', 'focus', 'brain', 'ask', 'calc'],
+  study: ['study', 'capture', 'focus', 'brain', 'ask'],
   money: ['finance', 'quotes', 'calc'],
   plan: ['pilot', 'reminders', 'capture', 'agenda', 'habits'],
   news: ['news', 'weather', 'photos'],

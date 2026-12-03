@@ -1407,3 +1407,13 @@ body.clean-mode .corner-stack .corner-tools { display: none; } /* no Modo Clean 
 .widget.fx-see { --tint-1: color-mix(in oklch, var(--text) 6%, transparent); --tint-2: color-mix(in oklch, var(--text) 10%, transparent); --tint-3: color-mix(in oklch, var(--text) 15%, transparent); --border: color-mix(in oklch, var(--text) 18%, transparent); --accent-text: color-mix(in oklch, var(--accent) 60%, var(--text)); }
 .emoji-pick .emoji-sug { outline: 2px solid var(--accent); outline-offset: -2px; }
 body.theme-wall #bgCredit:not(.msg) { display: none; }
+
+/* Widget Estudar hoje (0.9.5) */
+.study-w { display: grid; gap: 10px; }
+.study-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.study-kpis > div { display: grid; padding: 8px 4px; border-radius: var(--radius-sm); background: var(--field); }
+.study-kpis b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.study-kpis small { color: var(--text-3); font-size: var(--fs-xs); }
+.study-w .bar { height: 6px; border-radius: 999px; background: var(--tint-2); overflow: hidden; }
+.study-w .bar > i { display: block; height: 100%; background: var(--accent); }
+.study-w .row { display: flex; gap: 6px; flex-wrap: wrap; }

@@ -105,3 +105,18 @@ test('adiar, dispensar e "não sugerir mais isso"', () => {
   assert.deepEqual(sanitizeState({ snoozed: { k: 'x' }, history: [{ foo: 1 }] }), { ...emptyState() });
   assert.deepEqual(urgentOnes(all).map((x) => x.target.id).sort(), ['a', 'b']);
 });
+
+test('Modo Estudante no NeuroPilot: revisões, cronograma atrasado e prova chegando (0.9.5)', () => {
+  const day = (n) => { const d = new Date(NOW + n * D); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const study = {
+    cards: [{ id: 'c1', due: day(0), suspended: false }, { id: 'c2', due: day(-5), suspended: false }, { id: 'c3', due: day(2), suspended: false }],
+    schedule: [{ id: 's1', date: day(-1), title: 'Estudar: Enzimas', topicId: 't1', done: false }, { id: 's2', date: day(-1), title: 'feito', done: true }],
+    projects: [{ id: 'p1', name: 'Bioquímica', examDate: day(2) }, { id: 'p2', name: 'Longe', examDate: day(30) }],
+  };
+  const s = computeSuggestions({ study, now: NOW }).filter((x) => x.rule === 'study');
+  assert.equal(s.find((x) => x.target.id === 'revisar').title, '2 cards para revisar');
+  assert.equal(s.find((x) => x.target.id === 'revisar').urgency, 2, 'atrasado há mais de 3 dias');
+  assert.equal(s.filter((x) => x.icon === '🗓️').length, 1);
+  assert.equal(s.filter((x) => x.icon === '📅').map((x) => x.title).join(), 'Prova: Bioquímica');
+  assert.equal(computeSuggestions({ study, now: NOW, prefs: { rules: { study: false } } }).some((x) => x.rule === 'study'), false);
+});

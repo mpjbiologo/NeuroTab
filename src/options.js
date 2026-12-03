@@ -37,6 +37,8 @@ import { setupDatahub } from './options-datahub.js';
 import { setupPilotOptions } from './options-pilot.js';
 import { setupReset } from './options-reset.js';
 import { setupLayoutQuiz } from './options-layout.js';
+import { loadStudy, saveStudy } from './lib/study/store.js';
+import { sanitizeStudy, mergeStudy } from './lib/study/model.js';
 import { setupKeysAndPages } from './options-keys.js';
 import { getKeys as getDataKeys, importKeys as importDataKeys, migrateBrapiToken } from './lib/datahub/keys.js';
 import { setupMenuOptions } from './options-menu.js';
@@ -518,6 +520,7 @@ function setupBackup() {
         data.settings.ai = { ...data.settings.ai, keys: secrets.ai.keys };
         data.settings.brapiToken = data.settings.brapiToken || secrets.brapiToken;
         if (parsed.brain.length) await saveItems(parsed.brain);
+        if (parsed.study) await saveStudy(parsed.study);
       } else {
         const map = {};
         for (const g of parsed.data.groups) {
@@ -532,6 +535,7 @@ function setupBackup() {
           const ids = new Set(items.map((i) => i.id));
           await saveItems([...items, ...parsed.brain.filter((i) => !ids.has(i.id))].sort((a, b) => b.createdAt - a.createdAt));
         }
+        if (parsed.study) await saveStudy(mergeStudy(await loadStudy(), sanitizeStudy(parsed.study)));
       }
       let nKeys = imported ? applySecrets(data.settings, imported, mode === 'replace') : 0;
       if (imported) nKeys += await importDataKeys(imported.dataKeys, mode === 'replace');
@@ -577,7 +581,7 @@ function setupBackup() {
         }
       }
     }
-    const blob = new Blob([JSON.stringify(toBackup(data, await loadBg(), await loadItems(), secrets))], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(toBackup(data, await loadBg(), await loadItems(), secrets, { study: await loadStudy() }))], { type: 'application/json' });
     download(blob, `neurotab-backup-${today()}${secrets ? '-com-chaves' : ''}.json`);
     $('#bkPwd').value = $('#bkPwd2').value = '';
   });

@@ -128,6 +128,7 @@ export function voiceApi(o = {}) {
     },
     tasksText: () => tasksSummary(S.items),
     goPage: (txt) => voicePage(txt),
+    openStudy: (hash) => { chrome.tabs.create({ url: chrome.runtime.getURL(`src/study.html${hash ? `#${hash}` : ''}`) }); return hash === 'revisar' ? 'Abrindo a revisão de hoje.' : hash === 'simulado' ? 'Abrindo o simulado.' : 'Abrindo o Modo Estudante.'; },
     // "atualize meu layout" (0.9.4.3): refaz com as preferências guardadas, com desfazer
     updateLayout: async () => {
       const r = await reapplyLayout();

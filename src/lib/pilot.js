@@ -19,11 +19,12 @@ export const RULES = {
   budget: { icon: '📊', label: 'Orçamento perto do limite' },
   noTime: { icon: '🕓', label: 'Tarefas sem data' },
   stale: { icon: '🗂️', label: 'Notas, ideias e fontes paradas' },
+  study: { icon: '🎓', label: 'Estudos: revisões, cronograma e provas' },
 };
 
 export const PILOT_DEFAULT = {
   on: true,
-  rules: { overdue: true, due: true, bills: true, budget: true, noTime: true, stale: true },
+  rules: { overdue: true, due: true, bills: true, budget: true, noTime: true, stale: true, study: true },
   dueHours: 24, // avisa de um prazo a partir de quantas horas antes (24 = "1 dia antes e no dia")
   staleDays: 30, // nota/ideia/fonte sem mexer há quantos dias
   notify: false, // notificação do sistema para o urgente (uma por dia)
@@ -83,7 +84,7 @@ export function span(ms, now) {
  * `key` muda quando o motivo muda (ex.: o prazo foi trocado), para a sugestão voltar.
  * target: { kind: 'item', id } | { kind: 'bill', id, key } | { kind: 'budget', cat }
  */
-export function computeSuggestions({ items = [], fin = null, now = Date.now(), prefs = PILOT_DEFAULT, money = {} } = {}) {
+export function computeSuggestions({ items = [], fin = null, study = null, now = Date.now(), prefs = PILOT_DEFAULT, money = {} } = {}) {
   const p = sanitizePilot(prefs);
   if (!p.on) return [];
   const out = [];
@@ -132,11 +133,29 @@ export function computeSuggestions({ items = [], fin = null, now = Date.now(), p
       }
     }
   }
+  // Modo Estudante (0.9.5): revisões do dia, cronograma atrasado e prova chegando
+  if (study && on('study')) {
+    const day = studyDay(now);
+    const due = study.cards.filter((c) => !c.suspended && c.due <= day);
+    if (due.length) {
+      const late = due.some((c) => c.due < studyDay(now - 3 * D));
+      out.push({ key: `study:due:${day}`, rule: 'study', icon: '🃏', title: `${due.length} cards para revisar`, why: late ? 'Há cards atrasados há mais de 3 dias. Revisar hoje evita esquecer.' : 'Revisão espaçada: revisar no dia certo fixa a memória.', from: 'Modo Estudante', urgency: late ? 2 : 1, target: { kind: 'study', id: 'revisar' }, at: now });
+    }
+    for (const s of study.schedule.filter((x) => !x.done && x.date < day).slice(0, 3)) {
+      out.push({ key: `study:plan:${s.id}`, rule: 'study', icon: '🗓️', title: s.title, why: 'Ficou para trás no cronograma de estudos.', from: 'Modo Estudante', urgency: 1, target: { kind: 'study', id: s.topicId ? `t=${s.topicId}/cards` : 'progresso' }, at: Date.parse(`${s.date}T12:00:00`) });
+    }
+    for (const p of study.projects.filter((x) => x.examDate && x.examDate >= day)) {
+      const left = Math.round((Date.parse(`${p.examDate}T12:00:00`) - Date.parse(`${day}T12:00:00`)) / D);
+      if (left <= 7) out.push({ key: `study:exam:${p.id}:${p.examDate}`, rule: 'study', icon: '📅', title: `Prova: ${p.name}`, why: left === 0 ? 'A prova é hoje. Boa sorte!' : `A prova é em ${left} d. Que tal um simulado?`, from: 'Modo Estudante', urgency: left <= 2 ? 2 : 1, target: { kind: 'study', id: 'simulado' }, at: Date.parse(`${p.examDate}T12:00:00`) });
+    }
+  }
   return out.sort((a, b) => b.urgency - a.urgency || a.at - b.at);
 }
 
 /** Alvo de "não sugerir mais isso": o item, a conta ou a categoria (não a regra inteira). */
 export const muteKey = (s) => `${s.rule}:${s.target.kind}:${s.target.id || s.target.cat}`;
+
+function studyDay(ms) { const d = new Date(ms); const z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; }
 
 /** Tira as adiadas (até vencer o prazo), as dispensadas e as silenciadas. */
 export function visible(list, state, now = Date.now()) {
