@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9.6.1
+**Ajustes: instalar o app Android apesar do Play Protect e GitHub Sponsors.**
+
+- 📲 **App Android:** em Configurações → Celular → App Android, na página do celular e no site, um passo a passo para quando o Android mostra *"O app foi bloqueado para proteger seu dispositivo"*. No Brasil, o Play Protect bloqueia APKs baixados fora da Play Store que pedem acesso às notificações. O jeito é desligar por um momento a verificação do Play Protect, instalar e ligar de novo. O passo a passo também cobre a *Configuração restrita* do Android. A publicação na Play Store fica para depois
+- 📲 **APK novo:** mira o Android 16; mostra um aviso antes de pedir o acesso às notificações, e sem esse aceite não lê nenhuma notificação; tem ícone mais nítido e telas que respeitam as barras do sistema
+- 💜 **GitHub Sponsors** na aba ❤ Apoie, junto com Pix, Ko-fi e PayPal (#113)
+- 🗺️ Roadmap: as partes 2 e 3 do NeuroTab Connect (central de notificações, Bluetooth e ligações) passam para depois da 1.0
+
 ## v0.9.6
 **NeuroTab Connect: o app Android que liga o celular à NeuroTab pela rede local.**
 

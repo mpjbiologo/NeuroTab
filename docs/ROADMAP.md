@@ -75,8 +75,7 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.4.3 — Temas e boas-vindas:** 33 temas de paleta com papel de parede que vem com a extensão, tela de boas-vindas e "Montar meu layout" (10 perguntas, layout automático, preferências no cérebro e comando de voz).
 - ✅ **0.9.5 — Modo Estudante** (#11): projetos e tópicos com fontes do cérebro, resumos, flashcards com revisão espaçada (SM-2), questionários e simulados com correção e histórico, glossário, mapa mental, cronograma até a prova, progresso, tutor com IA (opcional), widget "Estudar hoje", regra no NeuroPilot e backup.
 - ✅ **0.9.6 — NeuroTab Connect, parte 1** (#93): app Android (APK pelo GitHub) que se liga à NeuroTab Ponte pela rede local, **Compartilhar → NeuroTab** de qualquer app (inclusive WhatsApp) com fila offline, e **gastos e recebimentos lidos das notificações de mais de 40 bancos e carteiras** (cartão, Pix, TED, boleto), lançados nas Finanças na conta ou cartão certos, sem duplicar.
-- **0.9.7 — NeuroTab Connect, parte 2:** central de notificações do celular na NeuroTab, com escolha por app, e Bluetooth como segunda via de conexão.
-- **0.9.8 — NeuroTab Connect, parte 3:** atender, recusar e silenciar ligações pelo computador, SMS, bateria e sinal, e encontrar o celular.
+- ✅ **0.9.6.1 — Ajustes:** como instalar o app quando o Play Protect bloqueia o APK, e GitHub Sponsors na aba Apoie.
 
 ### [v1.0 — Estável e completa](https://github.com/mpjbiologo/NeuroTab/milestone/6) · 1 a 2 atualizações
 - Painel de privacidade, permissões e fluxo de dados (#28). Já começou: as páginas *Permissões e sites* e *Apps externos* (0.7.11.1) são a base; falta o fluxo de dados por recurso (o que sai, para onde e quando).
@@ -84,6 +83,8 @@ Primeiro a base, depois os recursos.
 - Revisão geral: textos, acessibilidade, desempenho e documentação.
 
 ### [1.x — Depois da 1.0](https://github.com/mpjbiologo/NeuroTab/milestone/7)
+**NeuroTab Connect, partes 2 e 3 (#93), adiadas:** central de notificações do celular, Bluetooth, ligações, SMS, bateria e encontrar o celular, junto com a publicação do app na Google Play (o guia já está em `docs/store/PLAY.md`). Por enquanto, o app segue pelo link direto do APK.
+
 Cadernos de pesquisa nativos, sem servidor próprio (#10, no lugar do adaptador do Open Notebook), Modo Investigação (#23), mapa de conhecimento (#22), automações visuais (#24), espaços de trabalho (#25), diálogo entre dois modelos de IA (#21), linha do tempo e métricas (#30, #31), widgets de terceiros (#32), versão desktop (#33), perfis independentes para computadores compartilhados (#47), modo múltiplos monitores com um perfil por monitor (#65, junto com #25 e #47, que pedem a mesma base de "configurações por contexto"), conector de Open Finance para as finanças (#74), canais compartilhados com outras pessoas (#81), central de entretenimento por voz (#48) navegador para Android baseado em Chromium com atualizações pelo GitHub (#42) e Saúde da mulher com Modo feminino (#73, formato ainda em estudo).
 
 ### [2.x — Plataforma](https://github.com/mpjbiologo/NeuroTab/milestone/8)

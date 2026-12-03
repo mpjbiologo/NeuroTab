@@ -3496,6 +3496,14 @@ export default {
     "Com o app no Android, você compartilha qualquer coisa com a NeuroTab pelo menu Compartilhar e os gastos e recebimentos dos bancos vão para as Finanças.": "Con la app en Android, compartes lo que sea con NeuroTab desde el menú Compartir y los gastos e ingresos de los bancos van a Finanzas.",
     "Ligar o app a este computador": "Conectar la app a este ordenador",
     "Baixar o app": "Descargar la app",
+    // Play Protect 0.9.6.1
+    "\"O app foi bloqueado para proteger seu dispositivo\"? Veja como instalar": "¿\"La app se bloqueó para proteger tu dispositivo\"? Así se instala",
+    "No Brasil, o Play Protect bloqueia apps baixados fora da Play Store que pedem acesso às notificações, como este (ele lê as notificações dos bancos que você escolher). Para instalar:": "En Brasil, Play Protect bloquea las apps descargadas fuera de la Play Store que piden acceso a las notificaciones, como esta (lee las notificaciones de los bancos que elijas). Para instalar:",
+    "Abra a Play Store, toque na sua foto → Play Protect → ⚙ e desligue \"Verificar apps com o Play Protect\".": "Abre la Play Store, toca tu foto → Play Protect → ⚙ y desactiva \"Analizar apps con Play Protect\".",
+    "Instale o APK baixado.": "Instala el APK descargado.",
+    "Volte ao Play Protect e ligue a verificação de novo.": "Vuelve a Play Protect y activa el análisis de nuevo.",
+    "Se o Android disser \"Configuração restrita\" ao permitir as notificações: Configurações → Apps → NeuroTab Connect → ⋮ (canto de cima) → \"Permitir configurações restritas\", e tente de novo.": "Si Android dice \"Configuración restringida\" al permitir las notificaciones: Ajustes → Apps → NeuroTab Connect → ⋮ (esquina superior) → \"Permitir ajustes restringidos\" e inténtalo de nuevo.",
+    "O código do app é aberto e está no GitHub da NeuroTab. A versão na Play Store fica para depois.": "El código de la app es abierto y está en el GitHub de NeuroTab. La versión en la Play Store llegará después.",
   },
   patterns: [
     ["{0} cards para revisar", "{0} tarjetas para repasar"],
