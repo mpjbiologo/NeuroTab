@@ -154,3 +154,4 @@ Quando algo muda (uma loja publicou, recusou ou começou a revisar), entra um co
 
 No Edge, só dá para ver a versão publicada: a API da Microsoft não informa a revisão.
 
+- **Google Play (app Android NeuroTab Connect):** passo a passo, textos e respostas dos formulários em [PLAY.md](PLAY.md).
