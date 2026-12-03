@@ -59,10 +59,12 @@ jobs:
           NT_KEYSTORE_PASSWORD: ${{ secrets.NT_KEYSTORE_PASSWORD }}
           NT_KEY_ALIAS: ${{ secrets.NT_KEY_ALIAS }}
         run: |
-          gradle --no-daemon testDebugUnitTest assembleRelease
+          gradle --no-daemon testDebugUnitTest assembleRelease bundleRelease
           cp app/build/outputs/apk/release/app-release.apk neurotab-connect.apk
+          # pacote para a Play Store (o Play Console recebe o .aab, assinado com a chave de envio)
+          cp app/build/outputs/bundle/release/app-release.aab neurotab-connect.aab
           (sha256sum neurotab-connect.apk > neurotab-connect.apk.sha256)
-          ls -la neurotab-connect.apk
+          ls -la neurotab-connect.apk neurotab-connect.aab
 
       - uses: actions/upload-artifact@v6
         with:
@@ -70,3 +72,4 @@ jobs:
           path: |
             android/neurotab-connect.apk
             android/neurotab-connect.apk.sha256
+            android/neurotab-connect.aab

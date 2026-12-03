@@ -16,6 +16,13 @@ fun Activity.column(): LinearLayout = LinearLayout(this).apply {
     setPadding(dp(20), dp(16), dp(20), dp(24))
 }
 
+/** Rolagem que respeita a barra de status e a de navegação (no Android 15+ o app desenha atrás delas). */
+fun Activity.screen(content: View): android.widget.ScrollView = android.widget.ScrollView(this).apply {
+    fitsSystemWindows = true
+    clipToPadding = false
+    addView(content, LinearLayout.LayoutParams(-1, -2))
+}
+
 fun Activity.heading(text: String): TextView = TextView(this).apply {
     this.text = text
     setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)

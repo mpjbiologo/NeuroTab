@@ -52,7 +52,7 @@ class MainActivity : Activity() {
         col.addView(sw)
         access = para("")
         col.addView(access)
-        col.addView(button("Permitir ler as notificações") { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) })
+        col.addView(button("Permitir ler as notificações") { disclosure { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } })
         banksBtn = button("Escolher os apps de banco") { startActivity(Intent(this, BanksActivity::class.java)) }
         col.addView(banksBtn)
 
@@ -66,7 +66,7 @@ class MainActivity : Activity() {
             Thread { Sender.flush(this); runOnUiThread { refresh() } }.start()
         })
 
-        setContentView(ScrollView(this).apply { addView(col, LinearLayout.LayoutParams(-1, -2)) })
+        setContentView(screen(col))
         handle(intent)
     }
 
@@ -99,6 +99,25 @@ class MainActivity : Activity() {
         val q = Queue(this).count()
         val last = if (p.lastAt > 0) "\nÚltimo envio (${DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(p.lastAt))}): ${p.lastStatus}" else ""
         queueInfo.text = (if (q == 0) "Nada esperando." else "$q itens esperando o computador.") + last
+    }
+
+    /**
+     * Aviso em destaque (política de dados do usuário da Play Store): antes de levar a pessoa à permissão,
+     * diz o que é lido, de quais apps, para onde vai e para quê, e pede o consentimento.
+     */
+    private fun disclosure(then: () -> Unit) {
+        if (p.disclosureOk) { then(); return }
+        AlertDialog.Builder(this).setTitle("Leitura das notificações dos bancos")
+            .setMessage(
+                "O NeuroTab Connect lê as notificações dos apps de banco que você escolher para lançar automaticamente os seus gastos e recebimentos (compras, Pix, transferências e boletos) nas Finanças da NeuroTab, no seu computador.\n\n" +
+                    "• Só são lidas as notificações dos apps que você marcar, e só saem do celular as que têm um valor em reais.\n" +
+                    "• Códigos, tokens e senhas são descartados no celular.\n" +
+                    "• O título e o texto da notificação vão direto para o seu computador, pela sua rede Wi-Fi. Nada é enviado para a internet, para nós ou para terceiros.\n" +
+                    "• Você pode desligar quando quiser, aqui no app ou nas configurações do Android."
+            )
+            .setPositiveButton("Concordo") { _, _ -> p.disclosureOk = true; then() }
+            .setNegativeButton("Agora não", null)
+            .show()
     }
 
     private fun pairDialog() {
