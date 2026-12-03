@@ -20,6 +20,6 @@ export const DONATION = {
   links: [
     { label: 'Ko-fi', url: 'https://ko-fi.com/marcosdepaulajunior', icon: '☕' },
     { label: 'PayPal', url: 'https://www.paypal.com/donate/?hosted_button_id=ZJ2SZQ4L5ZND4', icon: '🅿️' },
-    // { label: 'GitHub Sponsors', url: 'https://github.com/sponsors/mpjbiologo', icon: '💜' }, // depois da aprovação
+    { label: 'GitHub Sponsors', url: 'https://github.com/sponsors/mpjbiologo', icon: '💜' }, // 0.9.6.1 (#113)
   ],
 };

@@ -3496,6 +3496,14 @@ export default {
     "Com o app no Android, você compartilha qualquer coisa com a NeuroTab pelo menu Compartilhar e os gastos e recebimentos dos bancos vão para as Finanças.": "With the Android app, you share anything with NeuroTab from the Share menu and bank expenses and income go to Finances.",
     "Ligar o app a este computador": "Connect the app to this computer",
     "Baixar o app": "Download the app",
+    // Play Protect 0.9.6.1
+    "\"O app foi bloqueado para proteger seu dispositivo\"? Veja como instalar": "\"The app was blocked to protect your device\"? Here's how to install",
+    "No Brasil, o Play Protect bloqueia apps baixados fora da Play Store que pedem acesso às notificações, como este (ele lê as notificações dos bancos que você escolher). Para instalar:": "In Brazil, Play Protect blocks apps downloaded outside the Play Store that ask for notification access, like this one (it reads notifications from the banks you choose). To install:",
+    "Abra a Play Store, toque na sua foto → Play Protect → ⚙ e desligue \"Verificar apps com o Play Protect\".": "Open the Play Store, tap your photo → Play Protect → ⚙ and turn off \"Scan apps with Play Protect\".",
+    "Instale o APK baixado.": "Install the downloaded APK.",
+    "Volte ao Play Protect e ligue a verificação de novo.": "Go back to Play Protect and turn scanning on again.",
+    "Se o Android disser \"Configuração restrita\" ao permitir as notificações: Configurações → Apps → NeuroTab Connect → ⋮ (canto de cima) → \"Permitir configurações restritas\", e tente de novo.": "If Android says \"Restricted setting\" when allowing notifications: Settings → Apps → NeuroTab Connect → ⋮ (top corner) → \"Allow restricted settings\", then try again.",
+    "O código do app é aberto e está no GitHub da NeuroTab. A versão na Play Store fica para depois.": "The app's code is open and lives on NeuroTab's GitHub. A Play Store version will come later.",
   },
   // Textos com partes variáveis: {0}, {1}… (a ordem pode mudar na tradução)
   patterns: [

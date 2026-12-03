@@ -3,6 +3,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { launch } from './helpers.js';
 
+// Depois de restaurar, o cartão pode ser redesenhado: espera até voltar ao tamanho de antes (ou desiste em 3 s).
+async function settled(p, sel, want) {
+  let got;
+  for (let i = 0; i < 30; i++) {
+    got = await rect(p, sel);
+    if (JSON.stringify(got) === JSON.stringify(want)) break;
+    await p.waitForTimeout(100);
+  }
+  return got;
+}
 const rect = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; });
 
 for (const mode of ['grid', 'free']) {
@@ -33,13 +43,13 @@ for (const mode of ['grid', 'free']) {
 
       // Esc restaura o tamanho e a posição de antes
       await p.keyboard.press('Escape');
-      assert.deepEqual(await rect(p, card), before);
+      assert.deepEqual(await settled(p, card, before), before);
       assert.equal(await p.locator('.wmax-backdrop').count(), 0);
 
       // Clique fora também restaura
       await p.click(`${card} .wwin-max`);
       await p.mouse.click(700, 6); // no fundo escurecido, acima do widget
-      assert.deepEqual(await rect(p, card), before);
+      assert.deepEqual(await settled(p, card, before), before);
 
       // Minimizar: só o cabeçalho; fica salvo; restaurar devolve o conteúdo
       await p.click(`${card} .wwin-min`);

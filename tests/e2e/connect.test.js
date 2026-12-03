@@ -67,6 +67,8 @@ test('app Android → Ponte → Finanças e cérebro, com cofre e desligado', as
     await p.locator('#connectApp .connect-log li').nth(1).waitFor();
     assert.equal(await p.locator('#connectApp .connect-log li', { hasText: 'IFOOD' }).count(), 2, 'lançado e depois repetido');
     await p.locator('#connectApp .connect-map td', { hasText: 'Nubank' }).first().waitFor();
+    await p.locator('#connectApp .connect-protect summary').click();
+    await p.locator('#connectApp .connect-protect li', { hasText: 'Permitir configurações restritas' }).waitFor();
     await p.locator('#connectApp .connect-map tr', { hasText: 'Itaú' }).locator('select').first().selectOption('acc-main');
     await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data?.settings?.phoneFin?.map?.itau?.account === 'acc-main');
 
