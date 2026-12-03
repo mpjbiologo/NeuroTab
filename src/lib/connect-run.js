@@ -5,6 +5,7 @@ import { loadData } from './store.js';
 import { loadFinance, saveFinance } from './finance/store.js';
 import { applyPhoneItems } from './finance/bank-notif.js';
 import { addItem } from './brain.js';
+import { t } from './i18n.js';
 
 export const CONNECT_LOG = 'nt_connect_log'; // na sessão: some ao fechar o navegador (valores ficam só nas Finanças)
 
@@ -30,7 +31,7 @@ export async function answerAsk(payload) {
   if (added.length && settings.phoneFin.notify !== false) {
     const fmt = (c) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: settings.finance?.currency || 'BRL' });
     chrome.notifications?.create(`connect-fin-${Date.now()}`, {
-      type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: added.length === 1 ? '💳 Lançado nas Finanças' : `💳 ${added.length} lançamentos nas Finanças`,
+      type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: added.length === 1 ? t('💳 Lançado nas Finanças') : `💳 ${added.length} ${t('lançamentos nas Finanças')}`,
       message: added.slice(0, 3).map((l) => `${l.kind === 'entrada' ? '+' : '−'}${fmt(l.amount)} · ${l.desc}`).join('\n'), priority: 0,
     });
   }

@@ -30,7 +30,7 @@ async function paint() {
       h('b', {}, t('2. Ligue o app a este computador')),
       h('small', {}, t('Ligue a página do celular (Automático), leia o QR dela no celular e toque em "Ligar o app a este computador". Se tiver senha, o app pede uma vez.')),
       h('b', {}, t('3. Escolha os bancos no app')),
-      h('small', {}, t('No app, toque em "Ler notificações dos bancos", permita o acesso às notificações e marque os apps de banco. Só as notificações desses apps, e só as que têm um valor em reais, vêm para cá.'))));
+      h('small', {}, t('No app, toque em "Permitir ler as notificações" e depois em "Escolher os apps de banco". Só as notificações desses apps, e só as que têm um valor em reais, vêm para cá.'))));
 
   let map;
   if (fin.state !== 'open') {

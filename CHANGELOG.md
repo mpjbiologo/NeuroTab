@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.9.6
+**NeuroTab Connect: o app Android que liga o celular à NeuroTab pela rede local.**
+
+- 📲 **App NeuroTab Connect para Android** (APK no GitHub, em Configurações → Celular → App Android, com QR para baixar). Liga à NeuroTab Ponte pelo Wi-Fi, com o mesmo código do QR e a senha opcional, que não passa pela rede. Nada vai para a internet
+- 🔗 **Ligar em um toque:** na página do celular, no Android, o botão "Ligar o app a este computador" abre o app já configurado
+- 📤 **Compartilhar → NeuroTab** em qualquer app, inclusive o WhatsApp:
+  - textos e links vão para o **Meu cérebro** (nota ou página) ou para a **área de transferência**, você escolhe na hora
+  - fotos, vídeos, áudios e documentos vão inteiros para `Downloads/NeuroTab/Do celular`
+  - **fila offline:** fora de casa ou com o computador desligado, fica tudo guardado no celular e vai sozinho quando der
+- 💳 **Gastos e recebimentos dos bancos nas Finanças:** o app lê as notificações dos apps de banco que você marcar (os bancos instalados já vêm sugeridos) e manda só as que têm um valor em reais. A NeuroTab entende:
+  - compras no cartão de crédito e no débito, Pix enviado e recebido, transferências, boletos, saques e estornos
+  - **mais de 40 bancos e carteiras:** Nubank, Itaú, Bradesco, Banco do Brasil, Caixa, Santander, Inter, C6, Mercado Pago, PicPay, PagBank, Neon, Next, BTG, XP, Original, Pan, Digio, Will, Agibank, BMG, Safra, Sicoob, Sicredi, Banrisul, BRB e outros, mais um leitor genérico para os demais
+  - quem pagou ou recebeu, o final do cartão, parcelas ("em 3x") e a categoria (iFood → Alimentação)
+  - ignora o que não é gasto já feito: compras recusadas, fatura fechada, Pix agendado, códigos, ofertas e cobranças
+- 🏦 **Na conta certa:** cada banco vai para a conta ou o cartão que você escolher. No automático, a NeuroTab procura pelo nome do banco ou pelo final do cartão
+- ♻️ **Sem duplicar:** a mesma notificação reenviada, ou o mesmo gasto já lançado à mão ou importado, não entra de novo
+- 🔒 **Cofre das Finanças:** com o cofre bloqueado, nada é lançado; o celular guarda e manda depois
+- 🔔 Aviso opcional no computador a cada lançamento, e a lista do que chegou nesta sessão em Configurações → Celular → App Android
+- 🔌 **Atualize a NeuroTab Ponte** (Configurações → Celular) para usar o app
+- 🌐 Tudo em português, inglês e espanhol; política de privacidade e documentação atualizadas
+
 ## v0.9.5
 **Modo Estudante: estude com projetos, flashcards, questões, simulados, glossário, mapa mental e cronograma, com ou sem IA.**
 
