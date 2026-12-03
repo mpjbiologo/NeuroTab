@@ -117,8 +117,41 @@ func copyFile(src, dst string) error {
 	if err := out.Close(); err != nil {
 		return err
 	}
-	_ = os.Remove(dst) // no Windows, rename não substitui
-	return os.Rename(tmp, dst)
+	return swapInto(tmp, dst)
+}
+
+// swapInto troca o programa instalado pelo novo. No Windows, um .exe em uso (o navegador mantém a Ponte aberta)
+// não pode ser apagado nem substituído, mas pode ser renomeado: o antigo vira .old e sai na próxima vez.
+func swapInto(tmp, dst string) error {
+	_ = os.Remove(dst + ".old")
+	if err := os.Rename(tmp, dst); err == nil {
+		return nil
+	}
+	if err := os.Rename(dst, dst+".old"); err != nil && !os.IsNotExist(err) {
+		_ = os.Remove(tmp)
+		return fmt.Errorf("a versão antiga está em uso; feche o navegador e rode de novo (%w)", err)
+	}
+	if err := os.Rename(tmp, dst); err != nil {
+		_ = os.Rename(dst+".old", dst) // devolve a antiga
+		return err
+	}
+	return nil
+}
+
+// stopOld fecha a Ponte antiga que o navegador deixou aberta; a NeuroTab reabre a nova sozinha em até 1 minuto.
+func stopOld(dst string, run func(name string, args ...string) error) {
+	if runtime.GOOS == "windows" {
+		_ = run("taskkill", "/F", "/FI", "IMAGENAME eq "+filepath.Base(dst), "/FI", fmt.Sprintf("PID ne %d", os.Getpid()))
+		return
+	}
+	_ = run("pkill", "-f", "--", dst)
+}
+
+// cleanupOld apaga a versão antiga deixada pela troca (só consegue depois que ela fechou).
+func cleanupOld() {
+	if self, err := os.Executable(); err == nil {
+		_ = os.Remove(self + ".old")
+	}
 }
 
 // install devolve o que foi registrado (para mostrar à pessoa).
@@ -132,8 +165,15 @@ func install(home, self string, extra []string, run func(name string, args ...st
 		exe += ".exe"
 	}
 	dst := filepath.Join(dir, exe)
+	same := false
+	if s, _ := filepath.Abs(self); s == dst {
+		same = true
+	}
 	if err := copyFile(self, dst); err != nil {
 		return nil, fmt.Errorf("copiar o programa: %w", err)
+	}
+	if !same {
+		stopOld(dst, run)
 	}
 	var done []string
 	for _, b := range browsers(home) {
@@ -225,6 +265,7 @@ func runInstaller(args []string) int {
 	fmt.Printf("✓ NeuroTab Ponte %s instalada para: %s\n\n", version, strings.Join(done, ", "))
 	fmt.Println("Agora, na NeuroTab: widget Área de transferência → 📤 → ligue \"Rede local\" e salve.")
 	fmt.Println("O navegador abre a Ponte sozinho quando precisar. Para remover: rode este programa com --uninstall.")
+	fmt.Println("Se a NeuroTab já usava uma versão anterior, ela passa para esta em até 1 minuto (ou feche e abra o navegador).")
 	if runtime.GOOS == "windows" {
 		fmt.Println("\nPara o celular conseguir abrir a página, a Ponte precisa estar liberada no Firewall do Windows.")
 		fmt.Println("O Windows vai pedir confirmação (Sim) — é só para redes privadas, nas portas 41414 a 41423.")
