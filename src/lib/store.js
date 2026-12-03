@@ -468,12 +468,13 @@ export function fromSpeedDialBackup(spd) {
 
 // Formato próprio de backup. Por padrão, chaves de API e tokens NÃO são exportados.
 // `secrets` (opcional) já vem pronto: { protected: true, ...caixa criptografada } ou { protected: false, value }.
-export function toBackup(data, background, brain, secrets = null) {
+export function toBackup(data, background, brain, secrets = null, extra = {}) {
   const clean = structuredClone(data);
   clean.settings.ai = { ...clean.settings.ai, keys: {} };
   clean.settings.brapiToken = '';
   const out = { format: 'neurotab', version: SCHEMA_VERSION, schema: CURRENT_SCHEMA, exportedAt: new Date().toISOString(), data: clean, background, brain: brain || [] };
   if (secrets) out.secrets = secrets;
+  if (extra.study) out.study = extra.study; // Modo Estudante (0.9.5)
   return out;
 }
 
@@ -499,7 +500,7 @@ export function applySecrets(settings, secrets, overwrite = true) {
 export function parseBackup(json) {
   if (json && json.format === 'neurotab') {
     if (Number(json.schema) > CURRENT_SCHEMA) throw new Error('Este backup foi criado por uma versão mais nova da NeuroTab. Atualize a extensão antes de importar.');
-    return { data: normalize(json.data), background: json.background || null, brain: normalizeItems(json.brain), secrets: json.secrets && typeof json.secrets === 'object' ? json.secrets : null };
+    return { data: normalize(json.data), background: json.background || null, brain: normalizeItems(json.brain), secrets: json.secrets && typeof json.secrets === 'object' ? json.secrets : null, study: json.study && typeof json.study === 'object' ? json.study : null };
   }
   if (json && Array.isArray(json.categories) && Array.isArray(json.links)) return fromSpeedDialBackup(json);
   throw new Error('Arquivo não reconhecido. Use um backup da NeuroTab (.json) ou do Speed Dial (.spd).');

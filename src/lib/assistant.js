@@ -14,6 +14,8 @@ import { parseMoneyPhrase } from './finance/phrases.js';
 const FIN_ASK = /^(quanto (eu )?(ja )?(gastei|recebi)|meus gastos|minhas financas|como (estao|andam) (minhas|as) financas|resumo (das|de) financas|how much (did|have) i (spend|spent)|my (spending|finances)|cuanto (he )?gaste|mis (gastos|finanzas))\b/;
 
 // "Montar meu layout" (0.9.4.3): "atualize meu layout", "refaça o layout com minhas preferências"
+// Modo Estudante (0.9.5): "abrir o modo estudante", "revisar os flashcards", "fazer um simulado"
+export const STUDY_CMD = /^(abr(a|e|ir)|mostr(a|e|ar))\s+(o\s+)?modo\s+estudante\b|^(revis(a|e|ar)|estud(a|e|ar))\s+(os\s+|meus\s+)?(flashcards|cards)\b|^(fa(z|zer|ca)|comec(a|e|ar))\s+(um\s+)?simulado\b|^open\s+(the\s+)?study\s+mode\b/;
 export const LAYOUT_CMD = /^(atualiz[ae]r?|refaz(er)?|refaca|monta(r)?|gera(r)?|aplica(r)?|update|rebuild|redo|actualiza(r)?|rehace(r)?)\s+(o\s+|meu\s+|my\s+|the\s+|mi\s+|el\s+)?(layout|diseno|visual)\b/;
 
 const strip = (s, re) => s.replace(re, '').trim();
@@ -242,6 +244,7 @@ export async function runCommand(raw, api, lang = 'pt', opts = {}) {
   }
 
   if (api.updateLayout && LAYOUT_CMD.test(t)) return { reply: await api.updateLayout() };
+  if (api.openStudy && STUDY_CMD.test(t)) return { reply: api.openStudy(/simulado/.test(t) ? 'simulado' : /cards|flashcards/.test(t) ? 'revisar' : '') };
 
   // Páginas de widgets (#75): "ir para a página Trabalho", "próxima página", "página 2"
   if (api.goPage && /^(ir para a |vai para a |abrir a |abre a |mostrar a |go to |ir a la |next |previous )?(proxima |seguinte |anterior )?(pagina|page|pagina)\b/.test(t)) return { reply: await api.goPage(t) };

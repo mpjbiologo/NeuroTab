@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="finance.css">
+<link rel="stylesheet" href="study.css">
+<script src="theme-boot.js"></script>
+<title>NeuroTab — Modo Estudante</title>
+</head>
+<body>
+<main class="st-main">
+  <header class="top">
+    <h1>🎓 Modo Estudante</h1>
+    <span class="tag" title="Os dados ficam neste navegador e entram no backup. A IA só é usada quando você pede.">🔒 Só neste computador</span>
+    <span class="spacer"></span>
+    <button class="btn primary" id="goReview" type="button">▶ Revisar hoje</button>
+    <button class="btn" id="goSim" type="button">📝 Simulado</button>
+    <button class="btn" id="goPlan" type="button">📈 Progresso e cronograma</button>
+  </header>
+  <div class="st-wrap">
+    <aside class="st-side" aria-label="Projetos e tópicos">
+      <button class="btn sm st-home" id="goHome" type="button">🏠 Visão geral</button>
+      <div id="tree"></div>
+      <button class="btn sm" id="addProject" type="button">＋ Projeto de estudo</button>
+    </aside>
+    <section class="st-view" id="view" aria-live="polite"></section>
+  </div>
+  <p class="small muted">Tudo funciona sem IA. O que a IA cria mostra de qual fonte veio, e aparece com ⚠️ quando a fonte não sustenta bem.</p>
+</main>
+<dialog id="dlg"></dialog>
+<script type="module" src="study.js"></script>
+</body>
+</html>

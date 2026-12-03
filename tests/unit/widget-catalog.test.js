@@ -24,6 +24,6 @@ test('busca: nome, descrição, categoria e palavras; sem acento; todas as palav
   assert.ok(ids('cotacoes').includes('quotes'), 'sem acento');
   assert.ok(ids('ferramentas').includes('calc'), 'pelo nome da categoria');
   assert.deepEqual(ids('gmail nao lidos'), ['email'], 'todas as palavras');
-  assert.deepEqual(ids('', 'cerebro').sort(), ['ask', 'brain', 'image-library']);
+  assert.deepEqual(ids('', 'cerebro').sort(), ['ask', 'brain', 'image-library', 'study']);
   assert.equal(ids('zzz').length, 0);
 });

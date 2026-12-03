@@ -5,6 +5,7 @@
 import { loadData } from './store.js';
 import { loadItems } from './brain.js';
 import { loadFinance } from './finance/store.js';
+import { loadStudy } from './study/store.js';
 import { PILOT_KEY, computeSuggestions, visible, applyAction, sanitizeState, prune, sanitizePilot } from './pilot.js';
 
 export async function loadPilotState() {
@@ -30,7 +31,8 @@ export async function currentSuggestions({ now = Date.now(), data = null, items 
       else if (f.state === 'locked') finLocked = true;
     } catch { /* sem finanças: as outras regras seguem */ }
   }
-  const all = computeSuggestions({ items: items || await loadItems(), fin, now, prefs, money: d.settings.finance || {} });
+  const study = prefs.rules.study ? await loadStudy().catch(() => null) : null;
+  const all = computeSuggestions({ items: items || await loadItems(), fin, study, now, prefs, money: d.settings.finance || {} });
   return { list: visible(all, state, now), all, prefs, state, finLocked };
 }
 
