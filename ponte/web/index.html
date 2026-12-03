@@ -55,6 +55,11 @@
     </div>
     <div class="bar" id="bar"><i></i></div>
   </section>
+  <section class="card" id="app" hidden>
+    <b>📲 NeuroTab Connect</b>
+    <div class="muted" style="margin:6px 0">Com o app no Android, você compartilha qualquer coisa com a NeuroTab pelo menu Compartilhar e os gastos e recebimentos dos bancos vão para as Finanças.</div>
+    <div class="row"><a class="btn primary" id="appLink" href="#">Ligar o app a este computador</a> <a class="btn" href="https://github.com/mpjbiologo/NeuroTab/releases/latest/download/neurotab-connect.apk">Baixar o app</a></div>
+  </section>
   <div id="list"></div>
   <p class="muted" style="text-align:center">Funciona só neste Wi-Fi, enquanto o navegador estiver aberto no computador.</p>
 </main>
@@ -118,6 +123,10 @@
   var $ = function (id) { return document.getElementById(id); };
   var timer;
   function say(t, ms) { var s = $('st'); s.textContent = t; s.style.display = 'block'; clearTimeout(timer); timer = setTimeout(function () { s.style.display = 'none'; }, ms || 2500); }
+  if (token && /Android/i.test(navigator.userAgent)) { // 0.9.6: liga o app NeuroTab Connect com o mesmo código
+    $('app').hidden = false;
+    $('appLink').href = 'neurotab://pair?u=' + encodeURIComponent(location.origin) + '&t=' + encodeURIComponent(token) + '&n=' + encodeURIComponent($('pc').textContent || '');
+  }
   if (!token) { $('list').innerHTML = '<p class="card">Abra esta página pelo QR code da NeuroTab no computador (Configurações → Celular).</p>'; return; }
   var authing = null;
   function api(path, opts) {

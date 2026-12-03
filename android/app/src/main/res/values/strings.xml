@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NeuroTab Connect</string>
+    <string name="share_label">NeuroTab</string>
+    <string name="banks_title">Apps de banco</string>
+    <string name="notif_service">Gastos e recebimentos para a NeuroTab</string>
+</resources>

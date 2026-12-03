@@ -19,6 +19,7 @@ import { shareConfig, canReceive, cleanPayload, lanMirrorItems, toPayload, ponte
 import { checkMail, mailConfig, notificationsFor, MAIL_CFG_KEY, GMAIL_ORIGIN } from './lib/mail.js';
 import { saveMedia, summarizeMedia } from './lib/media-save.js';
 import { loadFinance } from './lib/finance/store.js';
+import { answerAsk, toBrain } from './lib/connect-run.js';
 import { getQuotes } from './lib/datahub/hub.js';
 import { evaluateAlerts, alertText, tomorrowFrom, isWeatherAlert } from './lib/datahub/alerts.js';
 import { migrateBrapiToken } from './lib/datahub/keys.js';
@@ -880,6 +881,12 @@ async function syncPonte() {
       await mirrorLan().catch((e) => console.warn('NeuroTab: rede local', e));
       await mirrorLanMedia();
     }
+    if (m?.type === 'ask') { // NeuroTab Connect (0.9.6): a Ponte espera a resposta (ex.: gastos lançados)
+      const payload = await answerAsk(m.payload).catch((e) => ({ done: [], error: String(e.message || e) }));
+      try { ponte?.postMessage({ type: 'answer', id: m.id, payload }); } catch { /* Ponte fechou */ }
+      return;
+    }
+    if (m?.type === 'incoming' && m.payload?.dest === 'brain') { await toBrain(m.payload).catch(() => null); return; }
     if (m?.type === 'incoming') { const id = m.payload?.id; if (id) lanSent.add(String(id)); }
     if (m?.type === 'incoming' && m.payload?.kind === 'media') {
       // foto ou vídeo do celular: a Ponte já gravou em Downloads/NeuroTab/Do celular
@@ -899,7 +906,7 @@ async function syncPonte() {
   });
   const who = await shareMe(share);
   ponte.postMessage({
-    type: 'hello', token: share.lan.token, port: share.lan.port, name: who.name, deviceId: who.id,
+    type: 'hello', token: share.lan.token, port: share.lan.port, name: who.name, deviceId: who.id, connect: true,
     ...(share.lan.mode === 'manual' && share.lan.bind ? { bind: share.lan.bind } : {}),
     ...(share.lan.pass.on ? { passSalt: share.lan.pass.salt, passKey: share.lan.pass.key } : {}),
   });

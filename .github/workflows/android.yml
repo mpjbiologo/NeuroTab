@@ -1,0 +1,72 @@
+name: Android
+
+# NeuroTab Connect (0.9.6, #93): compila o app e roda os testes dele quando algo do app (ou a versão) muda.
+# Também é chamado pelo release.yml, que anexa o APK assinado à release.
+on:
+  push:
+    branches: ['**']
+    paths: ['android/**', 'manifest.json', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', 'manifest.json', '.github/workflows/android.yml']
+  workflow_call:
+    secrets:
+      NT_KEYSTORE:
+        required: false
+      NT_KEYSTORE_PASSWORD:
+        required: false
+      NT_KEY_ALIAS:
+        required: false
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      # A chave de assinatura fica nos segredos (base64). Sem ela, o APK sai com a chave de debug (bom para testar).
+      - name: Chave de assinatura
+        env:
+          NT_KEYSTORE: ${{ secrets.NT_KEYSTORE }}
+        run: |
+          if [ -n "$NT_KEYSTORE" ]; then
+            echo "$NT_KEYSTORE" | base64 -d > "$RUNNER_TEMP/connect.jks"
+            echo "NT_KEYSTORE_PATH=$RUNNER_TEMP/connect.jks" >> "$GITHUB_ENV"
+          else
+            echo "::notice::Sem NT_KEYSTORE: o APK sai assinado com a chave de debug."
+          fi
+
+      - name: Testes e APK
+        working-directory: android
+        env:
+          NT_KEYSTORE_PASSWORD: ${{ secrets.NT_KEYSTORE_PASSWORD }}
+          NT_KEY_ALIAS: ${{ secrets.NT_KEY_ALIAS }}
+        run: |
+          gradle --no-daemon testDebugUnitTest assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk neurotab-connect.apk
+          (sha256sum neurotab-connect.apk > neurotab-connect.apk.sha256)
+          ls -la neurotab-connect.apk
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: neurotab-connect
+          path: |
+            android/neurotab-connect.apk
+            android/neurotab-connect.apk.sha256

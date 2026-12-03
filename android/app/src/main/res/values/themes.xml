@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Connect" parent="android:Theme.Material.Light.DarkActionBar">
+        <item name="android:colorPrimary">#5B3FD9</item>
+        <item name="android:colorPrimaryDark">#3E2A9E</item>
+        <item name="android:colorAccent">#7C5CFF</item>
+    </style>
+    <style name="Theme.Connect.Dialog" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:colorAccent">#7C5CFF</item>
+    </style>
+</resources>

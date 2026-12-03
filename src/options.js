@@ -30,6 +30,7 @@ import { paletteOf } from './lib/palettes.js';
 import { setupLook, refreshLook } from './options-look.js';
 import { setupMediaSave } from './options-media.js';
 import { setupPhone } from './options-phone.js';
+import { setupConnect } from './options-connect.js';
 import { setupTrash, setupLinksManager } from './options-trash.js';
 import { setupGroupIcons, paintGroupIcons } from './options-groups.js';
 import { setupStorage } from './options-storage.js';
@@ -81,6 +82,7 @@ async function init() {
   setupLook({ data: () => data, toast, afterTheme: () => paintThemePicker() });
   setupMediaSave({ data: () => data, toast });
   setupPhone({ toast });
+  setupConnect();
   setupTrash({ data: () => data, save: (d) => saveData(d), toast });
   linksManager = setupLinksManager({ data: () => data, save: (d) => saveData(d), toast });
   setupGroupIcons({ data: () => data, save: (d) => saveData(d), toast });
