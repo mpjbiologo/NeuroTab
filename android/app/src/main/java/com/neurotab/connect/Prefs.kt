@@ -31,6 +31,10 @@ class Prefs(ctx: Context) {
     var banks: Set<String>?
         get() = if (sp.contains("banks")) sp.getStringSet("banks", emptySet())?.toSet() else null
         set(v) = if (v == null) sp.edit().remove("banks").apply() else sp.edit().putStringSet("banks", v).apply()
+    /** Aviso de uso das notificações aceito (exigido pela Play Store antes de pedir o acesso). */
+    var disclosureOk: Boolean
+        get() = sp.getBoolean("disclosureOk", false)
+        set(v) = sp.edit().putBoolean("disclosureOk", v).apply()
     var lastStatus: String
         get() = sp.getString("lastStatus", "") ?: ""
         set(v) = sp.edit().putString("lastStatus", v).putLong("lastAt", System.currentTimeMillis()).apply()

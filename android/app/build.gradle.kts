@@ -13,12 +13,12 @@ val code = ver.split(".").map { it.toInt() }.let { p -> (p.getOrElse(0) { 0 } * 
 
 android {
     namespace = "com.neurotab.connect"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.neurotab.connect"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36 // exigido pela Play Store para apps novos desde 31/08/2026
         versionCode = code
         versionName = ver
     }

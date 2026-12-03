@@ -30,6 +30,6 @@ class BanksActivity : Activity() {
                 setOnCheckedChangeListener { _, on -> if (on) chosen.add(pkg) else chosen.remove(pkg); p.banks = chosen.toSet() }
             })
         }
-        setContentView(ScrollView(this).apply { addView(col, LinearLayout.LayoutParams(-1, -2)) })
+        setContentView(screen(col))
     }
 }

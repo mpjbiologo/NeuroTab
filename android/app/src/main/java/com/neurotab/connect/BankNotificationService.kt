@@ -10,7 +10,7 @@ import java.security.MessageDigest
 class BankNotificationService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val p = Prefs(this)
-        if (!p.finOn || !p.paired) return
+        if (!p.finOn || !p.paired || !p.disclosureOk) return
         val pkg = sbn.packageName ?: return
         if (pkg == packageName || pkg !in (p.banks ?: emptySet())) return
         val n = sbn.notification ?: return
