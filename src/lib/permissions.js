@@ -103,6 +103,13 @@ export const FEATURES = {
     permissions: ['system.cpu', 'system.memory'],
     managed: true, // pedido no widget
   },
+  bookmarks: {
+    label: 'Importar favoritos do navegador',
+    why: 'Lê os seus favoritos só quando você clica em "Importar do navegador" (Configurações → Atalhos), para trazê-los como atalhos. Nada é enviado; se você escolher organizar com IA, vão só o título e o domínio de cada favorito.',
+    origins: [],
+    permissions: ['bookmarks'],
+    managed: true, // pedido em Configurações → Atalhos
+  },
   network: {
     label: 'Widget Rede (velocidade e DNS)',
     why: 'Mede a velocidade da internet e a latência baixando e enviando dados de teste para o servidor da Cloudflare, e compara a rapidez dos DNS seguros (Cloudflare, Google, Quad9, AdGuard, OpenDNS e NextDNS) com consultas a nomes comuns. Só quando você pede um teste ou liga o monitor; nenhum dado seu é enviado.',

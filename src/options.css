@@ -532,3 +532,11 @@ dialog.gi-dlg input[type=search] { padding: 8px 10px; border-radius: 8px; border
 .org-links { flex-basis: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .org-n { font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
 .btn[hidden] { display: none; }
+/* Importar favoritos (0.9.4.2) */
+.imp-folders { display: flex; flex-wrap: wrap; gap: 4px 14px; max-height: 140px; overflow: auto; padding: 6px 0; }
+.imp-mode { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--field); cursor: pointer; }
+.imp-mode span { display: flex; flex-direction: column; gap: 2px; }
+.imp-mode.off { opacity: .55; cursor: not-allowed; }
+.imp-dlg form { display: grid; gap: 8px; }
+.opt-sub.flash { animation: opt-flash 1.6s ease-out; border-radius: 6px; }
+@keyframes opt-flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); } 100% { background: transparent; box-shadow: none; } }

@@ -18,7 +18,7 @@ export const NAV = [
   { id: 'contas', icon: '☁️', label: 'Contas e sincronização', pages: ['contas', 'sync'] },
   { id: 'privacidade', icon: '🔒', label: 'Privacidade', pages: ['permissoes'] },
   { id: 'backup', icon: '💾', label: 'Backup', pages: ['importar', 'exportar'] },
-  { id: 'sistema', icon: '⚙️', label: 'Sistema', pages: ['teclado', 'armazenamento', 'lixeira', 'atualizacoes', 'apps', 'creditos'] },
+  { id: 'sistema', icon: '⚙️', label: 'Sistema', pages: ['teclado', 'armazenamento', 'lixeira', 'atualizacoes', 'apps', 'restaurar', 'creditos'] },
   { id: 'apoie', icon: '❤', label: 'Apoie', pages: ['apoie'], heart: true },
 ];
 
@@ -77,7 +77,7 @@ export function setupNav() {
   nav.replaceChildren(...NAV.map((cat) => {
     const list = h('ul', { class: 'side-sub', id: 'sub-' + cat.id });
     const head = h('button', { class: 'side-cat' + (cat.heart ? ' heart' : ''), type: 'button', 'aria-expanded': 'false', 'aria-controls': list.id,
-      onclick: () => { const open = head.getAttribute('aria-expanded') !== 'true'; if (cat.pages.length === 1 || !open) { go(cat.pages[0]); } else toggle(cat, true); } },
+      onclick: () => { if (cat.pages.length === 1 || catOf(current) !== cat) go(cat.pages[0], { keepDrawer: cat.pages.length > 1 }); else toggle(cat, head.getAttribute('aria-expanded') !== 'true'); } }, // abre direto na 1ª opção; na categoria atual, só recolhe/abre a lista
       h('span', { class: 'ico', 'aria-hidden': 'true' }, cat.icon), h('span', { class: 'lbl' }, cat.label),
       cat.pages.length > 1 ? h('span', { class: 'chev', 'aria-hidden': 'true' }, '›') : null);
     for (const page of cat.pages) {
@@ -98,7 +98,7 @@ export function setupNav() {
     gr.g.classList.toggle('open', open);
   }
 
-  function go(page, { focus = true, replace = false } = {}) {
+  function go(page, { focus = true, replace = false, keepDrawer = false } = {}) {
     if (!panes.has(page)) page = FIRST;
     current = page;
     const cat = catOf(page);
@@ -108,10 +108,10 @@ export function setupNav() {
     for (const gr of groups) { gr.g.classList.toggle('active', gr.cat === cat); if (!search.value.trim()) toggle(gr.cat, gr.cat === cat); }
     crumb.replaceChildren(...[h('span', {}, `${cat.icon} ${t(cat.label)}`), cat.pages.length > 1 && h('span', { class: 'sep' }, ' › '), cat.pages.length > 1 && h('b', {}, title(page))].filter(Boolean));
     (replace ? history.replaceState : history.pushState).call(history, null, '', '#' + page);
-    setDrawer(false);
+    if (!keepDrawer) setDrawer(false); // na gaveta, a categoria abre a 1ª opção e deixa a lista à vista
     document.querySelector('.content')?.scrollTo?.({ top: 0 });
     scrollTo({ top: 0 });
-    if (focus) panes.get(page).focus({ preventScroll: true });
+    if (focus && !keepDrawer) panes.get(page).focus({ preventScroll: true });
     dispatchEvent(new CustomEvent('nt-page', { detail: page })); // páginas que calculam algo ao abrir (Armazenamento)
   }
 
