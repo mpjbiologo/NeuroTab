@@ -468,11 +468,20 @@
         <small class="muted">Com IA (opcional): vão para a IA configurada só os nomes dos grupos e os títulos dos atalhos, nunca os endereços. Você vê a prévia antes de trocar.</small>
       </div>
       <div class="opt-block">
+        <b>Importar favoritos do navegador</b><small class="muted"> Traga seus favoritos como atalhos: distribuídos pelas categorias (com IA ou pelos sites conhecidos), mantendo as pastas como grupos, ou tudo num grupo próprio. Repetidos ficam de fora, você vê a prévia e pode desfazer.</small>
+        <div class="row-inline">
+          <button class="btn" id="bmImport" type="button">⭐ Importar do navegador</button>
+          <button class="btn" id="bmFileBtn" type="button">📄 De um arquivo .html</button>
+          <input type="file" id="bmFile" accept=".html,.htm,text/html" hidden>
+        </div>
+        <small class="muted">"Importar do navegador" pede a permissão de ler os favoritos só na hora. O arquivo .html é o que o navegador gera em "Exportar favoritos" (Chrome, Edge, Firefox, Safari).</small>
+      </div>
+      <div class="opt-block">
         <b>Organizar atalhos por categoria</b><small class="muted"> Cada atalho vai para o grupo da sua categoria (E-mail, Redes sociais, Trabalho, Compras…), criando os grupos que faltarem. Você vê a prévia, escolhe o que aplicar e pode desfazer.</small>
         <div class="row-inline">
           <button class="btn" id="orgAI" type="button">🧠 Organizar com IA</button>
           <button class="btn" id="orgLocal" type="button">🗂️ Pelos sites conhecidos (sem IA)</button>
-          <button class="btn" id="orgUndo" type="button" hidden>↩ Desfazer a última organização</button>
+          <button class="btn" id="orgUndo" type="button" hidden>↩ Desfazer a última organização ou importação</button>
         </div>
         <small class="muted">Com IA (opcional): vão para a IA configurada só o título e o site (domínio) de cada atalho e os nomes dos grupos, nunca o endereço completo.</small>
       </div>
@@ -695,6 +704,16 @@
         <p>Programa de código aberto (licença MIT) que roda modelos de IA no próprio computador.</p>
         <p><b>Por que existe:</b> com ele, os resumos, a organização do cérebro e a análise de imagens são feitos sem internet e sem enviar nada para fora. Precisa de um computador com memória suficiente para o modelo.</p>
         <div class="toolbar"><a class="btn" href="#ia">⚙️ Configurar em IA → Provedor e modelo</a><a class="btn" href="https://ollama.com" target="_blank" rel="noopener">Site oficial</a></div>
+      </div>
+      <h2 data-page="restaurar">Restaurar ao original</h2>
+      <p class="hint">Para começar de novo. As duas opções pedem confirmação.</p>
+      <div class="opt">
+        <div><b>Restaurar as configurações</b><small>Aparência, widgets, layout, dock, voz, IA e todas as opções voltam ao padrão. <b>Ficam</b>: atalhos e grupos, notas, Finanças, mídia e o idioma. Dá para desfazer logo depois.</small></div>
+        <div class="row-inline"><label class="chk"><input type="checkbox" id="resetKeepKeys" checked> Manter as chaves de API</label><button class="btn" id="resetSettings" type="button">↺ Restaurar as configurações</button><button class="btn" id="resetUndo" type="button" hidden>↩ Desfazer</button></div>
+      </div>
+      <div class="opt">
+        <div><b>Apagar tudo e começar do zero</b><small>Apaga deste navegador os atalhos, notas, Finanças, mídia, chaves e configurações, como se a NeuroTab tivesse acabado de ser instalada. Antes, a NeuroTab baixa um backup (sem as chaves). A sincronização com outros aparelhos não é apagada.</small></div>
+        <button class="btn danger" id="resetAll" type="button">🗑 Apagar tudo…</button>
       </div>
           <h2 data-page="creditos">Sobre e créditos</h2>
       <p><b>NeuroTab</b> <span id="aboutVersion"></span> — código aberto, licença MIT. <a href="https://github.com/mpjbiologo/NeuroTab" target="_blank" rel="noopener">github.com/mpjbiologo/NeuroTab</a></p>

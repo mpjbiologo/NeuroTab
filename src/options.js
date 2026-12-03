@@ -34,6 +34,7 @@ import { setupGroupIcons, paintGroupIcons } from './options-groups.js';
 import { setupStorage } from './options-storage.js';
 import { setupDatahub } from './options-datahub.js';
 import { setupPilotOptions } from './options-pilot.js';
+import { setupReset } from './options-reset.js';
 import { setupKeysAndPages } from './options-keys.js';
 import { getKeys as getDataKeys, importKeys as importDataKeys, migrateBrapiToken } from './lib/datahub/keys.js';
 import { setupMenuOptions } from './options-menu.js';
@@ -65,7 +66,7 @@ async function init() {
   setupThemePicker();
   fillSettings();
   bindSettings();
-  setupDock({ getData: () => data, save: () => saveData(data) }); // dock do Modo Clean (0.9.3.9)
+  setupDock({ getData: () => data, save: () => saveData(data), toast }); // dock do Modo Clean (0.9.3.9)
   document.addEventListener('nt-refill', () => fillSettings());
   setupBackground();
   setupAi();
@@ -82,6 +83,7 @@ async function init() {
   setupStorage({ data: () => data });
   setupDatahub({ data: () => data, toast });
   setupPilotOptions({ toast });
+  setupReset({ data: () => data, save: (d) => saveData(d), toast });
   setupKeysAndPages({ data: () => data, toast });
   setupMenuOptions({ data: () => data, toast });
   setupDonation();

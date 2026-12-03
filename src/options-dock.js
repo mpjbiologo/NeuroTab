@@ -71,7 +71,7 @@ function paintPreview() {
   renderDock(inner, data, { ...dock, behavior: 'always' }, { preview: true, popHost: box, iconStyle: data.settings.groupIconStyle, iconEl: (l) => linkIconEl(l, (x) => x.favicon || faviconUrl(x.url, 64)) });
 }
 
-export function setupDock({ getData, save }) {
+export function setupDock({ getData, save, toast = () => {} }) {
   api = { getData, save };
   document.getElementById('cleanDockReset')?.addEventListener('click', async () => {
     const data = getData();
@@ -93,6 +93,17 @@ export function setupDock({ getData, save }) {
     await save();
     document.dispatchEvent(new CustomEvent('nt-refill'));
     paintDockOptions();
+    if (!toWidgets) {
+      // leva até as opções da dock, para ver o resultado (e ligá-la, se estiver desligada)
+      location.hash = 'clean';
+      setTimeout(() => {
+        const el = document.getElementById('cleanDock');
+        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el?.classList.add('flash');
+        setTimeout(() => el?.classList.remove('flash'), 1600);
+      }, 120);
+      toast(dock.on || dock.normal ? t('Visual levado para a dock.') : t('Visual levado para a dock. Ela está desligada: ligue aqui, em "Dock de atalhos".'));
+    } else toast(t('Os widgets agora têm o visual da dock.'));
   };
   document.getElementById('wbFromDock')?.addEventListener('click', () => copy(true));
   document.getElementById('wbToDock')?.addEventListener('click', () => copy(false));

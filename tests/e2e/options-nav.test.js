@@ -14,17 +14,19 @@ test('lateral com sub-abas, links antigos, busca e histórico', async () => {
     assert.equal(await p.locator('.tabs').count(), 0, 'sem abas no topo');
     // todas as sub-abas existem e cada uma tem conteúdo
     const pages = await p.$$eval('.pane', (els) => els.map((e) => e.dataset.page));
-    assert.equal(pages.length, 45, '13 categorias, 45 páginas');
+    assert.equal(pages.length, 46, '13 categorias, 46 páginas');
     assert.equal(await p.locator('.side-cat').count(), 13);
     for (const id of pages) assert.ok((await p.textContent(`#page-${id}`)).trim().length > 20, `página vazia: ${id}`);
     // categoria com sub-abas abre e só ela fica aberta
     await p.click('.side-cat:has-text("Voz")');
+    assert.deepEqual(await visible(p), ['voz'], 'clicar na categoria já abre a primeira opção');
     await p.click('a.side-link[data-page="voz-leitura"]');
     assert.deepEqual(await visible(p), ['voz-leitura']);
     assert.match(await p.textContent('#crumb'), /Voz\s*›\s*Leitura em voz alta/);
     assert.equal(await p.locator('.side-group.open').count(), 1);
     assert.ok(p.url().endsWith('#voz-leitura'));
     // voltar do navegador
+    await p.goBack();
     await p.goBack();
     await p.waitForFunction(() => !document.querySelector('#page-tema').hidden);
     // links antigos (#ia, #notas, #backup…) continuam levando ao lugar certo

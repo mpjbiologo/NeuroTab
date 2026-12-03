@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.9.4.2
+**Importar favoritos do navegador, restaurar ao original e ajustes nas Configurações.**
+
+- ⭐ **Importar favoritos** (Configurações → Nova aba → Atalhos): direto do navegador, com a permissão pedida só na hora, ou de um arquivo .html exportado (Chrome, Edge, Firefox, Safari). Escolha as pastas e como organizar:
+  - 🧠 **distribuir pelas categorias com IA** (vão só o título e o domínio)
+  - 🗂️ **pelos sites conhecidos**, sem IA
+  - 📁 **mantendo as pastas como grupos**
+  - ⭐ **tudo num grupo próprio**, "Favoritos do navegador"
+
+  Repetidos ficam de fora. Há prévia por grupo, e "↩ Desfazer" remove o que foi importado
+- ↺ **Restaurar ao original** (Configurações → Sistema):
+  - **restaurar só as configurações**, mantendo atalhos, notas, Finanças, mídia, idioma e, se quiser, as chaves. Dá para desfazer
+  - **apagar tudo e começar do zero**, com confirmação e backup baixado antes. A sincronização com outros aparelhos não é apagada
+- 🧭 **Menu das Configurações:** clicar numa categoria já abre a primeira opção dela
+- 🧲 **"⬆ Levar para a dock"** agora leva até as opções da dock e avisa se ela está desligada
+
 ## v0.9.4.1
 **Atalhos organizados por categoria, ícones dos grupos por tema e caixas de texto que combinam com o papel de parede.**
 
