@@ -100,6 +100,28 @@ jobs:
           tag_name: ${{ github.event.release.tag_name }}
           files: ponte/dist/*
 
+  # 3c) NeuroTab Connect (app Android, 0.9.6): APK assinado, anexado à release.
+  #     A página do celular e as Configurações baixam de releases/latest/download/neurotab-connect.apk.
+  android:
+    needs: testes
+    uses: ./.github/workflows/android.yml
+    secrets: inherit
+
+  apk:
+    needs: android
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: neurotab-connect
+          path: apk
+      - name: Anexar à release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.event.release.tag_name }}
+          files: apk/*
+
   # 4) Envia a versão para a loja do Firefox (AMO). A Mozilla revisa e, aprovada, todo mundo atualiza sozinho.
   #    Precisa dos segredos AMO_JWT_ISSUER e AMO_JWT_SECRET (docs/store/FIREFOX.md). Sem eles, é pulado.
   #    Job separado: se a AMO falhar, a release e as outras lojas não são afetadas (e dá para rodar de novo só ele).

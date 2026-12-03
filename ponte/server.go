@@ -27,6 +27,7 @@ type Payload struct {
 	At    int64           `json:"at"`
 	From  map[string]any  `json:"from"`
 	Kind  string          `json:"kind,omitempty"`
+	Dest  string          `json:"dest,omitempty"` // NeuroTab Connect (0.9.6): "brain" = vai para o cérebro
 	Text  string          `json:"text"`
 	Image json.RawMessage `json:"image,omitempty"`
 }
@@ -41,6 +42,7 @@ type Hub struct {
 	files    map[string]*hubFile   // mídias que o celular pode pedir (0.9.3.2)
 	uploaded func(p json.RawMessage, path string)
 	auth     *passAuth // senha opcional (0.9.3.3); nil = só o código do QR
+	asker    *asker    // pergunta e espera a resposta da extensão (0.9.6)
 }
 
 func newHub(token, name string, incoming func(json.RawMessage)) *Hub {
@@ -106,6 +108,7 @@ func (h *Hub) routes() http.Handler {
 			Text  string          `json:"text"`
 			Image json.RawMessage `json:"image"`
 			From  map[string]any  `json:"from"`
+			Dest  string          `json:"dest"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&in); err != nil || (strings.TrimSpace(in.Text) == "" && len(in.Image) == 0) {
 			http.Error(w, "vazio", http.StatusBadRequest)
@@ -118,7 +121,7 @@ func (h *Hub) routes() http.Handler {
 		if len(in.Image) > 0 {
 			kind = "image"
 		}
-		b, _ := json.Marshal(Payload{V: 1, ID: newID(), At: time.Now().UnixMilli(), From: in.From, Kind: kind, Text: in.Text, Image: in.Image})
+		b, _ := json.Marshal(Payload{V: 1, ID: newID(), At: time.Now().UnixMilli(), From: in.From, Kind: kind, Text: in.Text, Image: in.Image, Dest: cleanDest(in.Dest)})
 		h.add(b)
 		if h.incoming != nil {
 			h.incoming(b)
@@ -127,6 +130,8 @@ func (h *Hub) routes() http.Handler {
 		_, _ = w.Write([]byte(`{"ok":true}`))
 	})
 	mux.HandleFunc("/api/auth", h.authHandler)
+	mux.HandleFunc("/api/fin", h.finHandler)
+	mux.HandleFunc("/api/ping", h.pingHandler)
 	mux.HandleFunc("/api/file/", h.serveFile)
 	mux.HandleFunc("/api/upload", h.upload)
 	mux.HandleFunc("/api/events", func(w http.ResponseWriter, r *http.Request) {
@@ -180,4 +185,11 @@ func listen(bind string, port int) (net.Listener, int, error) {
 		last = err
 	}
 	return nil, 0, last
+}
+
+func cleanDest(d string) string {
+	if d == "brain" {
+		return d
+	}
+	return ""
 }

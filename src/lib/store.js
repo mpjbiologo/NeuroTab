@@ -6,6 +6,7 @@ import { DEFAULT_TILES, sanitizeTiles, cleanIcon, SHAPES } from './tiles.js';
 import { DEFAULT_CLEAN, sanitizeClean } from './clean.js';
 import { SURFACE_DEFAULT, sanitizeSurface } from './surface.js';
 import { PILOT_DEFAULT, sanitizePilot } from './pilot.js';
+import { PHONE_FIN_DEFAULT, sanitizePhoneFin } from './finance/bank-notif.js';
 import { sanitizeAnswers } from './onboarding.js';
 import { DEFAULT_FINANCE, sanitizeFinancePrefs } from './finance/prefs.js';
 import { DEFAULT_DATAHUB, DEFAULT_WATCH, sanitizeDatahub, sanitizeWatch } from './datahub/prefs.js';
@@ -176,6 +177,7 @@ export const DEFAULT_SETTINGS = {
 DEFAULT_SETTINGS.heroWx = { ...HERO_WX_DEFAULT };
 DEFAULT_SETTINGS.widgetBg = { ...WIDGET_BG_DEFAULT };
 DEFAULT_SETTINGS.pilot = sanitizePilot(PILOT_DEFAULT); // NeuroPilot (0.9.4, #8)
+DEFAULT_SETTINGS.phoneFin = sanitizePhoneFin(PHONE_FIN_DEFAULT); // NeuroTab Connect (0.9.6, #93)
 
 export const DEFAULT_MEDIA = {
   save: 'ask', // ao analisar uma imagem do botão direito: 'auto' guarda na biblioteca, 'ask' pergunta, 'never' só guarda se pedir
@@ -197,6 +199,7 @@ export function mergeSettings(s = {}) {
     heroWx: sanitizeHeroWx(s.heroWx),
     widgetBg: sanitizeWidgetBg(s.widgetBg),
     pilot: sanitizePilot(s.pilot),
+    phoneFin: sanitizePhoneFin(s.phoneFin),
     layoutPrefs: s.layoutPrefs?.answers ? { answers: sanitizeAnswers(s.layoutPrefs.answers), at: Number(s.layoutPrefs.at) || 0 } : null,
     themeWall: s.themeWall === true,
     groupIconStyle: ['emoji', 'line', 'accent', 'mono'].includes(s.groupIconStyle) ? s.groupIconStyle : 'emoji',

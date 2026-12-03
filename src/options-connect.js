@@ -1,0 +1,78 @@
+// NeuroTab — Configurações → 📱 Celular → App Android (0.9.6, #93): baixar e ligar o NeuroTab Connect,
+// gastos e recebimentos dos bancos nas Finanças (para qual conta ou cartão vai cada banco) e o que chegou nesta sessão.
+// "Lançar nas Finanças" e "Avisar" são campos comuns (data-k="phoneFin.*"); aqui o mapeamento e o registro.
+import { h } from './lib/ui.js';
+import { t } from './lib/i18n.js';
+import { qrSvg } from './lib/pix.js';
+import { loadData, saveData } from './lib/store.js';
+import { loadFinance } from './lib/finance/store.js';
+import { BANKS } from './lib/finance/bank-notif.js';
+import { CONNECT_LOG } from './lib/connect-run.js';
+
+export const APK_URL = 'https://github.com/mpjbiologo/NeuroTab/releases/latest/download/neurotab-connect.apk';
+const COMMON = ['nubank', 'itau', 'bradesco', 'bb', 'caixa', 'santander', 'inter', 'c6', 'mercadopago', 'picpay'];
+
+async function paint() {
+  const box = document.getElementById('connectApp');
+  if (!box) return;
+  const { settings } = await loadData();
+  const cfg = settings.phoneFin;
+  const fin = await loadFinance();
+  const log = (await chrome.storage.session.get(CONNECT_LOG))[CONNECT_LOG] || [];
+  const fmt = (c) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: settings.finance?.currency || 'BRL' });
+
+  const download = h('div', { class: 'phone-qr' },
+    h('div', { class: 'phone-qr-img', html: qrSvg(APK_URL, { size: 200, margin: 2 }) }),
+    h('div', { class: 'phone-qr-side' },
+      h('b', {}, t('1. Instale o app no Android')),
+      h('small', {}, t('Leia o QR com a câmera do celular, baixe o arquivo e toque nele para instalar. O Android pede para permitir a instalação desse navegador (é só desta vez). O app vem do GitHub da NeuroTab, não da Play Store.')),
+      h('a', { class: 'btn sm', href: APK_URL, target: '_blank', rel: 'noopener' }, `⬇ ${t('Baixar o APK')}`),
+      h('b', {}, t('2. Ligue o app a este computador')),
+      h('small', {}, t('Ligue a página do celular (Automático), leia o QR dela no celular e toque em "Ligar o app a este computador". Se tiver senha, o app pede uma vez.')),
+      h('b', {}, t('3. Escolha os bancos no app')),
+      h('small', {}, t('No app, toque em "Permitir ler as notificações" e depois em "Escolher os apps de banco". Só as notificações desses apps, e só as que têm um valor em reais, vêm para cá.'))));
+
+  let map;
+  if (fin.state !== 'open') {
+    map = h('p', { class: 'hint' }, `🔒 ${t('Desbloqueie o cofre das Finanças para escolher as contas. Com o cofre bloqueado, o celular guarda os lançamentos e manda depois.')}`);
+  } else {
+    const seen = new Set(log.map((l) => l.bank).filter(Boolean));
+    const banks = BANKS.filter((b) => b.id !== 'outro' && (COMMON.includes(b.id) || cfg.map[b.id] || seen.has(b.name)));
+    const accounts = fin.fin.accounts.filter((a) => !a.archived);
+    const cards = fin.fin.cards.filter((c) => !c.archived);
+    const setMap = async (bank, patch) => {
+      const d = await loadData();
+      const m = { ...d.settings.phoneFin.map, [bank]: { ...(d.settings.phoneFin.map[bank] || {}), ...patch } };
+      d.settings.phoneFin = { ...d.settings.phoneFin, map: m };
+      await saveData(d);
+    };
+    const sel = (bank, k, list, value) => h('select', { 'aria-label': `${bank.name}: ${t(k === 'card' ? 'Cartão' : 'Conta')}`, onchange: (e) => setMap(bank.id, { [k]: e.target.value }) },
+      h('option', { value: '' }, t('Automático')), ...list.map((x) => h('option', { value: x.id, selected: value === x.id }, x.name)));
+    map = h('table', { class: 'connect-map' },
+      h('thead', {}, h('tr', {}, h('th', {}, t('Banco')), h('th', {}, t('Pix, transferências e débito')), h('th', {}, t('Compras no cartão de crédito')))),
+      h('tbody', {}, ...banks.map((b) => h('tr', {}, h('td', {}, b.name),
+        h('td', {}, sel(b, 'account', accounts, cfg.map[b.id]?.account)),
+        h('td', {}, cards.length ? sel(b, 'card', cards, cfg.map[b.id]?.card) : h('small', { class: 'muted' }, t('Sem cartões')))))));
+  }
+
+  const statusTxt = { lancado: '✅', repetido: '♻️', ignorado: '—', bloqueado: '🔒' };
+  const logList = log.length
+    ? h('ul', { class: 'connect-log' }, ...log.slice(0, 20).map((l) => h('li', {},
+      `${statusTxt[l.status] || ''} ${new Date(l.at).toLocaleTimeString()} · `,
+      l.status === 'bloqueado' ? t('Cofre bloqueado: o celular manda de novo depois.')
+        : l.status === 'ignorado' ? `${l.bank || ''} ${t('(não era gasto nem recebimento)')}`
+          : `${l.kind === 'entrada' ? '+' : '−'}${fmt(l.amount)} · ${l.desc}${l.bank ? ` · ${l.bank}` : ''}${l.status === 'repetido' ? ` (${t('já estava lançado')})` : ''}`)))
+    : h('p', { class: 'muted' }, t('Nada chegou do celular desde que o navegador abriu.'));
+
+  box.replaceChildren(download,
+    h('h3', {}, t('Para onde vai cada banco')),
+    h('p', { class: 'hint' }, t('Em "Automático", a NeuroTab procura uma conta ou um cartão com o nome do banco (ou o final do cartão) e, se não achar, usa a primeira conta.')),
+    map,
+    h('h3', {}, t('Chegou do celular')), logList);
+}
+
+export function setupConnect() {
+  addEventListener('nt-page', (e) => { if (e.detail === 'celular-app') paint(); });
+  chrome.storage.onChanged.addListener((c, area) => { if ((area === 'session' && c[CONNECT_LOG]) || (area === 'local' && c.nt_finance)) paint(); });
+  paint();
+}

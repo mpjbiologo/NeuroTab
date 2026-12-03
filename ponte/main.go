@@ -77,6 +77,9 @@ func runNative(in *os.File, out *os.File) error {
 	}
 	hub := newHub(first.Token, first.Name, func(p json.RawMessage) { _ = w.send(Msg{Type: "incoming", Payload: p}) })
 	hub.uploaded = func(p json.RawMessage, path string) { _ = w.send(Msg{Type: "incoming", Payload: p, Path: path}) }
+	if first.Connect {
+		hub.asker = newAsker(func(id string, p json.RawMessage) error { return w.send(Msg{Type: "ask", ID: id, Payload: p}) })
+	}
 	if first.PassKey != "" {
 		if hub.auth = newPassAuth(first.PassSalt, first.PassKey); hub.auth == nil {
 			_ = w.send(Msg{Type: "error", Message: "a senha veio num formato que a Ponte não entende"})
@@ -121,6 +124,10 @@ func runNative(in *os.File, out *os.File) error {
 		case "file": // 0.9.3.2: arquivo que o celular pode pedir em /api/file/<id>
 			if err := hub.registerFromMsg(m.Payload); err != nil {
 				_ = w.send(Msg{Type: "file-error", Message: err.Error()})
+			}
+		case "answer": // 0.9.6: resposta a uma pergunta (ex.: gastos do celular lançados)
+			if hub.asker != nil {
+				hub.asker.answer(m.ID, m.Payload)
 			}
 		case "bye":
 			_ = srv.Close()

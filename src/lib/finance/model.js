@@ -7,7 +7,7 @@ export const FIN_KEY = 'nt_finance';
 export const FIN_VERSION = 1;
 export const KINDS = ['saida', 'entrada', 'transferencia'];
 export const ACCOUNT_KINDS = ['corrente', 'poupanca', 'carteira', 'investimento', 'outro'];
-export const SOURCES = ['manual', 'voz', 'captura', 'ofx', 'csv', 'pdf', 'recorrente'];
+export const SOURCES = ['manual', 'voz', 'captura', 'ofx', 'csv', 'pdf', 'recorrente', 'celular'];
 export const BILL_EVERY = ['month', 'year', 'week'];
 
 export const newId = (p = 'f') => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);

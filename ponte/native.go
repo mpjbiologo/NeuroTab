@@ -30,6 +30,8 @@ type Msg struct {
 	PassKey  string          `json:"passKey,omitempty"`
 	Auth     bool            `json:"auth,omitempty"` // "ready": a senha está valendo (a Ponte antiga não sabe de senha)
 	Bind     string          `json:"bind,omitempty"` // endereço escolhido à mão (vazio = todos os da rede local)
+	ID       string          `json:"id,omitempty"`   // "ask"/"answer": pergunta da Ponte e resposta da extensão (0.9.6)
+	Connect  bool            `json:"connect,omitempty"` // "hello": a extensão sabe responder ao NeuroTab Connect
 }
 
 func readMsg(r io.Reader) (*Msg, error) {

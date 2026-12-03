@@ -11,11 +11,13 @@
 | | `nt_alarms`, `nt_timer`, `nt_pomo`, `nt_stopwatch`, `nt_sound` | Relógio |
 | | `nt_habits`, `nt_focus` | Widgets Hábitos e Foco do dia |
 | | `nt_pilot` | NeuroPilot: sugestões adiadas, dispensadas e silenciadas, e um histórico mínimo (regra, ação e quando; nunca o conteúdo) |
+| | `settings.phoneFin` (em `nt_data`) | NeuroTab Connect: lançar nas Finanças o que vem do celular, avisar, e para qual conta ou cartão vai cada banco |
 | | `nt_study` | Modo Estudante: projetos, tópicos (resumo, mapa e ids das fontes do cérebro), cards com o agendamento SM-2, revisões, questionários, tentativas, glossário, cronograma e meta diária. Entra no backup |
 | | `nt_onboarded`, `nt_layout_undo` | Boas-vindas já vistas e o layout de antes do último "Montar meu layout" (para desfazer) |
 | | `nt_meta` | Versão do esquema (`schema`) e histórico de migrações |
 | | `nt_migration_backup` | Cópia de `nt_data`, `nt_brain` e `nt_trash` antes da última migração |
 | | `nt_update`, `nt_whatsnew`, `nt_cache_*`, `nt_wx_*` | Avisos e caches (podem ser apagados sem perda) |
+| `chrome.storage.session` | `nt_connect_log` | NeuroTab Connect: o que chegou do celular nesta sessão (some ao fechar o navegador) |
 | IndexedDB `neurotab` (versão 3) | `photos` | Fotos do computador para os slides |
 | | `vectors` | Índice da busca por significado (pode ser refeito) |
 | | `captures` | Biblioteca de imagens |
