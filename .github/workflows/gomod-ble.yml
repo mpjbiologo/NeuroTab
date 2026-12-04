@@ -1,0 +1,25 @@
+# Temporário: baixa a biblioteca de Bluetooth, compila a Ponte e mostra go.mod e go.sum no log.
+name: gomod-ble
+on:
+  push:
+    branches: ['gomod-**']
+jobs:
+  gomod:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - name: Dependência e compilação
+        working-directory: ponte
+        run: |
+          go get tinygo.org/x/bluetooth@v0.17.0
+          go mod tidy
+          go vet ./...
+          go test ./...
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o /tmp/p.exe . && ls -la /tmp/p.exe
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /tmp/p-arm . && ls -la /tmp/p-arm
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -o /tmp/p-mac . && ls -la /tmp/p-mac
+          echo "GOMOD64 $(base64 -w0 go.mod)"
+          echo "GOSUM64 $(base64 -w0 go.sum)"
