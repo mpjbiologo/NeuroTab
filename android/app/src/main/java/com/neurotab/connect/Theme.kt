@@ -1,20 +1,16 @@
 package com.neurotab.connect
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
-/** Cores da NeuroTab (roxo) quando o Android não tem cores dinâmicas; no Android 12+ segue o papel de parede. */
+/** Cores da NeuroTab (roxo), iguais em todo celular, combinando com o topo e com a extensão. */
 private val Light = lightColorScheme(
     primary = Color(0xFF5B3FD9), onPrimary = Color.White,
     primaryContainer = Color(0xFFE6DEFF), onPrimaryContainer = Color(0xFF1B0063),
@@ -35,12 +31,7 @@ private val Dark = darkColorScheme(
 @Composable
 fun ConnectTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
-    val ctx = LocalContext.current
-    val colors = when {
-        Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-        dark -> Dark
-        else -> Light
-    }
+    val colors = if (dark) Dark else Light
     MaterialTheme(
         colorScheme = colors,
         shapes = Shapes(small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp), large = RoundedCornerShape(28.dp)),
