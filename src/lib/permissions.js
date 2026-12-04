@@ -32,6 +32,12 @@ export const FEATURES = {
     why: 'Busca dólar, euro, bitcoin (AwesomeAPI), ações e índices da B3 (brapi.dev) e SELIC, CDI e IPCA (dados abertos do Banco Central) para o widget Cotações e para converter moedas na busca. Envia só os códigos dos ativos.',
     origins: ['https://economia.awesomeapi.com.br/*', 'https://brapi.dev/*', 'https://api.bcb.gov.br/*'],
   },
+  openfinance: {
+    label: 'Open Finance (Meu Pluggy)',
+    why: 'Com o client_id e o client_secret da sua aplicação na Pluggy (guardados no cofre das Finanças), baixa as contas, os saldos e os lançamentos dos bancos que você conectou no Meu Pluggy. Nada passa por servidores da NeuroTab.',
+    origins: ['https://api.pluggy.ai/*'],
+    managed: true, // pedido em Finanças → Open Finance
+  },
   hgbrasil: {
     label: 'HG Brasil (cotações, clima e cidade pelo IP)',
     why: 'Com a sua chave da HG Brasil: cotações de reserva, clima com chance de chuva, sol e lua (envia as coordenadas da cidade) e, só quando você clica, a sugestão da cidade pelo endereço IP.',

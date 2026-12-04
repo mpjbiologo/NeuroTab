@@ -42,6 +42,11 @@ export async function loadFinance() {
 
 export class LockedError extends Error { constructor() { super('O cofre das finanças está bloqueado.'); this.code = 'locked'; } }
 
+// Sem o cofre, o client_secret do Open Finance nunca é gravado (nem vai para um backup aberto).
+export function plain(fin) {
+  return fin.openFinance?.clientSecret ? { ...fin, openFinance: { ...fin.openFinance, clientSecret: '' } } : fin;
+}
+
 export async function saveFinance(fin) {
   const clean = sanitizeFinance(fin);
   const raw = (await local().get(FIN_KEY))[FIN_KEY];
@@ -51,7 +56,7 @@ export async function saveFinance(fin) {
     await local().set({ [FIN_KEY]: await sealWith(clean, s.key, raw.salt, raw.iter) });
     if (s.lockMin) await keepKey(s.key, s.lockMin);
   } else {
-    await local().set({ [FIN_KEY]: clean });
+    await local().set({ [FIN_KEY]: plain(clean) });
   }
   return clean;
 }
@@ -86,7 +91,7 @@ export async function disableVault(password) {
   const raw = (await local().get(FIN_KEY))[FIN_KEY];
   if (!isSealed(raw)) return;
   const { fin } = await unlockVault(raw, password);
-  await local().set({ [FIN_KEY]: sanitizeFinance(fin) });
+  await local().set({ [FIN_KEY]: plain(sanitizeFinance(fin)) }); // desligar o cofre apaga o segredo do Open Finance
   await lockFinance();
 }
 
@@ -113,7 +118,7 @@ export async function exportFinance() {
 
 export async function importFinance(json) {
   if (!json || json.format !== 'neurotab-finance' || !json.data) throw new Error('Arquivo não reconhecido. Use um backup das finanças da NeuroTab.');
-  await local().set({ [FIN_KEY]: isSealed(json.data) ? json.data : sanitizeFinance(json.data) });
+  await local().set({ [FIN_KEY]: isSealed(json.data) ? json.data : plain(sanitizeFinance(json.data)) });
   await lockFinance();
   return isSealed(json.data);
 }
