@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.9.6.3
+**O cérebro reconhece comprovantes nas imagens e pergunta se lança nas Finanças.**
+
+- 📄 **Comprovantes nas imagens:** quando uma imagem lida pelo cérebro parece um comprovante, a NeuroTab pergunta *"Lançar nas Finanças?"*. Vale para print, foto, imagem que chegou do celular ou foi salva de uma página, e reconhece:
+  - Pix e transferências enviados ou recebidos
+  - boletos
+  - compras no cartão
+  - cupons fiscais
+- 📝 **Formulário já preenchido**, com a imagem ao lado: valor, data, **de quem** e **para quem**, descrição, categoria sugerida, conta ou cartão e uma observação com o meio de pagamento e o ID da transação. É só conferir e lançar
+- 🔁 **Pagou ou recebeu?** Quando o comprovante não diz (por exemplo, o comprovante que um paciente ou cliente manda), a NeuroTab pergunta, e **aprende o seu nome** para decidir sozinha nas próximas. Também dá para escrever os seus nomes em Configurações → Finanças
+- ♻️ **Sem lançar duas vezes:** avisa quando o mesmo valor já foi lançado em datas próximas, por exemplo, porque veio da notificação do banco no celular
+- ✨ **Conferir com a IA (opcional):** com uma IA com visão configurada, um botão lê o comprovante de novo pela IA. Se a IA for de um serviço na internet, a imagem só é enviada depois de você autorizar
+- 🔍 Onde a pergunta aparece:
+  - na nova aba, assim que a imagem é lida
+  - no **NeuroPilot**, até você decidir (regra nova, que pode ser desligada)
+  - num aviso no topo das **Finanças**
+  - na janela **Analisar imagem**
+- 🗂️ As imagens já lidas antes desta versão também são conferidas, só pelo texto já lido, sem ler a imagem de novo
+- 🔒 A leitura é feita **neste computador**. Nada vai para a internet sem você pedir
+- 🏷️ No cérebro, o comprovante ganha a etiqueta `comprovante`
+- 🌐 Tudo em português, inglês e espanhol. **Não precisa atualizar a Ponte nem o app**
+
 ## v0.9.6.2
 **A Ponte atualiza de verdade, e o app ganha leitor de QR e visual novo.**
 

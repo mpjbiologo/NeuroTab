@@ -120,3 +120,16 @@ test('Modo Estudante no NeuroPilot: revisões, cronograma atrasado e prova chega
   assert.equal(s.filter((x) => x.icon === '📅').map((x) => x.title).join(), 'Prova: Bioquímica');
   assert.equal(computeSuggestions({ study, now: NOW, prefs: { rules: { study: false } } }).some((x) => x.rule === 'study'), false);
 });
+
+test('comprovantes nas imagens viram sugestão para lançar (0.9.6.3)', () => {
+  const receipts = [
+    { captureId: 'c1', status: 'pending', kind: 'saida', amount: 15000, desc: 'Maria Souza', at: NOW },
+    { captureId: 'c2', status: 'done', kind: 'entrada', amount: 100, desc: 'X', at: NOW },
+    { captureId: 'c3', status: 'pending', kind: 'entrada', amount: 22000, desc: '', label: 'Pix recebido', unsure: true, at: NOW },
+  ];
+  const s = computeSuggestions({ receipts, now: NOW }).filter((x) => x.rule === 'receipts');
+  assert.deepEqual(s.map((x) => x.target.id), ['c1', 'c3']);
+  assert.match(s[0].title, /^−R\$\s?150,00 · Maria Souza$/);
+  assert.match(s[1].title, /^R\$\s?220,00 · Pix recebido$/, 'incerto: sem sinal');
+  assert.equal(computeSuggestions({ receipts, now: NOW, prefs: { rules: { receipts: false } } }).some((x) => x.rule === 'receipts'), false);
+});

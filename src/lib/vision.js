@@ -225,4 +225,18 @@ Formato: {"titulo": "até 8 palavras", "descricao": "2 a 4 frases sobre o que ap
   };
 }
 
+/**
+ * Pergunta à IA com visão e espera JSON (0.9.6.3: ler comprovantes). Mesmas regras de describeImage:
+ * IA na internet só com a autorização da pessoa (quem chama confere visionNeedsConsent).
+ */
+export async function imageJson(settings, blob, { system, text = '', override = null, allowCloudReserve = false, maxTokens = 2000 } = {}) {
+  if (!visionAvailable(settings)) throw new Error('Configure a IA em Configurações → IA para ler imagens.');
+  const c = aiConfig(settings, 'images', { override });
+  const model = c.id === 'ollama' && c.autoVision ? await ollamaVisionModel(c) : '';
+  const { blob: img } = await normalizeImage(blob, { max: 1600 });
+  const content = [{ type: 'image', mime: img.type || 'image/jpeg', data: await toBase64(img) }, { type: 'text', text: text || 'Leia a imagem.' }];
+  const raw = await complete(settings, { task: 'images', override, allowCloudReserve, system, messages: [{ role: 'user', content }], json: true, maxTokens, model });
+  return parseJson(raw);
+}
+
 export { findAddress } from './address.js';

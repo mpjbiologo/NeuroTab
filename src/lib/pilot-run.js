@@ -6,6 +6,7 @@ import { loadData } from './store.js';
 import { loadItems } from './brain.js';
 import { loadFinance } from './finance/store.js';
 import { loadStudy } from './study/store.js';
+import { pendingReceipts } from './finance/receipt-store.js';
 import { PILOT_KEY, computeSuggestions, visible, applyAction, sanitizeState, prune, sanitizePilot } from './pilot.js';
 
 export async function loadPilotState() {
@@ -32,7 +33,8 @@ export async function currentSuggestions({ now = Date.now(), data = null, items 
     } catch { /* sem finanças: as outras regras seguem */ }
   }
   const study = prefs.rules.study ? await loadStudy().catch(() => null) : null;
-  const all = computeSuggestions({ items: items || await loadItems(), fin, study, now, prefs, money: d.settings.finance || {} });
+  const receipts = prefs.rules.receipts && d.settings.finance?.receipts !== false ? await pendingReceipts().catch(() => []) : [];
+  const all = computeSuggestions({ items: items || await loadItems(), fin, study, receipts, now, prefs, money: d.settings.finance || {} });
   return { list: visible(all, state, now), all, prefs, state, finLocked };
 }
 

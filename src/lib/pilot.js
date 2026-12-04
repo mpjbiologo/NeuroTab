@@ -20,11 +20,12 @@ export const RULES = {
   noTime: { icon: '🕓', label: 'Tarefas sem data' },
   stale: { icon: '🗂️', label: 'Notas, ideias e fontes paradas' },
   study: { icon: '🎓', label: 'Estudos: revisões, cronograma e provas' },
+  receipts: { icon: '📄', label: 'Comprovantes nas imagens para lançar' },
 };
 
 export const PILOT_DEFAULT = {
   on: true,
-  rules: { overdue: true, due: true, bills: true, budget: true, noTime: true, stale: true, study: true },
+  rules: { overdue: true, due: true, bills: true, budget: true, noTime: true, stale: true, study: true, receipts: true },
   dueHours: 24, // avisa de um prazo a partir de quantas horas antes (24 = "1 dia antes e no dia")
   staleDays: 30, // nota/ideia/fonte sem mexer há quantos dias
   notify: false, // notificação do sistema para o urgente (uma por dia)
@@ -84,7 +85,7 @@ export function span(ms, now) {
  * `key` muda quando o motivo muda (ex.: o prazo foi trocado), para a sugestão voltar.
  * target: { kind: 'item', id } | { kind: 'bill', id, key } | { kind: 'budget', cat }
  */
-export function computeSuggestions({ items = [], fin = null, study = null, now = Date.now(), prefs = PILOT_DEFAULT, money = {} } = {}) {
+export function computeSuggestions({ items = [], fin = null, study = null, receipts = null, now = Date.now(), prefs = PILOT_DEFAULT, money = {} } = {}) {
   const p = sanitizePilot(prefs);
   if (!p.on) return [];
   const out = [];
@@ -131,6 +132,13 @@ export function computeSuggestions({ items = [], fin = null, study = null, now =
         const cat = fin.categories.find((c) => c.id === b.cat);
         out.push({ key: `budget:${b.cat}:${month}:${b.level}`, rule: 'budget', icon: cat?.icon || '📊', title: `${cat?.name || b.cat}: ${Math.round(b.pct * 100)}% do orçamento`, why: b.level === 'over' ? `Passou do limite do mês (${fmt(b.spent)} de ${fmt(b.limit)}).` : `Perto do limite do mês (${fmt(b.spent)} de ${fmt(b.limit)}).`, from: 'Finanças', urgency: b.level === 'over' ? 3 : 2, target: { kind: 'budget', cat: b.cat }, at: now });
       }
+    }
+  }
+  // Comprovantes achados nas imagens (0.9.6.3): perguntar se lança nas Finanças
+  if (receipts?.length && on('receipts')) {
+    const fmt = (c) => fmtMoney(c, { currency: money.currency || 'BRL', hidden: !!money.discreet });
+    for (const r of receipts.filter((x) => x.status === 'pending').slice(0, 3)) {
+      out.push({ key: `receipts:${r.captureId}`, rule: 'receipts', icon: '📄', title: `${r.unsure ? '' : r.kind === 'entrada' ? '+' : '−'}${fmt(r.amount)} · ${r.desc || r.label || 'Comprovante'}`, why: 'Achei este comprovante nas suas imagens. Lançar nas Finanças?', from: 'Imagens', urgency: 1, target: { kind: 'receipt', id: r.captureId }, at: r.at || now });
     }
   }
   // Modo Estudante (0.9.5): revisões do dia, cronograma atrasado e prova chegando

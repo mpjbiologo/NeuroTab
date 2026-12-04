@@ -11,6 +11,8 @@ export const DEFAULT_FINANCE = {
   mailHint: true, // e-mail com "fatura"/"vencimento" no assunto vira aviso no widget
   widgetBills: 3, // quantas contas a pagar o widget mostra
   vaultAsked: false, // já sugeriu o cofre no primeiro uso
+  receipts: true, // 0.9.6.3: procurar comprovantes nas imagens lidas e perguntar se lança
+  myNames: '', // nomes da pessoa nos comprovantes (separados por vírgula), para saber se pagou ou recebeu
 };
 
 export function sanitizeFinancePrefs(p) {
@@ -25,5 +27,7 @@ export function sanitizeFinancePrefs(p) {
     mailHint: s.mailHint !== false,
     widgetBills: n(s.widgetBills, 0, 8, 3),
     vaultAsked: !!s.vaultAsked,
+    receipts: s.receipts !== false,
+    myNames: String(s.myNames || '').slice(0, 300),
   };
 }
