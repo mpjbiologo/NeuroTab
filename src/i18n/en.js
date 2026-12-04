@@ -3649,6 +3649,12 @@ export default {
     "O app NeuroTab Connect no Android e a NeuroTab Ponte, no mesmo Wi-Fi": "The NeuroTab Connect app on Android and NeuroTab Ponte, on the same Wi-Fi",
     "📞 Mãe · Atender · Recusar": "📞 Mom · Answer · Decline",
     "💬 WhatsApp · Ana: oi! ↩️": "💬 WhatsApp · Ana: hi! ↩️",
+    // Bluetooth (em teste)
+    "ligado ao celular": "connected to the phone",
+    "procurando o celular…": "looking for the phone…",
+    "Bluetooth com o app (em teste): quando o celular não alcança o computador pelo Wi-Fi, as mensagens, as notificações e os comandos vão pelo Bluetooth. Fotos e arquivos esperam o Wi-Fi. Por enquanto, no Windows e no Linux.": "Bluetooth with the app (testing): when the phone can't reach the computer over Wi-Fi, messages, notifications and commands go over Bluetooth. Photos and files wait for Wi-Fi. For now, on Windows and Linux.",
+    "Abrindo a Ponte…": "Opening Ponte…",
+    "No app, ligue Bluetooth (em teste) no cartão Computador.": "In the app, turn on Bluetooth (em teste) on the Computador card.",
   },
   // Textos com partes variáveis: {0}, {1}… (a ordem pode mudar na tradução)
   patterns: [

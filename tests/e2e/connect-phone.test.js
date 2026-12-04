@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { launch, extWith, EXT } from './helpers.js';
+import { launch, extWith, EXT, buildPonte } from './helpers.js';
 
 const S = await import('../../src/lib/clipboard-share.js');
 const sw = (x) => x.ctx.serviceWorkers()[0];
@@ -16,7 +16,7 @@ test('computador → celular: enviar, lembretes e área de transferência', asyn
   let ponte;
   try {
     ponte = join(mkdtempSync(join(tmpdir(), 'ponte-')), 'neurotab-ponte');
-    execFileSync('go', ['build', '-o', ponte, '.'], { cwd: join(EXT, 'ponte'), stdio: 'pipe' });
+    buildPonte(ponte);
   } catch {
     return t.skip('sem Go para compilar a Ponte');
   }
@@ -87,6 +87,12 @@ test('computador → celular: enviar, lembretes e área de transferência', asyn
     await p.locator('#connectApp .connect-feats li', { hasText: 'Enviar … para o celular' }).waitFor();
     assert.equal(await p.locator('[data-k="phoneApp.alerts"]').isChecked(), true);
     assert.equal(await p.locator('#phoneAutoCopy').isChecked(), false);
+    // Bluetooth (em teste): a Ponte reabre e conta como está (sem rádio aqui: desligado), e a rede local segue
+    await p.locator('#phoneBle').check();
+    let bleSt;
+    for (let i = 0; i < 60 && !(bleSt = (await x.storage(p, 'nt_clipshare_state'))?.lan?.ble); i++) await p.waitForTimeout(200);
+    assert.equal(bleSt?.status, 'off', JSON.stringify(bleSt));
+    assert.equal((await x.storage(p, 'nt_clipshare_state')).lan.status, 'on');
     await p.locator('[data-k="phoneApp.alerts"]').uncheck();
     await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data?.settings?.phoneApp?.alerts === false);
     assert.deepEqual(x.errors.filter((e) => !e.includes('127.0.0.1')), []);
