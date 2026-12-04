@@ -28,9 +28,7 @@ adb shell am start -n $PKG/.MainActivity; shot 1-inicio 6
 prefs /tmp/paired.xml
 adb shell am start -n $PKG/.MainActivity; shot 2-ligado
 adb shell input swipe 540 1800 540 500 300; shot 3-ligado-rolado 2
-adb shell am force-stop $PKG
-adb shell am start -n $PKG/.MainActivity; sleep 5
-adb shell input tap 540 1775; shot 4-bancos 6
+adb shell am start -n $PKG/.BanksActivity; shot 4-bancos 6
 adb shell input keyevent KEYCODE_BACK
 adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://exemplo.com/artigo-interessante" -n $PKG/.ShareActivity; shot 5-compartilhar
 adb shell input keyevent KEYCODE_BACK

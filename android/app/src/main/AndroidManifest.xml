@@ -40,7 +40,8 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".BanksActivity" android:exported="false" android:label="@string/banks_title" />
+        <!-- exportada só no APK de teste, para as fotos automáticas das telas -->
+        <activity android:name=".BanksActivity" android:exported="${testExported}" android:label="@string/banks_title" />
 
         <activity
             android:name=".ShareActivity"

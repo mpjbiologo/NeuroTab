@@ -22,6 +22,7 @@ android {
         targetSdk = 36 // exigido pela Play Store para apps novos desde 31/08/2026
         versionCode = code
         versionName = ver
+        manifestPlaceholders["testExported"] = "false"
     }
 
     // Assinatura: no CI, a chave vem dos segredos do repositório (NT_KEYSTORE em base64, senha e alias).
@@ -39,6 +40,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders["testExported"] = "true"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
