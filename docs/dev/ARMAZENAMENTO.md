@@ -20,6 +20,8 @@
 | | `nt_meta` | Versão do esquema (`schema`) e histórico de migrações |
 | | `nt_migration_backup` | Cópia de `nt_data`, `nt_brain` e `nt_trash` antes da última migração |
 | | `nt_update`, `nt_whatsnew`, `nt_cache_*`, `nt_wx_*` | Avisos e caches (podem ser apagados sem perda) |
+| `chrome.storage.local` | `nt_phone_out` | Do computador para o celular (0.9.7.1): o que foi mandado com "📱 Enviar para o celular" nos últimos 3 dias (até 30), para mandar de novo quando a Ponte reabrir |
+| `chrome.storage.local` | `nt_data.settings.phoneApp` | Lembretes no celular (`alerts`) e "Colar direto" (`autoCopy`) |
 | `chrome.storage.session` | `nt_connect_log` | NeuroTab Connect: o que chegou do celular nesta sessão (some ao fechar o navegador) |
 | IndexedDB `neurotab` (versão 3) | `photos` | Fotos do computador para os slides |
 | | `vectors` | Índice da busca por significado (pode ser refeito) |

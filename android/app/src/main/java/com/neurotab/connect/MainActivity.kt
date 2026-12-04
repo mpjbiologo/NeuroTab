@@ -575,8 +575,10 @@ class MainActivity : ComponentActivity() {
                 if (it.image) Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Image, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.width(6.dp)); Text("Imagem", style = MaterialTheme.typography.bodyMedium)
                 } else {
+                    // título e o resto do texto (sem repetir quando o texto é só o título)
+                    val rest = if (it.title.isNotEmpty()) it.text.removePrefix(it.title).trim() else it.text
                     if (it.title.isNotEmpty()) Text(it.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(if (it.title.isNotEmpty()) it.text.removePrefix(it.title).trim().ifEmpty { it.text } else it.text,
+                    if (rest.isNotEmpty()) Text(rest,
                         style = if (it.title.isNotEmpty()) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
                         color = if (it.title.isNotEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }

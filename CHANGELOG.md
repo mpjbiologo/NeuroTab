@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.9.7.1
+**NeuroTab Connect nos dois sentidos: o computador manda para o celular, a área de transferência vai e volta, e o app ganhou captura rápida, widget e atualização sozinho.**
+
+- 📱 **Enviar para o celular:** botão direito numa página, num link ou num texto → NeuroTab → Mais → "Enviar … para o celular". Chega no app com uma notificação, com os botões Copiar e Abrir
+- 📋 **Área de transferência nos dois sentidos:**
+  - o app mostra o que você copiou no computador, e um toque copia no celular
+  - o botão "Enviar o que copiei aqui" (também no widget) manda para o computador o que você copiou no celular
+  - com a opção nova **Colar direto**, isso entra também na área de transferência do sistema, pronto para colar
+- ⏰ **Lembretes e agenda no celular:** os lembretes e os avisos da agenda dos próximos 7 dias vão para o app, que os agenda no próprio celular. Eles tocam na hora mesmo com o computador desligado. Dá para desligar em Configurações → Celular → App Android
+- ⚡ **Captura rápida no app:** nota, ditado por voz, foto (fotos de comprovantes são reconhecidas nas Finanças) e "copiado", direto para o Meu cérebro
+- 🧩 **Widget na tela inicial e atalho no painel rápido:** os quatro botões da captura rápida e o último item do computador (um toque copia)
+- 🔄 **O app se atualiza:**
+  - avisa quando sai uma versão nova e baixa do GitHub da NeuroTab
+  - confere o arquivo antes de instalar
+  - o Android pede a sua confirmação
+- 🌉 **NeuroTab Ponte 0.9.7.1:** guarda a lista de lembretes para o celular. Atualize a Ponte para os lembretes; o resto funciona com a Ponte anterior
+
 ## v0.9.7
 **Open Finance nas Finanças: os lançamentos dos seus bancos chegam sozinhos, pelo Meu Pluggy.**
 

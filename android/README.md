@@ -4,6 +4,9 @@ App que liga o celular à NeuroTab pela **NeuroTab Ponte**, só na rede local (#
 
 - **Compartilhar → NeuroTab:** textos e links vão para o Meu cérebro ou a área de transferência; fotos, vídeos, áudios e documentos para `Downloads/NeuroTab/Do celular` no computador. Fila offline: o que não chegou fica guardado e vai quando o computador estiver no mesmo Wi-Fi.
 - **Gastos e recebimentos:** lê as notificações dos apps de banco que a pessoa marcar. Só saem as que têm um valor em reais e não são códigos ou senhas. Quem decide se é gasto ou recebimento e em qual conta lançar é a NeuroTab (`src/lib/finance/bank-notif.js`).
+- **Do computador (0.9.7.1):** o que a NeuroTab manda com "📱 Enviar para o celular" chega com notificação (Copiar e Abrir); a área de transferência do computador aparece no app; os lembretes e avisos da agenda dos próximos 7 dias são agendados no `AlarmManager` e tocam mesmo com o computador desligado. O app busca na Ponte a cada 15 min (`FetchWorker`) e a cada 5 s com a tela aberta.
+- **Captura rápida (0.9.7.1):** nota, voz (reconhecimento do Android), foto (app de câmera do Android, sem permissão de câmera) e "copiado", pelo app, pelo `CaptureTile` (painel rápido) e pelo `CaptureWidget` (tela inicial).
+- **Atualização (0.9.7.1):** `Updater` consulta `releases/latest` uma vez por dia, baixa `neurotab-connect.apk`, confere com o `.sha256` da release e pede ao Android para instalar (mesma assinatura obrigatória).
 - **Ligar:** o app lê o QR de Configurações → Celular com o leitor do Google Play services (sem permissão de câmera). Também dá para colar o link ou tocar em "Ligar o app a este computador" na página do celular (`neurotab://pair?u=…&t=…`). A senha opcional da Ponte é provada como na página (PBKDF2 + HMAC), sem passar pela rede.
 
 ## Interface
