@@ -25,7 +25,7 @@ jobs:
           gradle-version: '8.14.3'
       - name: APK de teste
         working-directory: android
-        run: gradle --no-daemon assembleDebug
+        run: for n in 1 2 3; do gradle --no-daemon assembleDebug && break; [ "$n" = 3 ] && exit 1; sleep 30; done
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
