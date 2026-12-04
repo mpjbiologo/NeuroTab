@@ -6,14 +6,14 @@
 // Puro (sem chrome.*), para os testes.
 
 export const PHONE_OUT_KEY = 'nt_phone_out'; // o que foi mandado e o celular ainda pode buscar (a Ponte só guarda na memória)
-export const PHONE_APP_DEFAULT = { alerts: true, autoCopy: false };
+export const PHONE_APP_DEFAULT = { alerts: true, autoCopy: false, desk: true };
 export const ALERT_DAYS = 7;
 const OUT_DAYS = 3;
 const OUT_MAX = 30;
 
 export function sanitizePhoneApp(x) {
   const o = x && typeof x === 'object' ? x : {};
-  return { alerts: o.alerts !== false, autoCopy: o.autoCopy === true };
+  return { alerts: o.alerts !== false, autoCopy: o.autoCopy === true, desk: o.desk !== false }; // desk: avisar neste computador as notificações do celular (0.9.7.2)
 }
 
 const clip = (s, n) => String(s ?? '').replace(/\s+$/g, '').slice(0, n);

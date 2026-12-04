@@ -103,6 +103,18 @@ class Api(private val p: Prefs) {
         return Logic.parseAlerts(r.body)
     }
 
+    /** Notificação, ligação ou resultado de comando → NeuroTab (0.9.7.2). Ponte antiga (404): ignora. */
+    fun notif(j: JSONObject): Res = call("POST", "/api/notif", j.put("from", from()).toString(), timeoutMs = 10_000)
+
+    /** Espera até 25 s pelos comandos da NeuroTab (responder, dispensar, atender, recusar). */
+    fun cmds(): List<JSONObject> {
+        val r = call("GET", "/api/cmds?wait=25&device=" + java.net.URLEncoder.encode(p.deviceId, "UTF-8"), timeoutMs = 40_000)
+        if (r.code == 404) throw IOException("Ponte antiga")
+        if (!r.ok) throw IOException("Erro ${r.code}")
+        val a = r.json().optJSONArray("cmds") ?: return emptyList()
+        return (0 until a.length()).mapNotNull { a.optJSONObject(it) }
+    }
+
     private fun from() = JSONObject().put("id", p.deviceId).put("name", p.deviceName)
 
     fun sendText(text: String, dest: String): Res =

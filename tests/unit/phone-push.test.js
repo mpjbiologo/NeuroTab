@@ -45,8 +45,8 @@ test('lembretes e compromissos para o celular agendar', () => {
 });
 
 test('opções e menu', () => {
-  assert.deepEqual(sanitizePhoneApp(undefined), { alerts: true, autoCopy: false });
-  assert.deepEqual(sanitizePhoneApp({ alerts: false, autoCopy: true }), { alerts: false, autoCopy: true });
+  assert.deepEqual(sanitizePhoneApp(undefined), { alerts: true, autoCopy: false, desk: true });
+  assert.deepEqual(sanitizePhoneApp({ alerts: false, autoCopy: true, desk: false }), { alerts: false, autoCopy: true, desk: false });
   assert.ok(actionsFor({}, 'link').some((a) => a.id === 'phone-link'));
   assert.ok(menuPlan({}).some((m) => m.id === 'nt-phone-page' && m.parentId === 'nt-more'));
 });

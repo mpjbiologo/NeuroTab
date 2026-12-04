@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.9.7.2
+**As notificações e as ligações do celular na NeuroTab: responda, dispense, atenda e recuse pelo computador.**
+
+- 📱 **Widget novo "Celular"**: as notificações dos apps que você escolher no celular (WhatsApp, Telegram, e-mail e outros) aparecem na NeuroTab, com o ícone do app. Em cada uma, dá para:
+  - ↩️ **Responder** (quando o app deixa responder pela notificação)
+  - ✕ **Dispensar** (some também do celular)
+  - 📋 **Copiar** e 🧠 **guardar no Meu cérebro**
+- 📞 **Ligações:** quem está ligando aparece no widget e num aviso do computador, com **Atender** e **Recusar**. Durante a ligação, **Encerrar**. A voz fica no celular, no viva-voz quando o Android permitir
+- 🔔 **Avisos no computador** quando chega uma notificação do celular, com "Dispensar no celular". Dá para desligar no ⚙️ do widget
+- 🔒 **Privacidade:**
+  - só os apps que você marcar no celular
+  - códigos de verificação e senhas ficam escondidos
+  - no computador, o conteúdo fica só até fechar o navegador
+  - tudo pela rede local, sem internet
+- 📲 **No app NeuroTab Connect:** cartão "Notificações no computador", com a escolha dos apps e a permissão de atender e recusar ligações
+- 🌉 **NeuroTab Ponte 0.9.7.2:** leva as notificações para a NeuroTab e os comandos de volta para o celular, que responde em segundos. Atualize a Ponte e o app para usar
+
 ## v0.9.7.1
 **NeuroTab Connect nos dois sentidos: o computador manda para o celular, a área de transferência vai e volta, e o app ganhou captura rápida, widget e atualização sozinho.**
 

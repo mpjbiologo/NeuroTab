@@ -90,6 +90,7 @@ async function paint() {
       h('li', {}, `📱 ${t('Botão direito numa página, num link ou num texto → NeuroTab → Mais → "Enviar … para o celular". Chega no app com uma notificação.')}`),
       h('li', {}, `📋 ${t('O app mostra a área de transferência deste computador: toque para copiar no celular. E o botão "Enviar o que copiei" manda para cá o que você copiou no celular.')}`),
       h('li', {}, `📝 ${t('Nota, ditado por voz e foto direto para o Meu cérebro, pelo app, pelo atalho do painel rápido ou pelo widget da tela inicial. Fotos de comprovantes são reconhecidas nas Finanças.')}`),
+      h('li', {}, `📞 ${t('Widget 📱 Celular: as notificações dos apps que você escolher no app, com Responder e Dispensar, e as ligações com Atender e Recusar (a voz fica no celular).')}`),
       h('li', {}, `🔄 ${t('O app avisa quando sai uma versão nova e se atualiza com um toque.')}`)),
     h('label', { class: 'chk' }, autoCopy, ` 📋 ${t('Colar direto: o que eu mandar do celular para a área de transferência entra também na área de transferência deste computador (pede a permissão de escrever nela)')}`));
 

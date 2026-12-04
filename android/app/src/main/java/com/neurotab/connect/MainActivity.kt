@@ -52,6 +52,9 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.DesktopWindows
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.CreditCard
@@ -128,11 +131,17 @@ data class Home(
     val alarms: Int = 0,
     val ponteAlerts: Boolean? = null,
     val lastFetch: Long = 0,
+    // 0.9.7.2
+    val notifOn: Boolean = false,
+    val notifApps: Int? = null,
+    val callsOn: Boolean = true,
+    val canAnswer: Boolean = false,
 )
 
 sealed interface Dlg {
     data object Paste : Dlg
     data object Disclosure : Dlg
+    data object NotifDisclosure : Dlg
     data object Unpair : Dlg
     data class Password(val error: String?) : Dlg
 }
@@ -147,6 +156,10 @@ class MainActivity : ComponentActivity() {
     @Volatile private var live = false
 
     private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh() }
+    private val askCalls = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (!ok) message = "Sem a permissão, o computador ainda mostra a ligação, mas Atender e Recusar podem não funcionar."
+        refresh()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -209,6 +222,7 @@ class MainActivity : ComponentActivity() {
             inbox = Fetch.inbox(this).take(6), pcClip = Fetch.pcClip(this).take(8), update = p.updVersion, updNotes = p.updNotes,
             notifOk = Notifs.allowed(this), notifyPush = p.notifyPush, alarms = Alarms.saved(this).count { it.at > System.currentTimeMillis() },
             ponteAlerts = p.ponteAlerts, lastFetch = p.lastFetch,
+            notifOn = p.notifOn, notifApps = p.notifApps?.size, callsOn = p.callsOn, canAnswer = Mirror.canAnswer(this),
         )
     }
 
@@ -267,6 +281,21 @@ class MainActivity : ComponentActivity() {
     private fun askNotifications() {
         if (!p.disclosureOk) { dialog = Dlg.Disclosure; return }
         startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+    }
+
+    /** Notificações no computador: aviso de uso na primeira vez, depois a leitura das notificações. */
+    private fun setNotifOn(on: Boolean) {
+        if (on && !p.notifDisclosureOk) { dialog = Dlg.NotifDisclosure; return }
+        p.notifOn = on
+        if (on && !listenerOn()) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        if (on && p.callsOn && !Mirror.canAnswer(this)) askCalls.launch(Manifest.permission.ANSWER_PHONE_CALLS)
+        refresh()
+    }
+
+    private fun setCallsOn(on: Boolean) {
+        p.callsOn = on
+        if (on && !Mirror.canAnswer(this)) askCalls.launch(Manifest.permission.ANSWER_PHONE_CALLS)
+        refresh()
     }
 
     private fun copy(text: String) {
@@ -339,6 +368,7 @@ class MainActivity : ComponentActivity() {
                         FromPcCard()
                         ClipCard()
                     }
+                    if (home.paired) NotifCard()
                     MoneyCard()
                     QueueCard()
                     ShareCard()
@@ -488,6 +518,49 @@ class MainActivity : ComponentActivity() {
             Icon(Icons.Rounded.Lock, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(6.dp))
             Text("Só saem do celular avisos com valor em reais. Códigos e senhas são descartados.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+
+    @Composable
+    private fun NotifCard() = Section(
+        Icons.Rounded.DesktopWindows, "Notificações no computador",
+        trailing = { Switch(checked = home.notifOn, onCheckedChange = { setNotifOn(it) }) },
+    ) {
+        Muted("As notificações dos apps que você escolher aparecem no widget 📱 Celular da NeuroTab, com Responder e Dispensar. Ligações chegam com Atender e Recusar.")
+        if (home.notifOn) {
+            Spacer(Modifier.height(8.dp))
+            val ok = MaterialTheme.colorScheme.tertiary
+            val warn = MaterialTheme.colorScheme.error
+            Row2(
+                if (home.listener) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber, if (home.listener) ok else warn,
+                "Leitura das notificações", if (home.listener) "Permitida" else "Falta permitir",
+                onClick = { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
+                action = { if (!home.listener) FilledTonalButton(onClick = { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) { Text("Permitir") } },
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
+            Row2(
+                Icons.Rounded.Apps, MaterialTheme.colorScheme.primary, "Quais apps",
+                when (val n = home.notifApps) { null -> "Mensagens e e-mail (WhatsApp, Telegram…)"; 0 -> "Nenhum marcado"; 1 -> "1 app marcado"; else -> "$n apps marcados" },
+                onClick = { startActivity(Intent(this@MainActivity, BanksActivity::class.java).putExtra("mode", "notif")) },
+                action = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
+            Row2(
+                Icons.Rounded.Call, if (!home.callsOn || home.canAnswer) MaterialTheme.colorScheme.primary else warn, "Ligações",
+                when {
+                    !home.callsOn -> "Não aparecem no computador"
+                    home.canAnswer -> "Atender e recusar pelo computador (a voz fica no celular)"
+                    else -> "Falta permitir atender e recusar"
+                },
+                onClick = { if (home.callsOn && !home.canAnswer) askCalls.launch(Manifest.permission.ANSWER_PHONE_CALLS) },
+                action = { Switch(checked = home.callsOn, onCheckedChange = { setCallsOn(it) }) },
+            )
+            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Lock, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(6.dp))
+                Text("Códigos e senhas ficam escondidos. Só vai para o seu computador, pelo Wi-Fi.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 
@@ -685,6 +758,26 @@ class MainActivity : ComponentActivity() {
                     }
                 },
                 confirmButton = { Button(onClick = { dialog = null; p.disclosureOk = true; askNotifications() }) { Text("Concordo") } },
+                dismissButton = { TextButton(onClick = { dialog = null }) { Text("Agora não") } },
+            )
+            Dlg.NotifDisclosure -> AlertDialog(
+                onDismissRequest = { dialog = null },
+                icon = { Icon(Icons.Rounded.DesktopWindows, null) },
+                title = { Text("Notificações no computador") },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        Text("O NeuroTab Connect vai ler as notificações dos apps que você escolher (por exemplo, WhatsApp e e-mail) e as ligações, e mostrá-las na NeuroTab do seu computador, de onde você pode responder, dispensar, atender e recusar.")
+                        Spacer(Modifier.height(10.dp))
+                        for (t in listOf(
+                            "Só os apps que você marcar. Os outros não saem do celular.",
+                            "Códigos de verificação e senhas ficam escondidos.",
+                            "Vai direto para o seu computador, pelo Wi-Fi. Nada vai para a internet, para nós ou para terceiros, e no computador fica só até fechar o navegador.",
+                            "A voz das ligações continua no celular.",
+                            "Desligue quando quiser, aqui ou nas configurações do Android.",
+                        )) Row(Modifier.padding(vertical = 3.dp)) { Text("•  "); Text(t, style = MaterialTheme.typography.bodyMedium) }
+                    }
+                },
+                confirmButton = { Button(onClick = { dialog = null; p.notifDisclosureOk = true; setNotifOn(true) }) { Text("Concordo") } },
                 dismissButton = { TextButton(onClick = { dialog = null }) { Text("Agora não") } },
             )
             is Dlg.Password -> {

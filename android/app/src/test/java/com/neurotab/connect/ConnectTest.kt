@@ -93,4 +93,16 @@ class ConnectTest {
         assertEquals("event", l[1].kind)
         assertEquals(emptyList<Logic.Alert>(), Logic.parseAlerts("""{"known":true,"alerts":[]}"""))
     }
+
+    @Test
+    fun escondeCodigosNasNotificacoes() {
+        assertTrue(Filter.isSecret("Banco X", "Seu código de verificação é 482913"))
+        assertTrue(Filter.isSecret("WhatsApp", "Seu código do WhatsApp: 123-456. Não compartilhe".replace("-", "")))
+        assertTrue(Filter.isSecret("Google", "G-ABC123 é o seu código"))
+        assertFalse(Filter.isSecret("Ana", "Mandei o código do projeto no e-mail"))
+        assertFalse(Filter.isSecret("Ana", "Chego às 8, tá?"))
+        assertFalse(Filter.isSecret("Loja", "Pedido 123456 saiu para entrega"))
+        assertTrue(Filter.isSecret("Banco", "Use o token 4829."))
+        assertFalse(Filter.isSecret("Banco", "Senha do cartão alterada. Compra de R$ 1.234,56"))
+    }
 }

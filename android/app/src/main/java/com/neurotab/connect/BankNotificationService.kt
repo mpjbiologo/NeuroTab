@@ -6,9 +6,54 @@ import android.service.notification.StatusBarNotification
 import org.json.JSONObject
 import java.security.MessageDigest
 
-/** Lê as notificações dos apps de banco escolhidos e põe na fila as que têm um valor em reais. */
+/**
+ * Lê as notificações dos apps de banco escolhidos e põe na fila as que têm um valor em reais. Desde a 0.9.7.2,
+ * também espelha as notificações dos apps escolhidos e as ligações na NeuroTab (Mirror) e espera os comandos dela.
+ * (O nome da classe fica: o acesso que a pessoa deu no Android está ligado a ele.)
+ */
 class BankNotificationService : NotificationListenerService() {
+    @Volatile private var alive = false
+    private var loop: Thread? = null
+
+    override fun onListenerConnected() {
+        alive = true
+        if (loop?.isAlive == true) return
+        loop = Thread { commands() }.apply { isDaemon = true; name = "neurotab-cmds"; start() }
+    }
+
+    override fun onListenerDisconnected() { alive = false; loop?.interrupt() }
+
+    override fun onDestroy() { alive = false; loop?.interrupt(); super.onDestroy() }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification) = Mirror.removed(this, sbn)
+
+    /** Espera os comandos da NeuroTab pela Ponte. Sem Wi-Fi de casa, tenta de novo cada vez mais devagar. */
+    private fun commands() {
+        var backoff = 2_000L
+        var lastState = 0L
+        while (alive) {
+            try {
+                val p = Prefs(this)
+                if (!Mirror.on(p)) { Thread.sleep(30_000); continue }
+                if (System.currentTimeMillis() - lastState > 5 * 60_000) { Mirror.post(this, Mirror.state(this)); lastState = System.currentTimeMillis() }
+                for (c in Api(p).cmds()) {
+                    val err = Mirror.run(this, c)
+                    if (c.optString("action") != "sync") {
+                        Mirror.post(this, JSONObject().put("kind", "result").put("cmd", c.optString("id")).put("action", c.optString("action")).put("ok", err == null).put("error", err ?: ""))
+                    }
+                }
+                backoff = 2_000L
+            } catch (_: InterruptedException) {
+                return
+            } catch (_: Exception) {
+                try { Thread.sleep(backoff) } catch (_: InterruptedException) { return }
+                backoff = minOf(backoff * 2, 60_000L)
+            }
+        }
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        Mirror.posted(this, sbn)
         val p = Prefs(this)
         if (!p.finOn || !p.paired || !p.disclosureOk) return
         val pkg = sbn.packageName ?: return

@@ -78,6 +78,7 @@ func runNative(in *os.File, out *os.File) error {
 	}
 	hub := newHub(first.Token, first.Name, func(p json.RawMessage) { _ = w.send(Msg{Type: "incoming", Payload: p}) })
 	hub.uploaded = func(p json.RawMessage, path string) { _ = w.send(Msg{Type: "incoming", Payload: p, Path: path}) }
+	hub.phone = func(p json.RawMessage) { _ = w.send(Msg{Type: "phone", Payload: p}) }
 	if first.Connect {
 		hub.asker = newAsker(func(id string, p json.RawMessage) error { return w.send(Msg{Type: "ask", ID: id, Payload: p}) })
 	}
@@ -126,6 +127,8 @@ func runNative(in *os.File, out *os.File) error {
 			if err := hub.registerFromMsg(m.Payload); err != nil {
 				_ = w.send(Msg{Type: "file-error", Message: err.Error()})
 			}
+		case "cmd": // 0.9.7.2: responder, dispensar, atender e recusar no celular
+			hub.addCmd(m.Payload)
 		case "alerts": // 0.9.7.1: próximos lembretes e compromissos, para o app agendar no celular
 			hub.setAlerts(m.Payload)
 		case "answer": // 0.9.6: resposta a uma pergunta (ex.: gastos do celular lançados)
