@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.9.7
+**Open Finance nas Finanças: os lançamentos dos seus bancos chegam sozinhos, pelo Meu Pluggy.**
+
+- 🏦 **Aba Bancos nas Finanças:** conecte os seus bancos no **Meu Pluggy** (gratuito, para uso pessoal), crie uma aplicação de desenvolvimento no painel da Pluggy e cole o *Client ID*, o *Client Secret* e os IDs dos bancos. Um guia passo a passo está na própria aba
+- 🔐 **Sem chave nossa e sem servidor no meio:** a NeuroTab fala direto com a Pluggy, com as **suas** credenciais. O *Client Secret* só é guardado com o **cofre** das Finanças ligado, cifrado neste computador. Ele nunca entra no backup comum e é apagado se o cofre for desligado
+- 🔗 **Cada conta no lugar certo:** contas correntes e cartões aparecem com o saldo do banco; você escolhe para qual conta ou cartão da NeuroTab vai cada uma (a NeuroTab sugere pelo nome), ou marca "Não importar"
+- 👀 **Mesma prévia da importação:**
+  - categorias sugeridas pelas suas regras e, quando não há regra, pela categoria do banco
+  - repetidos desmarcados e nada importado duas vezes
+  - parcelas do cartão reconhecidas
+  - nome de quem recebeu ou mandou o Pix, e o meio de pagamento na observação
+  - **Desfazer** a qualquer momento
+- 🧾 **Sem bagunça:** lançamentos pendentes esperam até serem confirmados pelo banco, e o pagamento da fatura não entra de novo pelo cartão (ele já sai pela conta)
+- 🔄 **Uma vez por dia, sozinho (opcional):** com as Finanças abertas e desbloqueadas, a NeuroTab busca as novidades e mostra um aviso para você revisar antes de lançar. Também dá para tocar em "Sincronizar agora"
+- 🛡️ O acesso a `api.pluggy.ai` é uma permissão opcional, pedida só quando você salva as credenciais
+
 ## v0.9.6.3
 **O cérebro reconhece comprovantes nas imagens e pergunta se lança nas Finanças.**
 

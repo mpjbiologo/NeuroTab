@@ -104,3 +104,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .receipt-pick:hover { background: var(--tint-1); }
 .receipt-form .warn { color: var(--warn, var(--text-2)); margin: 6px 0 0; }
 @media (max-width: 640px) { .receipt-grid { grid-template-columns: 1fr; } .receipt-img { max-height: 30vh; } }
+
+/* Open Finance (0.9.7) */
+#ofGuide { margin: 10px 0; }
+#ofGuide ol { margin: 8px 0; padding-left: 22px; line-height: 1.6; }
+#ofAccounts tr.grp td { padding-top: 12px; }
