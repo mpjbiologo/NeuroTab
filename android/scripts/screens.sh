@@ -56,7 +56,10 @@ prefs /tmp/paired.xml
 adb shell "run-as $PKG mkdir -p files"
 files
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null
+adb shell logcat -c
 adb shell am start -n $PKG/.MainActivity; shot 2-ligado
+shot 2b-ligado-depois 8
+echo "---- logcat 2-ligado ----"; adb logcat -d -v brief | grep -iE "neurotab|AndroidRuntime|ANR|Choreographer|Skipped|StrictMode|FATAL" | tail -60; echo "---- fim ----"
 adb shell input swipe 540 1800 540 500 300; shot 3-ligado-rolado 2
 adb shell input swipe 540 1800 540 500 300; shot 3b-ligado-rolado 2
 adb shell input swipe 540 1800 540 500 300; shot 3c-ligado-rolado 2
