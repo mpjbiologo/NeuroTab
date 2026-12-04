@@ -59,7 +59,12 @@ jobs:
           NT_KEYSTORE_PASSWORD: ${{ secrets.NT_KEYSTORE_PASSWORD }}
           NT_KEY_ALIAS: ${{ secrets.NT_KEY_ALIAS }}
         run: |
-          gradle --no-daemon testDebugUnitTest assembleRelease bundleRelease
+          # até 3 tentativas: uma falha passageira do Maven Central não derruba a release
+          for n in 1 2 3; do
+            gradle --no-daemon testDebugUnitTest assembleRelease bundleRelease && break
+            [ "$n" = 3 ] && exit 1
+            echo "::warning::A compilação falhou (tentativa $n); tentando de novo em 30 s"; sleep 30
+          done
           cp app/build/outputs/apk/release/app-release.apk neurotab-connect.apk
           # pacote para a Play Store (o Play Console recebe o .aab, assinado com a chave de envio)
           cp app/build/outputs/bundle/release/app-release.aab neurotab-connect.aab
