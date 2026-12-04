@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, mkdtempSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { launch, extWith, EXT } from './helpers.js';
+import { launch, extWith, EXT, buildPonte } from './helpers.js';
 
 const S = await import('../../src/lib/clipboard-share.js');
 
@@ -18,7 +18,7 @@ test('rede local de verdade: o celular vê e baixa as mídias, e manda uma foto 
   let ponte;
   try {
     ponte = join(mkdtempSync(join(tmpdir(), 'ponte-')), 'neurotab-ponte');
-    execFileSync('go', ['build', '-o', ponte, '.'], { cwd: join(EXT, 'ponte'), stdio: 'pipe' });
+    buildPonte(ponte);
   } catch {
     return t.skip('sem Go para compilar a Ponte');
   }

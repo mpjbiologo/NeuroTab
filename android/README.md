@@ -32,3 +32,7 @@ A versão vem do `manifest.json` da extensão (0.9.6 → `versionName` 0.9.6, `v
 - espelha as notificações dos apps escolhidos (`BanksActivity` com `mode=notif`; os de mensagem vêm marcados) em `POST /api/notif`, com o texto escondido quando `Filter.isSecret` acha um código ou senha;
 - ligações pela categoria `call` da notificação do discador (`EXTRA_CALL_TYPE` no Android 12+);
 - espera os comandos em `GET /api/cmds?wait=25` numa linha própria do serviço: `reply` (RemoteInput da notificação), `dismiss`, `answer`/`decline`/`hangup` (`TelecomManager` com `ANSWER_PHONE_CALLS`, ou a ação da notificação), `sync` (manda tudo o que está aberto). A cada 5 min manda o estado (é o sinal de "ligado" na NeuroTab).
+
+## Bluetooth com a Ponte (0.9.7.3, em teste)
+
+`Ble` anuncia o serviço NeuroTab e abre um servidor GATT dentro do `BankNotificationService` (que o Android mantém de pé). A Ponte (Windows e Linux) se conecta como central. A `Api` tenta o Wi-Fi e, se falhar, manda o pedido pelo túnel cifrado (`BleProto`, o mesmo protocolo de `ponte/bletunnel.go`). Detalhes em `docs/dev/BLUETOOTH.md`.

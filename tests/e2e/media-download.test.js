@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch, extWith, EXT } from './helpers.js';
+import { launch, extWith, EXT, buildPonte } from './helpers.js';
 
 const VIDEO = Buffer.alloc(300 * 1024, 7);
 
@@ -94,7 +94,7 @@ test('Baixar vídeo pela NeuroTab Ponte (Instagram, yt-dlp) com o login do site'
   let ponte;
   try {
     ponte = join(mkdtempSync(join(tmpdir(), 'ponte-')), 'neurotab-ponte');
-    execFileSync('go', ['build', '-o', ponte, '.'], { cwd: join(EXT, 'ponte'), stdio: 'pipe' });
+    buildPonte(ponte);
   } catch {
     return t.skip('sem Go para compilar a Ponte');
   }

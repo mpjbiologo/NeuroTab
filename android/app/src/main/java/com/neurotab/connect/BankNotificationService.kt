@@ -17,6 +17,7 @@ class BankNotificationService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         alive = true
+        Ble.start(this) // Bluetooth (em teste): o serviço fica de pé, então o anúncio também
         if (loop?.isAlive == true) return
         loop = Thread { commands() }.apply { isDaemon = true; name = "neurotab-cmds"; start() }
     }

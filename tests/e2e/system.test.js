@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch, extWith, EXT } from './helpers.js';
+import { launch, extWith, EXT, buildPonte } from './helpers.js';
 
 const LHM = {
   id: 0, Text: 'Sensor', Children: [{ id: 1, Text: 'DESKTOP-ABC', ImageURL: 'images_icon/computer.png', Children: [
@@ -35,7 +35,7 @@ test('Sistema com a Ponte e o LibreHardwareMonitor: CPU, memória, discos, progr
   let ponte;
   try {
     ponte = join(mkdtempSync(join(tmpdir(), 'ponte-')), 'neurotab-ponte');
-    execFileSync('go', ['build', '-o', ponte, '.'], { cwd: join(EXT, 'ponte'), stdio: 'pipe' });
+    buildPonte(ponte);
   } catch {
     return t.skip('sem Go para compilar a Ponte');
   }

@@ -1,5 +1,6 @@
 // Ajudantes dos testes de ponta a ponta: abre um Chromium com a extensão carregada da pasta do projeto,
 // simula a rede (nenhum teste depende de internet) e, se pedido, simula microfone e voz.
+import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -194,4 +195,17 @@ export function extWith(changeManifest) {
   changeManifest(m);
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify(m));
   return dir;
+}
+
+/**
+ * Compila a Ponte para os testes. Sem acesso às dependências do Bluetooth (ambiente sem o proxy do Go),
+ * cai na variante sem Bluetooth: go.noble.mod + -tags noble (a Ponte de verdade sai do CI completa).
+ */
+export function buildPonte(out) {
+  const cwd = join(EXT, 'ponte');
+  try {
+    execFileSync('go', ['build', '-o', out, '.'], { cwd, stdio: 'pipe' });
+  } catch {
+    execFileSync('go', ['build', '-modfile=go.noble.mod', '-tags', 'noble', '-o', out, '.'], { cwd, stdio: 'pipe', env: { ...process.env, GOTOOLCHAIN: 'local' } });
+  }
 }

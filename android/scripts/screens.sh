@@ -56,7 +56,7 @@ prefs /tmp/paired.xml
 adb shell "run-as $PKG mkdir -p files"
 files
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null
-adb shell am start -n $PKG/.MainActivity; shot 2-ligado
+adb shell am start -n $PKG/.MainActivity; shot 2-ligado 7 # partida a frio da versão de teste: ~3,6 s no emulador
 adb shell input swipe 540 1800 540 500 300; shot 3-ligado-rolado 2
 adb shell input swipe 540 1800 540 500 300; shot 3b-ligado-rolado 2
 adb shell input swipe 540 1800 540 500 300; shot 3c-ligado-rolado 2

@@ -88,6 +88,10 @@ class Prefs(ctx: Context) {
     var notifApps: Set<String>?
         get() = if (sp.contains("notifApps")) sp.getStringSet("notifApps", emptySet())?.toSet() else null
         set(v) = if (v == null) sp.edit().remove("notifApps").apply() else sp.edit().putStringSet("notifApps", v).apply()
+    /** Bluetooth LE com a Ponte (em teste): caminho quando o Wi-Fi não alcança o computador. */
+    var bleOn: Boolean
+        get() = sp.getBoolean("bleOn", false)
+        set(v) = sp.edit().putBoolean("bleOn", v).apply()
     var callsOn: Boolean
         get() = sp.getBoolean("callsOn", true)
         set(v) = sp.edit().putBoolean("callsOn", v).apply()

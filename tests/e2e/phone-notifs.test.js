@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { launch, extWith, EXT } from './helpers.js';
+import { launch, extWith, EXT, buildPonte } from './helpers.js';
 
 const S = await import('../../src/lib/clipboard-share.js');
 const ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
@@ -16,7 +16,7 @@ test('celular: notificações no widget, responder, dispensar e ligação com At
   let ponte;
   try {
     ponte = join(mkdtempSync(join(tmpdir(), 'ponte-')), 'neurotab-ponte');
-    execFileSync('go', ['build', '-o', ponte, '.'], { cwd: join(EXT, 'ponte'), stdio: 'pipe' });
+    buildPonte(ponte);
   } catch {
     return t.skip('sem Go para compilar a Ponte');
   }
