@@ -25,3 +25,10 @@ gradle testDebugUnitTest assembleRelease
 O CI (`.github/workflows/android.yml`) faz o mesmo. Na release, o APK é assinado com a chave guardada nos segredos `NT_KEYSTORE` (base64), `NT_KEYSTORE_PASSWORD` e `NT_KEY_ALIAS`. **Guarde uma cópia da chave**: sem ela, uma versão nova não instala por cima da antiga.
 
 A versão vem do `manifest.json` da extensão (0.9.6 → `versionName` 0.9.6, `versionCode` 90600).
+
+## Notificações e ligações no computador (0.9.7.2)
+
+`BankNotificationService` (o nome fica: o acesso dado no Android está ligado a ele) também chama `Mirror`:
+- espelha as notificações dos apps escolhidos (`BanksActivity` com `mode=notif`; os de mensagem vêm marcados) em `POST /api/notif`, com o texto escondido quando `Filter.isSecret` acha um código ou senha;
+- ligações pela categoria `call` da notificação do discador (`EXTRA_CALL_TYPE` no Android 12+);
+- espera os comandos em `GET /api/cmds?wait=25` numa linha própria do serviço: `reply` (RemoteInput da notificação), `dismiss`, `answer`/`decline`/`hangup` (`TelecomManager` com `ANSWER_PHONE_CALLS`, ou a ação da notificação), `sync` (manda tudo o que está aberto). A cada 5 min manda o estado (é o sinal de "ligado" na NeuroTab).
