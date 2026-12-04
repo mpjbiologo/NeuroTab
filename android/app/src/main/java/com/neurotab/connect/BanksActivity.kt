@@ -1,35 +1,151 @@
 package com.neurotab.connect
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import android.widget.CheckBox
-import android.widget.LinearLayout
-import android.widget.ScrollView
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-/** Lista os apps instalados; os de banco vêm primeiro e marcados na primeira vez. */
-class BanksActivity : Activity() {
+data class AppRow(val pkg: String, val label: String, val icon: ImageBitmap?, val likely: Boolean)
+
+/** Escolha dos apps de banco: os que parecem bancos vêm primeiro e marcados na primeira vez. */
+class BanksActivity : ComponentActivity() {
+    private lateinit var p: Prefs
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val p = Prefs(this)
+        p = Prefs(this)
+        setContent { ConnectTheme { Screen() } }
+    }
+
+    private fun loadApps(): List<AppRow> {
         val pm = packageManager
-        val apps = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
-            .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
+        return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .map { it.activityInfo.packageName to it }
             .filter { it.first != packageName }
             .distinctBy { it.first }
-            .sortedWith(compareBy({ !Banks.likely(it.first, it.second) }, { it.second.lowercase() }))
-        val chosen = (p.banks ?: apps.filter { Banks.likely(it.first, it.second) }.map { it.first }.toSet()).toMutableSet()
-        p.banks = chosen
-        val col = column()
-        col.addView(heading("Apps de banco"))
-        col.addView(para("Marque os apps cujas notificações de compras, Pix e transferências devem ir para as Finanças. As notificações dos outros apps não saem do celular.", small = true))
-        for ((pkg, label) in apps) {
-            col.addView(CheckBox(this).apply {
-                text = label
-                isChecked = pkg in chosen
-                setOnCheckedChangeListener { _, on -> if (on) chosen.add(pkg) else chosen.remove(pkg); p.banks = chosen.toSet() }
-            })
+            .map { (pkg, ri) ->
+                val label = ri.loadLabel(pm).toString()
+                val icon = try { ri.loadIcon(pm).toBitmap(96, 96).asImageBitmap() } catch (_: Exception) { null }
+                AppRow(pkg, label, icon, Banks.likely(pkg, label))
+            }
+            .sortedWith(compareBy({ !it.likely }, { it.label.lowercase() }))
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    private fun Screen() {
+        val apps by produceState<List<AppRow>?>(null) { value = withContext(Dispatchers.IO) { loadApps() } }
+        var chosen by remember { mutableStateOf(p.banks) }
+        var query by remember { mutableStateOf("") }
+        val list = apps
+        LaunchedEffect(list) {
+            if (list != null && chosen == null) {
+                chosen = list.filter { it.likely }.map { it.pkg }.toSet()
+                p.banks = chosen
+            }
         }
-        setContentView(screen(col))
+        fun toggle(pkg: String) {
+            val cur = chosen ?: emptySet()
+            chosen = if (pkg in cur) cur - pkg else cur + pkg
+            p.banks = chosen
+        }
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text("Apps de banco") },
+                    navigationIcon = { IconButton(onClick = { finish() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Voltar") } },
+                )
+            },
+        ) { pad ->
+            if (list == null) {
+                Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                return@Scaffold
+            }
+            val q = query.trim().lowercase()
+            val shown = list.filter { q.isEmpty() || it.label.lowercase().contains(q) }
+            LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.padding(pad)) {
+                item {
+                    Text(
+                        "Marque os apps cujas notificações de compras, Pix e transferências devem ir para as Finanças. As notificações dos outros apps não saem do celular.",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                    )
+                    OutlinedTextField(
+                        query, { query = it }, placeholder = { Text("Buscar app") }, singleLine = true,
+                        leadingIcon = { Icon(Icons.Rounded.Search, null) }, shape = RoundedCornerShape(28.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+                val groups = listOf("Parecem bancos" to shown.filter { it.likely }, "Outros apps" to shown.filter { !it.likely })
+                for ((title, rows) in groups) {
+                    if (rows.isEmpty()) continue
+                    item(key = "h-$title") {
+                        Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp))
+                    }
+                    items(rows, key = { it.pkg }) { app -> AppItem(app, app.pkg in (chosen ?: emptySet())) { toggle(app.pkg) } }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun AppItem(app: AppRow, checked: Boolean, onToggle: () -> Unit) {
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (app.icon != null) Image(app.icon, null, Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)))
+            else Spacer(Modifier.size(40.dp))
+            Spacer(Modifier.width(16.dp))
+            Text(app.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Checkbox(checked = checked, onCheckedChange = { onToggle() })
+        }
     }
 }

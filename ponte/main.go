@@ -24,6 +24,7 @@ const hostName = "com.neurotab.ponte"
 func main() {
 	args := os.Args[1:]
 	if isNative(args) {
+		cleanupOld() // 0.9.6.2: apaga a versão antiga que a atualização deixou como .old
 		if err := runNative(os.Stdin, os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, "neurotab-ponte:", err)
 			os.Exit(1)

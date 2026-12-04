@@ -259,3 +259,58 @@ func TestProfilesAndFirewall(t *testing.T) {
 		}
 	}
 }
+
+// 0.9.6.2: atualizar por cima de uma Ponte em uso. No Windows o .exe aberto não pode ser substituído;
+// aqui a "trava" é simulada com uma pasta no lugar do arquivo (renomear um arquivo por cima dela falha).
+func TestSwapIntoWhenOldIsLocked(t *testing.T) {
+	dir := t.TempDir()
+	dst := filepath.Join(dir, "neurotab-ponte")
+	_ = os.MkdirAll(filepath.Join(dst, "travado"), 0o755)
+	tmp := dst + ".new"
+	_ = os.WriteFile(tmp, []byte("nova"), 0o755)
+	if err := swapInto(tmp, dst); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(dst); string(b) != "nova" {
+		t.Fatal("a versão nova não foi para o lugar")
+	}
+	if _, err := os.Stat(dst + ".old"); err != nil {
+		t.Fatal("a antiga deveria ficar como .old até fechar")
+	}
+	// atualização seguinte: apaga o .old que sobrou e troca direto
+	_ = os.RemoveAll(dst + ".old")
+	_ = os.WriteFile(tmp, []byte("mais nova"), 0o755)
+	if err := swapInto(tmp, dst); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(dst); string(b) != "mais nova" {
+		t.Fatal("segunda troca")
+	}
+}
+
+func TestInstallStopsOldPonte(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("Linux")
+	}
+	home := t.TempDir()
+	_ = os.MkdirAll(filepath.Join(home, ".config", "google-chrome"), 0o755)
+	self := filepath.Join(t.TempDir(), "neurotab-ponte-linux-amd64")
+	_ = os.WriteFile(self, []byte("v2"), 0o755)
+	var calls []string
+	run := func(name string, args ...string) error { calls = append(calls, name+" "+strings.Join(args, " ")); return nil }
+	if _, err := install(home, self, nil, run); err != nil {
+		t.Fatal(err)
+	}
+	want := "pkill -f -- " + filepath.Join(home, ".local", "share", "neurotab", "neurotab-ponte")
+	if len(calls) != 1 || calls[0] != want {
+		t.Fatalf("deveria fechar a Ponte antiga: %v", calls)
+	}
+	// rodando a cópia instalada (ela mesma): não fecha nada
+	calls = nil
+	if _, err := install(home, filepath.Join(home, ".local", "share", "neurotab", "neurotab-ponte"), nil, run); err != nil {
+		t.Fatal(err)
+	}
+	if len(calls) != 0 {
+		t.Fatalf("não deveria se fechar: %v", calls)
+	}
+}

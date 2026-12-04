@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.9.6.2
+**A Ponte atualiza de verdade, e o app ganha leitor de QR e visual novo.**
+
+- 🔌 **NeuroTab Ponte:** a versão nova agora instala por cima da antiga. Antes, no Windows, a troca falhava porque o navegador mantinha a Ponte antiga aberta. Agora o instalador troca o arquivo mesmo com ela em uso e fecha a antiga, e a NeuroTab passa para a nova sozinha em até 1 minuto
+- 📷 **App Android: leitor de QR.** Toque em "Escanear o QR do computador" e aponte para o QR de Configurações → Celular. A câmera abre pelo leitor do Google Play services, sem o app pedir permissão de câmera. Colar o link continua como alternativa
+- 🎨 **App Android com visual novo**, em Material 3:
+  - topo com as cores da NeuroTab e o status da ligação
+  - cartões para o Computador, os Gastos e recebimentos, a Fila e o Compartilhar
+  - tema escuro automático
+  - escolha dos bancos com busca e ícones dos apps
+  - painel de baixo para escolher entre Meu cérebro e área de transferência ao compartilhar
+- 📦 O APK ficou menor, com o código otimizado pelo R8
+
 ## v0.9.6.1
 **Ajustes: instalar o app Android apesar do Play Protect e GitHub Sponsors.**
 

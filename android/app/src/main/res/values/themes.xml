@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Connect" parent="android:Theme.Material.Light.DarkActionBar">
-        <item name="android:colorPrimary">#5B3FD9</item>
-        <item name="android:colorPrimaryDark">#3E2A9E</item>
-        <item name="android:colorAccent">#7C5CFF</item>
+    <!-- A interface é desenhada em Compose (Material 3); este tema só cuida da janela. -->
+    <style name="Theme.Connect" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/bg</item>
     </style>
-    <style name="Theme.Connect.Dialog" parent="android:Theme.Translucent.NoTitleBar">
-        <item name="android:colorAccent">#7C5CFF</item>
+    <style name="Theme.Connect.Dialog" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
     </style>
 </resources>
