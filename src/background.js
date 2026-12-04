@@ -21,6 +21,7 @@ import { saveMedia, summarizeMedia } from './lib/media-save.js';
 import { loadFinance } from './lib/finance/store.js';
 import { answerAsk, toBrain } from './lib/connect-run.js';
 import { pushPayload, keepOut, phoneAlerts, alertsSig, sanitizePhoneApp, PHONE_OUT_KEY } from './lib/phone-push.js';
+import { PHONE_NOTIF_KEY, applyPhone, phoneCmd } from './lib/phone-notifs.js';
 import { getQuotes } from './lib/datahub/hub.js';
 import { evaluateAlerts, alertText, tomorrowFrom, isWeatherAlert } from './lib/datahub/alerts.js';
 import { migrateBrapiToken } from './lib/datahub/keys.js';
@@ -448,6 +449,17 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 });
 
 chrome.notifications.onButtonClicked.addListener(async (nid, btn) => {
+  if (nid === 'nt-call') { // 📞 Atender / ✕ Recusar no celular
+    chrome.notifications.clear(nid);
+    await sendPhoneCmd(btn === 0 ? 'answer' : 'decline').catch((e) => chrome.notifications.create('nt-pn-err', { type: 'basic', iconUrl: ICON(), title: t('📱 Celular'), message: e.message }));
+    return;
+  }
+  if (nid.startsWith('nt-pn:')) { // Dispensar no celular
+    chrome.notifications.clear(nid);
+    const key = ((await chrome.storage.session.get('nt_phone_nids')).nt_phone_nids || {})[nid];
+    if (key) await sendPhoneCmd('dismiss', { key }).catch(() => {});
+    return;
+  }
   if (nid.startsWith('clock-')) {
     await stopSound();
     if (btn === 1) {
@@ -494,7 +506,7 @@ chrome.notifications.onClicked.addListener(async (nid) => {
     return;
   }
   if (nid.startsWith('clock-') || nid === 'timer' || nid === 'pomo') { stopSound(); return; }
-  if (nid.startsWith('dhalert:')) { await chrome.tabs.create({ url: NEWTAB }); return; }
+  if (nid.startsWith('dhalert:') || nid.startsWith('nt-pn') || nid === 'nt-call') { await chrome.tabs.create({ url: NEWTAB }); return; }
   if (nid.startsWith('civil:')) { await chrome.tabs.create({ url: chrome.runtime.getURL('src/weather.html#alertas') }); return; }
   if (nid === 'pilot') { await chrome.tabs.create({ url: NEWTAB }); return; }
   if (nid === 'finbills') { await chrome.tabs.create({ url: chrome.runtime.getURL('src/finance.html#pagar') }); return; }
@@ -858,6 +870,52 @@ async function pushPhoneAlerts({ force = false } = {}) {
   alertsSent = sig;
 }
 
+// ---------- Notificações e ligações do celular (0.9.7.2, #93) ----------
+// O conteúdo fica só na sessão do navegador. Uma fila serializa as mensagens (chegam várias juntas).
+const ICON = () => chrome.runtime.getURL('icons/icon128.png');
+const nidOf = (key) => { let x = 0; for (const c of String(key)) x = (x * 31 + c.charCodeAt(0)) | 0; return 'nt-pn:' + (x >>> 0).toString(36); };
+let phoneQ = Promise.resolve();
+function onPhone(msg) { phoneQ = phoneQ.then(() => handlePhone(msg)).catch((e) => console.warn('NeuroTab: celular', e)); }
+async function handlePhone(msg) {
+  const cur = (await chrome.storage.session.get(PHONE_NOTIF_KEY))[PHONE_NOTIF_KEY];
+  const { state, effect } = applyPhone(cur, msg);
+  await chrome.storage.session.set({ [PHONE_NOTIF_KEY]: state });
+  if (!effect) return;
+  const where = state.device?.name ? ` · ${state.device.name}` : '';
+  if (effect.type === 'ring') {
+    chrome.notifications.create('nt-call', {
+      type: 'basic', iconUrl: ICON(), title: `📞 ${effect.call.name}`, message: t('Ligando no seu celular') + where,
+      contextMessage: t('A voz fica no celular.'), buttons: effect.call.canAnswer ? [{ title: t('📞 Atender') }, { title: t('✕ Recusar') }] : [],
+      requireInteraction: true, priority: 2,
+    });
+  } else if (effect.type === 'unring') chrome.notifications.clear('nt-call');
+  else if (effect.type === 'removed') chrome.notifications.clear(nidOf(effect.key));
+  else if (effect.type === 'error') chrome.notifications.create('nt-pn-err', { type: 'basic', iconUrl: ICON(), title: t('📱 O celular não conseguiu'), message: effect.error || t('Tente de novo no celular.') });
+  else if (effect.type === 'notif') {
+    const { settings } = await loadData();
+    if (!sanitizePhoneApp(settings.phoneApp).desk) return;
+    const n = effect.notif;
+    const nid = nidOf(n.key);
+    const map = (await chrome.storage.session.get('nt_phone_nids')).nt_phone_nids || {};
+    map[nid] = n.key;
+    await chrome.storage.session.set({ nt_phone_nids: Object.fromEntries(Object.entries(map).slice(-80)) });
+    chrome.notifications.create(nid, {
+      type: 'basic', iconUrl: n.icon || ICON(), title: n.title || n.app, message: n.text.slice(0, 300), contextMessage: `📱 ${n.app}${where}`,
+      buttons: [{ title: t('Dispensar no celular') }], priority: 0, silent: false,
+    });
+  }
+}
+
+/** Manda um comando ao celular pela Ponte (responder, dispensar, atender, recusar, encerrar, sincronizar). */
+async function sendPhoneCmd(action, opts = {}) {
+  if (!ponte) throw new Error(t('A NeuroTab Ponte não está aberta. Ligue a página do celular em Configurações → Celular.'));
+  const state = (await chrome.storage.session.get(PHONE_NOTIF_KEY))[PHONE_NOTIF_KEY];
+  const cmd = phoneCmd(action, { to: opts.to ?? (action === 'sync' ? '' : state?.device?.id || ''), ...opts });
+  if (!cmd) throw new Error(t('Comando inválido.'));
+  ponte.postMessage({ type: 'cmd', payload: cmd });
+  return cmd;
+}
+
 /** Opcional: o que o celular mandou para a área de transferência entra direto na do computador. */
 async function copyFromPhone(p) {
   const { settings } = await loadData();
@@ -944,8 +1002,10 @@ async function syncPonte() {
       await mirrorLan().catch((e) => console.warn('NeuroTab: rede local', e));
       await mirrorPhoneOut().catch(() => {});
       await pushPhoneAlerts({ force: true }).catch(() => {});
+      sendPhoneCmd('sync').catch(() => {}); // o celular manda o que está aberto agora
       await mirrorLanMedia();
     }
+    if (m?.type === 'phone') { onPhone(m.payload); return; } // notificações e ligações do celular (0.9.7.2)
     if (m?.type === 'ask') { // NeuroTab Connect (0.9.6): a Ponte espera a resposta (ex.: gastos lançados)
       const payload = await answerAsk(m.payload).catch((e) => ({ done: [], error: String(e.message || e) }));
       try { ponte?.postMessage({ type: 'answer', id: m.id, payload }); } catch { /* Ponte fechou */ }
@@ -1004,6 +1064,10 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     return true;
   }
   if (msg?.type === 'clipshare:sync') { Promise.all([syncPonte(), syncShareAlarm()]).then(() => reply({ ok: true })); return true; }
+  if (msg?.type === 'phone:cmd') { // widget 📱 Celular
+    sendPhoneCmd(String(msg.action || ''), { key: msg.key || '', text: msg.text || '' }).then((c) => reply({ ok: true, id: c.id }), (e) => reply({ ok: false, error: e.message }));
+    return true;
+  }
 });
 
 chrome.runtime.onMessage.addListener((msg, sender) => {

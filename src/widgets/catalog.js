@@ -22,6 +22,8 @@ export const CATALOG = {
     needs: [{ icon: '👤', text: 'Opcional: sua conta Google, ou o link de uma agenda do Outlook ou iCloud' }] },
   email: { cat: 'dia', keys: 'email gmail não lidos mensagens caixa de entrada', preview: ['✉️ 3 não lidos', 'Fulano · Assunto…'],
     needs: [{ icon: '👤', text: 'Sua conta Google (Gmail), só leitura' }] },
+  phone: { cat: 'dia', keys: 'celular android notificações whatsapp telegram ligações atender recusar responder mensagens connect', preview: ['📞 Mãe · Atender · Recusar', '💬 WhatsApp · Ana: oi! ↩️'],
+    needs: [{ icon: '📲', text: 'O app NeuroTab Connect no Android e a NeuroTab Ponte, no mesmo Wi-Fi' }] },
   clipboard: { cat: 'dia', keys: 'área de transferência copiar colar histórico clipboard celular', preview: ['📋 o que você copiou', '⭐ fixados · 📤 celular'],
     needs: [{ icon: '🔐', text: 'Opcional: ler a área de transferência e acompanhar o que você copia em sites (o navegador pergunta)' }] },
   brain: { cat: 'cerebro', keys: 'cérebro notas trechos páginas ideias fontes busca lixeira', preview: ['🧠 notas, trechos e fontes', '🔎 busca e filtros'] },

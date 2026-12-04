@@ -28,6 +28,8 @@ cat > /tmp/paired.xml <<'XML'
 • 🔄 Atualização no app</string>
     <long name="updChecked" value="9999999999999" />
     <boolean name="ponteAlerts" value="true" />
+    <boolean name="notifOn" value="true" />
+    <boolean name="notifDisclosureOk" value="true" />
 </map>
 XML
 NOW=$(( $(date +%s) * 1000 ))
@@ -58,7 +60,10 @@ adb shell am start -n $PKG/.MainActivity; shot 2-ligado
 adb shell input swipe 540 1800 540 500 300; shot 3-ligado-rolado 2
 adb shell input swipe 540 1800 540 500 300; shot 3b-ligado-rolado 2
 adb shell input swipe 540 1800 540 500 300; shot 3c-ligado-rolado 2
+adb shell input swipe 540 1800 540 500 300; shot 3d-ligado-rolado 2
 adb shell am start -n $PKG/.BanksActivity; shot 4-bancos 6
+adb shell input keyevent KEYCODE_BACK
+adb shell am start -n $PKG/.BanksActivity --es mode notif; shot 4b-apps-notif 6
 adb shell input keyevent KEYCODE_BACK
 adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://exemplo.com/artigo-interessante" -n $PKG/.ShareActivity; shot 5-compartilhar
 adb shell input keyevent KEYCODE_BACK

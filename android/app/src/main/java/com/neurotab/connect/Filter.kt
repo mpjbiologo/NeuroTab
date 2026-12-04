@@ -13,6 +13,14 @@ object Filter {
         return money.containsMatchIn(all) && !secret.containsMatchIn(all)
     }
 
+    private val code = Regex("""(?<!\d[.,]|\d)\d{4,8}(?!\d|[.,]\d)|\b[A-Z0-9]{6,8}\b""")
+
+    /** Notificação que parece código de verificação ou senha (0.9.7.2): o texto não sai do celular. */
+    fun isSecret(title: String, text: String): Boolean {
+        val all = "$title\n$text"
+        return secret.containsMatchIn(all) && code.containsMatchIn(all)
+    }
+
     /** Lê o link do QR (http://ip:porta/#t=…) ou o do botão "Ligar o app" (neurotab://pair?u=…&t=…). */
     fun parsePairLink(raw: String): Pair<String, String>? {
         val s = raw.trim()

@@ -76,6 +76,22 @@ class Prefs(ctx: Context) {
         get() = sp.getStringSet("alarmIds", emptySet())?.toSet() ?: emptySet()
         set(v) = sp.edit().putStringSet("alarmIds", v).apply()
 
+    // ---------- 0.9.7.2: notificações e ligações no computador ----------
+    var notifOn: Boolean
+        get() = sp.getBoolean("notifOn", false)
+        set(v) = sp.edit().putBoolean("notifOn", v).apply()
+    /** Aviso de uso aceito para espelhar notificações (separado do aviso dos bancos). */
+    var notifDisclosureOk: Boolean
+        get() = sp.getBoolean("notifDisclosureOk", false)
+        set(v) = sp.edit().putBoolean("notifDisclosureOk", v).apply()
+    /** Apps cujas notificações vão para o computador; null = os de mensagem comuns (Mirror.DEFAULT_APPS). */
+    var notifApps: Set<String>?
+        get() = if (sp.contains("notifApps")) sp.getStringSet("notifApps", emptySet())?.toSet() else null
+        set(v) = if (v == null) sp.edit().remove("notifApps").apply() else sp.edit().putStringSet("notifApps", v).apply()
+    var callsOn: Boolean
+        get() = sp.getBoolean("callsOn", true)
+        set(v) = sp.edit().putBoolean("callsOn", v).apply()
+
     /** Já avisou deste item do computador? (marca na primeira vez) */
     fun pushSeen(id: String): Boolean {
         val list = (sp.getString("pushSeen", "") ?: "").split(',').filter { it.isNotEmpty() }

@@ -1417,3 +1417,31 @@ body.theme-wall #bgCredit:not(.msg) { display: none; }
 .study-w .bar { height: 6px; border-radius: 999px; background: var(--tint-2); overflow: hidden; }
 .study-w .bar > i { display: block; height: 100%; background: var(--accent); }
 .study-w .row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---------- 📱 Celular (0.9.7.2) ---------- */
+.pn-w { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.pn-call { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--accent-soft); border: 1px solid var(--accent); }
+.pn-call.ring .pn-call-ico { animation: pn-ring 1s ease-in-out infinite; }
+@keyframes pn-ring { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .pn-call.ring .pn-call-ico { animation: none; } }
+.pn-call-ico { font-size: 1.5em; }
+.pn-call-txt { flex: 1; min-width: 0; display: grid; }
+.pn-call-txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; overflow: auto; flex: 1; min-height: 60px; }
+.pn-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px; border-radius: 10px; }
+.pn-item:hover, .pn-item:focus-within { background: var(--tint-1); }
+.pn-ico { width: 28px; height: 28px; border-radius: 8px; flex: none; display: grid; place-items: center; }
+.pn-ico-empty { background: var(--tint-1); font-size: var(--fs-sm); }
+.pn-txt { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pn-top { display: flex; justify-content: space-between; gap: 8px; }
+.pn-app { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-title { font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-text { font-size: var(--fs-sm); color: var(--text-2); white-space: pre-line; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.pn-reply { display: flex; gap: 6px; margin-top: 6px; }
+.pn-input { flex: 1; min-width: 0; }
+.pn-acts { display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
+.pn-item:hover .pn-acts, .pn-item:focus-within .pn-acts { opacity: 1; }
+@media (hover: none) { .pn-acts { opacity: 1; } }
+.pn-acts .chip { min-height: 26px; padding: 0 6px; }
+.pn-empty { padding: 10px; text-align: center; display: grid; gap: 8px; justify-items: center; }
+.pn-foot { text-align: right; }

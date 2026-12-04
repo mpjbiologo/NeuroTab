@@ -52,9 +52,16 @@ import kotlinx.coroutines.withContext
 
 data class AppRow(val pkg: String, val label: String, val icon: ImageBitmap?, val likely: Boolean)
 
-/** Escolha dos apps de banco: os que parecem bancos vêm primeiro e marcados na primeira vez. */
+/**
+ * Escolha dos apps de banco: os que parecem bancos vêm primeiro e marcados na primeira vez.
+ * Com mode = "notif" (0.9.7.2): os apps cujas notificações vão para o computador (os de mensagem vêm primeiro).
+ */
 class BanksActivity : ComponentActivity() {
     private lateinit var p: Prefs
+    private val notif by lazy { intent.getStringExtra("mode") == "notif" }
+    private var chosenPref: Set<String>?
+        get() = if (notif) p.notifApps else p.banks
+        set(v) { if (notif) p.notifApps = v else p.banks = v }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -72,7 +79,7 @@ class BanksActivity : ComponentActivity() {
             .map { (pkg, ri) ->
                 val label = ri.loadLabel(pm).toString()
                 val icon = try { ri.loadIcon(pm).toBitmap(96, 96).asImageBitmap() } catch (_: Exception) { null }
-                AppRow(pkg, label, icon, Banks.likely(pkg, label))
+                AppRow(pkg, label, icon, if (notif) Mirror.likely(pkg) else Banks.likely(pkg, label))
             }
             .sortedWith(compareBy({ !it.likely }, { it.label.lowercase() }))
     }
@@ -81,24 +88,24 @@ class BanksActivity : ComponentActivity() {
     @Composable
     private fun Screen() {
         val apps by produceState<List<AppRow>?>(null) { value = withContext(Dispatchers.IO) { loadApps() } }
-        var chosen by remember { mutableStateOf(p.banks) }
+        var chosen by remember { mutableStateOf(chosenPref) }
         var query by remember { mutableStateOf("") }
         val list = apps
         LaunchedEffect(list) {
             if (list != null && chosen == null) {
                 chosen = list.filter { it.likely }.map { it.pkg }.toSet()
-                p.banks = chosen
+                chosenPref = chosen
             }
         }
         fun toggle(pkg: String) {
             val cur = chosen ?: emptySet()
             chosen = if (pkg in cur) cur - pkg else cur + pkg
-            p.banks = chosen
+            chosenPref = chosen
         }
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Apps de banco") },
+                    title = { Text(if (notif) "Apps no computador" else "Apps de banco") },
                     navigationIcon = { IconButton(onClick = { finish() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Voltar") } },
                 )
             },
@@ -112,7 +119,8 @@ class BanksActivity : ComponentActivity() {
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.padding(pad)) {
                 item {
                     Text(
-                        "Marque os apps cujas notificações de compras, Pix e transferências devem ir para as Finanças. As notificações dos outros apps não saem do celular.",
+                        if (notif) "Marque os apps cujas notificações devem aparecer na NeuroTab do computador. As dos outros apps não saem do celular. Códigos e senhas ficam escondidos."
+                        else "Marque os apps cujas notificações de compras, Pix e transferências devem ir para as Finanças. As notificações dos outros apps não saem do celular.",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                     )
@@ -122,7 +130,7 @@ class BanksActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     )
                 }
-                val groups = listOf("Parecem bancos" to shown.filter { it.likely }, "Outros apps" to shown.filter { !it.likely })
+                val groups = listOf((if (notif) "Mensagens e e-mail" else "Parecem bancos") to shown.filter { it.likely }, "Outros apps" to shown.filter { !it.likely })
                 for ((title, rows) in groups) {
                     if (rows.isEmpty()) continue
                     item(key = "h-$title") {
