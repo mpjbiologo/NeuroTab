@@ -20,6 +20,7 @@
 | | `nt_meta` | Versão do esquema (`schema`) e histórico de migrações |
 | | `nt_migration_backup` | Cópia de `nt_data`, `nt_brain` e `nt_trash` antes da última migração |
 | | `nt_update`, `nt_whatsnew`, `nt_cache_*`, `nt_wx_*` | Avisos e caches (podem ser apagados sem perda) |
+| `chrome.storage.local` | `nt_clipboard_cfg.share.lan.ble` | Bluetooth com o app (0.9.7.3, em teste): a Ponte também se conecta ao celular por Bluetooth LE |
 | `chrome.storage.local` | `nt_phone_out` | Do computador para o celular (0.9.7.1): o que foi mandado com "📱 Enviar para o celular" nos últimos 3 dias (até 30), para mandar de novo quando a Ponte reabrir |
 | `chrome.storage.local` | `nt_data.settings.phoneApp` | Lembretes no celular (`alerts`) e "Colar direto" (`autoCopy`) |
 | `chrome.storage.session` | `nt_phone_notifs` | Celular (0.9.7.2): notificações abertas no celular (até 60, dos apps escolhidos no app), a ligação em curso, o celular e o resultado do último comando. Some ao fechar o navegador |

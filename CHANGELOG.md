@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.9.7.3
+**Em teste: o app NeuroTab Connect também se liga ao computador por Bluetooth, para quando o Wi-Fi não alcança.**
+
+- 📶 **Bluetooth com o app (em teste):** quando o celular não alcança o computador pelo Wi-Fi (rede da empresa, roteador que isola os aparelhos, Wi-Fi desligado), as mensagens, as notificações, Responder, Atender e Recusar e os lembretes passam pelo Bluetooth
+  - o app tenta o Wi-Fi primeiro e usa o Bluetooth quando o Wi-Fi falha
+  - fotos e arquivos esperam o Wi-Fi (o Bluetooth de baixo consumo é lento para eles)
+- 🔐 **Seguro:** tudo vai cifrado com o código do QR, e quem não tem o código não lê nem escreve. O nome do celular não é anunciado pelo ar
+- ⚙️ **Desligado até você ligar:**
+  - na NeuroTab: Configurações → Celular → App Android → "Bluetooth com o app"
+  - no app: cartão Computador → "Bluetooth (em teste)"
+- 💻 **Por enquanto no Windows e no Linux.** No macOS fica para uma próxima versão
+- 🌉 **NeuroTab Ponte 0.9.7.3:** é ela que se conecta ao celular pelo Bluetooth. Atualize a Ponte e o app para usar
+
 ## v0.9.7.2
 **As notificações e as ligações do celular na NeuroTab: responda, dispense, atenda e recuse pelo computador.**
 
