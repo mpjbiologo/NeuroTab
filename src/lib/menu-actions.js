@@ -27,6 +27,9 @@ export const ACTIONS = [
   { id: 'media-dl', icon: '⬇', label: 'Baixar o vídeo (e salvar no cérebro)', contexts: ['page', 'video'], group: 'save', dl: true },
   { id: 'snip', icon: '✂️', label: 'Recortar área da tela', contexts: ['page', 'selection', 'link', 'image'], group: 'tools', fav: true },
   { id: 'snip-full', icon: '⇣', label: 'Capturar a página inteira', contexts: ['page'], group: 'tools' },
+  { id: 'phone-page', icon: '📱', label: 'Enviar a página para o celular', contexts: ['page'], group: 'send' },
+  { id: 'phone-link', icon: '📱', label: 'Enviar o link para o celular', contexts: ['link'], group: 'send' },
+  { id: 'phone-sel', icon: '📱', label: 'Enviar o texto para o celular', contexts: ['selection'], group: 'send' },
   { id: 'add', icon: '➕', label: 'Adicionar aos atalhos', contexts: ['page', 'link'], group: 'send', groups: true },
 ];
 export const ACTION_IDS = ACTIONS.map((a) => a.id);

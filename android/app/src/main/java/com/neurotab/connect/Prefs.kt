@@ -40,6 +40,50 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putString("lastStatus", v).putLong("lastAt", System.currentTimeMillis()).apply()
     val lastAt: Long get() = sp.getLong("lastAt", 0)
 
+    // ---------- 0.9.7.1 ----------
+    /** Avisar (notificação) quando o computador mandar algo com "📱 Enviar para o celular". */
+    var notifyPush: Boolean
+        get() = sp.getBoolean("notifyPush", true)
+        set(v) = sp.edit().putBoolean("notifyPush", v).apply()
+    /** A Ponte deste computador sabe dos lembretes (/api/alerts)? null = ainda não sabemos. */
+    var ponteAlerts: Boolean?
+        get() = if (sp.contains("ponteAlerts")) sp.getBoolean("ponteAlerts", false) else null
+        set(v) = if (v == null) sp.edit().remove("ponteAlerts").apply() else sp.edit().putBoolean("ponteAlerts", v).apply()
+    var lastFetch: Long
+        get() = sp.getLong("lastFetch", 0)
+        set(v) = sp.edit().putLong("lastFetch", v).apply()
+    /** Versão nova encontrada no GitHub (vazio = nenhuma). */
+    var updVersion: String
+        get() = sp.getString("updVersion", "") ?: ""
+        set(v) = sp.edit().putString("updVersion", v).apply()
+    var updApk: String
+        get() = sp.getString("updApk", "") ?: ""
+        set(v) = sp.edit().putString("updApk", v).apply()
+    var updSha: String
+        get() = sp.getString("updSha", "") ?: ""
+        set(v) = sp.edit().putString("updSha", v).apply()
+    var updNotes: String
+        get() = sp.getString("updNotes", "") ?: ""
+        set(v) = sp.edit().putString("updNotes", v).apply()
+    var updNotified: String
+        get() = sp.getString("updNotified", "") ?: ""
+        set(v) = sp.edit().putString("updNotified", v).apply()
+    var updChecked: Long
+        get() = sp.getLong("updChecked", 0)
+        set(v) = sp.edit().putLong("updChecked", v).apply()
+    /** Ids dos lembretes agendados neste celular (para cancelar os que saíram da lista). */
+    var alarmIds: Set<String>
+        get() = sp.getStringSet("alarmIds", emptySet())?.toSet() ?: emptySet()
+        set(v) = sp.edit().putStringSet("alarmIds", v).apply()
+
+    /** Já avisou deste item do computador? (marca na primeira vez) */
+    fun pushSeen(id: String): Boolean {
+        val list = (sp.getString("pushSeen", "") ?: "").split(',').filter { it.isNotEmpty() }
+        if (id in list) return true
+        sp.edit().putString("pushSeen", (list + id).takeLast(300).joinToString(",")).apply()
+        return false
+    }
+
     val deviceId: String
         get() {
             val cur = sp.getString("deviceId", null)

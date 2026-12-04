@@ -18,18 +18,22 @@
 <body>
 <p><a href="./">← NeuroTab</a> · <a href="privacy.html">Política da extensão</a></p>
 <h1>NeuroTab Connect (Android)</h1>
-<p class="muted">Política de privacidade do app · Última atualização: 3 de dezembro de 2026 · pacote <code>com.neurotab.connect</code></p>
+<p class="muted">Política de privacidade do app · Última atualização: 4 de dezembro de 2026 · pacote <code>com.neurotab.connect</code></p>
 <nav><a href="#pt">Português</a><a href="#en">English</a></nav>
 
 <section id="pt">
 <h2>Português</h2>
-<p><b>Resumo:</b> o NeuroTab Connect liga o seu celular à extensão NeuroTab no <b>seu próprio computador</b>, pela sua rede Wi-Fi. O app não tem servidor, não tem conta, não usa análise de uso (analytics) nem anúncios, e não envia nada para a internet, para o desenvolvedor ou para terceiros.</p>
+<p><b>Resumo:</b> o NeuroTab Connect liga o seu celular à extensão NeuroTab no <b>seu próprio computador</b>, pela sua rede Wi-Fi. O app não tem servidor, não tem conta, não usa análise de uso (analytics) nem anúncios, e não envia os seus dados para a internet, para o desenvolvedor ou para terceiros. A única conexão com a internet é a consulta ao GitHub para saber se há versão nova do app, sem nenhum dado seu junto.</p>
 
 <h3>O que o app acessa e para quê</h3>
 <table>
 <tr><th>Dado</th><th>Quando</th><th>Para onde vai</th><th>Para quê</th></tr>
 <tr><td>Notificações dos apps de banco que <b>você escolher</b> (título, texto, nome do app e horário)</td><td>Só depois que você aceita o aviso no app e permite o acesso às notificações nas configurações do Android</td><td>Só para o seu computador, pela rede local (NeuroTab Ponte)</td><td>Lançar seus gastos e recebimentos (compras, Pix, transferências, boletos) nas Finanças da NeuroTab</td></tr>
 <tr><td>Textos, links, fotos, vídeos, áudios e arquivos que <b>você compartilha</b> com o app</td><td>Quando você toca em Compartilhar → NeuroTab</td><td>Só para o seu computador, pela rede local</td><td>Guardar no Meu cérebro, na área de transferência ou na pasta <code>Downloads/NeuroTab/Do celular</code></td></tr>
+<tr><td>Notas, ditados e fotos da <b>captura rápida</b></td><td>Quando você toca em Nota, Voz ou Foto (no app, no painel rápido ou no widget). Para a foto e o ditado, o app abre o app de câmera e o reconhecimento de voz do próprio Android</td><td>Só para o seu computador, pela rede local. O reconhecimento de voz é do Android (Google ou outro, conforme o celular) e segue a política dele</td><td>Guardar no Meu cérebro e na biblioteca de imagens da NeuroTab</td></tr>
+<tr><td>Área de transferência do celular</td><td>Só quando você toca em "Copiado" ou "Enviar o que copiei aqui"</td><td>Só para o seu computador, pela rede local</td><td>Colar no computador o que você copiou no celular</td></tr>
+<tr><td>O que o seu computador manda: páginas, links e textos enviados com "Enviar para o celular", a área de transferência dele e os seus próximos lembretes e compromissos</td><td>A cada 15 minutos e com o app aberto, quando o celular está na mesma rede</td><td>Fica só no celular</td><td>Avisar, deixar copiar ou abrir, e tocar os lembretes na hora (mesmo com o computador desligado)</td></tr>
+<tr><td>Versão do app</td><td>Uma vez por dia e quando você toca em "Procurar atualização"</td><td>GitHub (api.github.com e github.com), sem nenhum dado seu</td><td>Avisar e baixar a versão nova. O arquivo é conferido pelo SHA-256 publicado junto antes de instalar, e o Android pede a sua confirmação</td></tr>
 <tr><td>Lista de apps instalados (nome e pacote)</td><td>Só na tela "Escolher os apps de banco"</td><td>Não sai do celular</td><td>Você marcar quais apps de banco serão lidos</td></tr>
 <tr><td>Nome e modelo do celular</td><td>Ao enviar algo</td><td>Só para o seu computador</td><td>Mostrar de qual celular veio</td></tr>
 </table>
@@ -37,13 +41,13 @@
 <h3>O que o app não faz</h3>
 <ul>
 <li>Não lê notificações de apps que você não marcou. Das marcadas, só saem as que têm um valor em reais; <b>códigos, tokens e senhas são descartados no próprio celular</b>.</li>
-<li>Não lê SMS, contatos, localização, câmera, microfone nem a tela.</li>
-<li>Não envia dados pela internet. A comunicação é só entre o celular e o seu computador, na mesma rede. O app não funciona fora dela: o que você compartilhar fica numa fila no celular até você voltar.</li>
+<li>Não lê SMS, contatos, localização nem a tela. Não usa a câmera nem o microfone por conta própria: a foto e o ditado só acontecem quando você toca, pelos apps do próprio Android. Só lê a área de transferência quando você toca em "Copiado".</li>
+<li>Não envia dados seus pela internet. A comunicação é só entre o celular e o seu computador, na mesma rede. Fora dela, o que você compartilhar fica numa fila no celular até você voltar.</li>
 <li>Não vende, não compartilha e não usa dados para publicidade.</li>
 </ul>
 
 <h3>Onde os dados ficam</h3>
-<p>No celular, só fica a fila do que ainda não chegou ao computador (apagada assim que chega; itens de gastos com mais de 30 dias são descartados) e as configurações do app: o endereço do computador, o código de acesso e, se você usar senha, uma chave derivada dela (nunca a senha). No computador, os dados ficam na extensão NeuroTab, regidos pela <a href="privacy.html">política da extensão</a>. O texto da notificação não é guardado: a NeuroTab guarda só o lançamento (valor, data, descrição, banco e conta).</p>
+<p>No celular, só fica a fila do que ainda não chegou ao computador (apagada assim que chega; itens de gastos com mais de 30 dias são descartados) e as configurações do app: o endereço do computador, o código de acesso e, se você usar senha, uma chave derivada dela (nunca a senha). Também ficam os últimos itens que o computador mandou (até 50), a última cópia da área de transferência dele (até 30) e os lembretes dos próximos 7 dias, para tocarem na hora. No computador, os dados ficam na extensão NeuroTab, regidos pela <a href="privacy.html">política da extensão</a>. O texto da notificação não é guardado: a NeuroTab guarda só o lançamento (valor, data, descrição, banco e conta).</p>
 
 <h3>Segurança</h3>
 <p>O app só conversa com o computador que você ligou pelo QR, usando o código de acesso dele e, se você ativar, uma senha que não passa pela rede (o app prova que a conhece com PBKDF2 e HMAC-SHA256). A comunicação é feita na sua rede local; use uma rede Wi-Fi confiável.</p>
@@ -64,13 +68,17 @@
 
 <section id="en">
 <h2>English</h2>
-<p><b>Summary:</b> NeuroTab Connect links your phone to the NeuroTab extension on <b>your own computer</b>, over your Wi-Fi network. The app has no server, no account, no analytics and no ads, and sends nothing to the internet, to the developer or to third parties.</p>
+<p><b>Summary:</b> NeuroTab Connect links your phone to the NeuroTab extension on <b>your own computer</b>, over your Wi-Fi network. The app has no server, no account, no analytics and no ads, and does not send your data to the internet, to the developer or to third parties. Its only internet connection is checking GitHub for a new version of the app, with none of your data.</p>
 
 <h3>What the app accesses and why</h3>
 <table>
 <tr><th>Data</th><th>When</th><th>Where it goes</th><th>Why</th></tr>
 <tr><td>Notifications from the bank apps <b>you choose</b> (title, text, app name and time)</td><td>Only after you accept the in-app notice and allow notification access in Android settings</td><td>Only to your computer, over the local network (NeuroTab Ponte)</td><td>Record your expenses and income (purchases, Pix, transfers, bills) in NeuroTab Finances</td></tr>
 <tr><td>Texts, links, photos, videos, audio and files <b>you share</b> with the app</td><td>When you tap Share → NeuroTab</td><td>Only to your computer, over the local network</td><td>Save to My brain, the clipboard or the <code>Downloads/NeuroTab/Do celular</code> folder</td></tr>
+<tr><td>Notes, dictation and photos from <b>quick capture</b></td><td>When you tap Note, Voice or Photo (in the app, the quick settings tile or the widget). For photos and dictation, the app opens Android's own camera app and speech recognition</td><td>Only to your computer, over the local network. Speech recognition belongs to Android (Google or another, depending on the phone) and follows its own policy</td><td>Save to My brain and the NeuroTab image library</td></tr>
+<tr><td>The phone's clipboard</td><td>Only when you tap "Copiado" or "Enviar o que copiei aqui"</td><td>Only to your computer, over the local network</td><td>Paste on the computer what you copied on the phone</td></tr>
+<tr><td>What your computer sends: pages, links and text sent with "Send to the phone", its clipboard and your upcoming reminders and events</td><td>Every 15 minutes and while the app is open, when the phone is on the same network</td><td>Stays on the phone</td><td>Notify you, let you copy or open, and ring reminders on time (even with the computer off)</td></tr>
+<tr><td>App version</td><td>Once a day and when you tap "Procurar atualização"</td><td>GitHub (api.github.com and github.com), with none of your data</td><td>Notify you and download the new version. The file is checked against the SHA-256 published with it before installing, and Android asks for your confirmation</td></tr>
 <tr><td>List of installed apps (name and package)</td><td>Only on the "Choose the bank apps" screen</td><td>Never leaves the phone</td><td>Let you pick which bank apps are read</td></tr>
 <tr><td>Phone name and model</td><td>When sending something</td><td>Only to your computer</td><td>Show which phone it came from</td></tr>
 </table>
@@ -78,13 +86,13 @@
 <h3>What the app does not do</h3>
 <ul>
 <li>It does not read notifications from apps you did not pick. Of those you picked, only ones with an amount in reais leave the phone; <b>codes, tokens and passwords are discarded on the phone</b>.</li>
-<li>It does not read SMS, contacts, location, camera, microphone or the screen.</li>
-<li>It does not send data over the internet. Communication is only between the phone and your computer on the same network; elsewhere, shared items wait in a queue on the phone.</li>
+<li>It does not read SMS, contacts, location or the screen. It does not use the camera or microphone on its own: photos and dictation only happen when you tap, through Android's own apps. It only reads the clipboard when you tap "Copiado".</li>
+<li>It does not send your data over the internet. Communication is only between the phone and your computer on the same network; elsewhere, shared items wait in a queue on the phone.</li>
 <li>It does not sell or share data, or use it for advertising.</li>
 </ul>
 
 <h3>Where data is kept</h3>
-<p>On the phone: only the queue of items not yet delivered (deleted once delivered; expense items older than 30 days are dropped) and the app settings: the computer address, the access code and, if you use a password, a key derived from it (never the password). On the computer, data stays in the NeuroTab extension under the <a href="privacy.html">extension policy</a>. The notification text is not stored: NeuroTab keeps only the entry (amount, date, description, bank and account).</p>
+<p>On the phone: only the queue of items not yet delivered (deleted once delivered; expense items older than 30 days are dropped) and the app settings: the computer address, the access code and, if you use a password, a key derived from it (never the password). It also keeps the latest items your computer sent (up to 50), the latest copy of its clipboard (up to 30) and reminders for the next 7 days, so they ring on time. On the computer, data stays in the NeuroTab extension under the <a href="privacy.html">extension policy</a>. The notification text is not stored: NeuroTab keeps only the entry (amount, date, description, bank and account).</p>
 
 <h3>Security</h3>
 <p>The app only talks to the computer you linked through the QR, using its access code and, if enabled, a password that never crosses the network (the app proves it with PBKDF2 and HMAC-SHA256). Use a trusted Wi-Fi network.</p>

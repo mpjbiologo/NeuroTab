@@ -112,6 +112,9 @@ Marca em `nt_share_lan_only`.
 **clipboardRead (opcional):**
 > Used only by the optional Clipboard widget, after the user turns on "Monitor everything I copy" or clicks "Paste" in the widget. NeuroTab keeps a local history of copied text and images on the user's computer so they can copy it again or turn it into a note. Nothing is sent to any server, synced or shared; passwords and codes are ignored when recognized.
 
+**clipboardWrite (opcional, 0.9.7.1):**
+> Used only when the user turns on "Paste right away" in Settings → Phone → Android app. Text the user sends from their own phone (NeuroTab Connect app, same Wi-Fi) to the clipboard is written to this computer's clipboard, so it can be pasted directly. Nothing is read or sent anywhere.
+
 **nativeMessaging (opcional):**
 > Used only when the user turns on the phone page (Settings → Phone) and installs the companion app NeuroTab Ponte, to show clipboard items and saved media to the user's own phone on the same Wi-Fi and receive what the phone sends. No data goes to any server.
 
@@ -136,3 +139,10 @@ celular para a biblioteca.
 
 **Do celular:** cada arquivo vira uma entrada em `nt_media_inbox` (só neste computador; aba 📥 Do celular da Biblioteca).
 O arquivo já está na pasta; as imagens (até 12 MB) também entram na biblioteca de imagens.
+
+## Do computador para o celular e área de transferência no app (0.9.7.1, #93)
+
+- **📱 Enviar para o celular** (botão direito → NeuroTab → Mais): página, link ou texto viram um envelope v1 com `push: true`, `title` e `url` (`src/lib/phone-push.js`). Ficam também em `nt_phone_out` (3 dias, até 30), porque a Ponte só guarda na memória: quando ela reabre, a extensão manda de novo. O app avisa os novos (notificação com Copiar e Abrir) e marca os já vistos.
+- **Lembretes no celular:** a extensão manda à Ponte (`{type:'alerts'}`) a lista dos lembretes e avisos da agenda dos próximos 7 dias, só quando muda; a Ponte guarda a última (`/api/alerts`, substitui, não acumula) e o app agenda cada um no `AlarmManager`. Tocam mesmo com o computador desligado. Desligável em Configurações → Celular → App Android (`settings.phoneApp.alerts`).
+- **Área de transferência:** o app lê `/api/items` (o espelho que já existia para a página do celular) e mostra o que foi copiado no computador; "Enviar o que copiei aqui" lê a área de transferência do celular (só com o app em primeiro plano, como o Android exige) e manda sem destino, que entra no histórico da área de transferência. Com "Colar direto" (`settings.phoneApp.autoCopy` + `clipboardWrite`), entra também na área de transferência do sistema: pelo documento oculto no Chrome/Edge e pelo fundo da extensão no Firefox.
+- Testes: `tests/unit/phone-push.test.js`, `tests/e2e/connect-phone.test.js` (Ponte de verdade), `ponte/alerts_test.go` e `android/app/src/test/.../ConnectTest.kt`.

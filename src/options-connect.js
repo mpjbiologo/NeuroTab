@@ -73,7 +73,27 @@ async function paint() {
           : `${l.kind === 'entrada' ? '+' : '−'}${fmt(l.amount)} · ${l.desc}${l.bank ? ` · ${l.bank}` : ''}${l.status === 'repetido' ? ` (${t('já estava lançado')})` : ''}`)))
     : h('p', { class: 'muted' }, t('Nada chegou do celular desde que o navegador abriu.'));
 
-  box.replaceChildren(download,
+  // Do computador para o celular e a área de transferência (0.9.7.1)
+  const app = settings.phoneApp || {};
+  const autoCopy = h('input', { type: 'checkbox', id: 'phoneAutoCopy', checked: !!app.autoCopy, onchange: async (e) => {
+    const on = e.target.checked;
+    // o pedido de permissão precisa sair direto do clique
+    const granted = on ? await chrome.permissions.request({ permissions: ['clipboardWrite'] }).catch(() => false) : true;
+    const d = await loadData();
+    d.settings.phoneApp = { ...d.settings.phoneApp, autoCopy: on && granted };
+    await saveData(d);
+    e.target.checked = on && granted;
+  } });
+  const both = h('div', { class: 'connect-both' },
+    h('h3', {}, t('Celular e computador, nos dois sentidos')),
+    h('ul', { class: 'connect-feats' },
+      h('li', {}, `📱 ${t('Botão direito numa página, num link ou num texto → NeuroTab → Mais → "Enviar … para o celular". Chega no app com uma notificação.')}`),
+      h('li', {}, `📋 ${t('O app mostra a área de transferência deste computador: toque para copiar no celular. E o botão "Enviar o que copiei" manda para cá o que você copiou no celular.')}`),
+      h('li', {}, `📝 ${t('Nota, ditado por voz e foto direto para o Meu cérebro, pelo app, pelo atalho do painel rápido ou pelo widget da tela inicial. Fotos de comprovantes são reconhecidas nas Finanças.')}`),
+      h('li', {}, `🔄 ${t('O app avisa quando sai uma versão nova e se atualiza com um toque.')}`)),
+    h('label', { class: 'chk' }, autoCopy, ` 📋 ${t('Colar direto: o que eu mandar do celular para a área de transferência entra também na área de transferência deste computador (pede a permissão de escrever nela)')}`));
+
+  box.replaceChildren(download, both,
     h('h3', {}, t('Para onde vai cada banco')),
     h('p', { class: 'hint' }, t('Em "Automático", a NeuroTab procura uma conta ou um cartão com o nome do banco (ou o final do cartão) e, se não achar, usa a primeira conta.')),
     map,

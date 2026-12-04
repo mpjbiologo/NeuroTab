@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget da tela inicial (0.9.7.1): captura rápida e o último item do computador. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <LinearLayout
+        android:id="@+id/wHead"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp"
+        android:paddingBottom="6dp">
+        <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@mipmap/ic_launcher" android:contentDescription="@null" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="NeuroTab" android:textColor="#FFFFFFFF" android:textSize="14sp" android:textStyle="bold" />
+        <TextView
+            android:id="@+id/wStatus"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="end"
+            android:maxLines="1"
+            android:textColor="#CCFFFFFF"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:minHeight="56dp"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/wNote"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="3dp"
+            android:background="@drawable/widget_btn"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="6dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📝" android:textSize="20sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Nota" android:textColor="#FFFFFFFF" android:textSize="12sp" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/wVoice"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="3dp"
+            android:background="@drawable/widget_btn"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="6dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎙️" android:textSize="20sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Voz" android:textColor="#FFFFFFFF" android:textSize="12sp" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/wPhoto"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="3dp"
+            android:background="@drawable/widget_btn"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="6dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📷" android:textSize="20sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Foto" android:textColor="#FFFFFFFF" android:textSize="12sp" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/wClip"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="3dp"
+            android:background="@drawable/widget_btn"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="6dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📋" android:textSize="20sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Copiado" android:textColor="#FFFFFFFF" android:textSize="12sp" android:maxLines="1" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/wLast"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="3dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/widget_btn"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="6dp"
+        android:textColor="#E6FFFFFF"
+        android:textSize="12sp" />
+</LinearLayout>

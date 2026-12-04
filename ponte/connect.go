@@ -156,5 +156,5 @@ func (h *Hub) pingHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
-	_ = json.NewEncoder(w).Encode(map[string]any{"name": h.name, "version": version, "fin": h.asker != nil})
+	_ = json.NewEncoder(w).Encode(map[string]any{"name": h.name, "version": version, "fin": h.asker != nil, "alerts": true})
 }

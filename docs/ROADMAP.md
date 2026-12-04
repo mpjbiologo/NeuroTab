@@ -77,6 +77,7 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.6 — NeuroTab Connect, parte 1** (#93): app Android (APK pelo GitHub) que se liga à NeuroTab Ponte pela rede local, **Compartilhar → NeuroTab** de qualquer app (inclusive WhatsApp) com fila offline, e **gastos e recebimentos lidos das notificações de mais de 40 bancos e carteiras** (cartão, Pix, TED, boleto), lançados nas Finanças na conta ou cartão certos, sem duplicar.
 - ✅ **0.9.6.1 — Ajustes:** como instalar o app quando o Play Protect bloqueia o APK, e GitHub Sponsors na aba Apoie.
 - ✅ **0.9.6.2 — Ajustes:** a Ponte nova instala por cima da antiga, e o app ganhou leitor de QR e visual novo em Material 3.
+- ✅ **0.9.7.1 — NeuroTab Connect nos dois sentidos** (#93): "📱 Enviar para o celular" no botão direito, área de transferência nos dois sentidos, lembretes e agenda tocando no celular (mesmo com o computador desligado), captura rápida (nota, voz, foto e copiado) com widget na tela inicial e atalho no painel rápido, e o app se atualizando pelo GitHub.
 - ✅ **0.9.7 — Open Finance pelo Meu Pluggy** (#74): os lançamentos dos bancos chegam pela mesma prévia da importação, com as credenciais da própria pessoa guardadas no cofre das Finanças e nenhuma chave da NeuroTab.
 - ✅ **0.9.6.3 — Comprovantes nas imagens:** o cérebro percebe quando uma imagem é um comprovante (Pix, transferência, boleto, cartão, cupom fiscal) e pergunta se lança nas Finanças, já com valor, data, de quem e para quem.
 

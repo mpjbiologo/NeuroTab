@@ -3591,6 +3591,22 @@ export default {
     "Item não encontrado": "Item not found",
     "Open Finance (Meu Pluggy)": "Open Finance (Meu Pluggy)",
     "Com o client_id e o client_secret da sua aplicação na Pluggy (guardados no cofre das Finanças), baixa as contas, os saldos e os lançamentos dos bancos que você conectou no Meu Pluggy. Nada passa por servidores da NeuroTab.": "With your Pluggy application's client_id and client_secret (stored in the Finances vault), downloads the accounts, balances and transactions of the banks you connected in Meu Pluggy. Nothing goes through NeuroTab servers.",
+    // Connect 0.9.7.1
+    "O <b>NeuroTab Connect</b> liga o seu Android à NeuroTab pela rede local: compartilhe qualquer coisa pelo menu Compartilhar do celular (até do WhatsApp), anote, dite ou fotografe direto para o cérebro, use a área de transferência nos dois sentidos e receba no celular o que mandar daqui. Os gastos e recebimentos dos bancos vão sozinhos para as Finanças. Nada passa pela internet.": "<b>NeuroTab Connect</b> links your Android to NeuroTab over your local network: share anything from the phone's Share menu (even from WhatsApp), jot down, dictate or photograph straight into your brain, use the clipboard both ways and get on your phone whatever you send from here. Bank expenses and income go to Finances on their own. Nothing goes through the internet.",
+    "⏰ Mandar para o celular os lembretes e os avisos da agenda dos próximos 7 dias (o app avisa na hora, mesmo com o computador desligado)": "⏰ Send reminders and calendar alerts for the next 7 days to the phone (the app alerts on time, even with the computer off)",
+    "Celular e computador, nos dois sentidos": "Phone and computer, both ways",
+    "Botão direito numa página, num link ou num texto → NeuroTab → Mais → \"Enviar … para o celular\". Chega no app com uma notificação.": "Right-click a page, a link or some text → NeuroTab → More → \"Send … to the phone\". It arrives in the app with a notification.",
+    "O app mostra a área de transferência deste computador: toque para copiar no celular. E o botão \"Enviar o que copiei\" manda para cá o que você copiou no celular.": "The app shows this computer's clipboard: tap to copy on the phone. And the \"Send what I copied\" button sends here what you copied on the phone.",
+    "Nota, ditado por voz e foto direto para o Meu cérebro, pelo app, pelo atalho do painel rápido ou pelo widget da tela inicial. Fotos de comprovantes são reconhecidas nas Finanças.": "Notes, voice dictation and photos straight into My brain, from the app, the quick settings tile or the home screen widget. Photos of receipts are recognized in Finances.",
+    "O app avisa quando sai uma versão nova e se atualiza com um toque.": "The app tells you when a new version is out and updates with one tap.",
+    "📋 Colar direto: o que eu mandar do celular para a área de transferência entra também na área de transferência deste computador (pede a permissão de escrever nela)": "📋 Paste right away: what I send from the phone to the clipboard also goes into this computer's clipboard (asks for permission to write to it)",
+    "Enviar a página para o celular": "Send the page to the phone",
+    "Enviar o link para o celular": "Send the link to the phone",
+    "Enviar o texto para o celular": "Send the text to the phone",
+    "Ligue a página do celular em Configurações → Celular e o app NeuroTab Connect.": "Turn on the phone page in Settings → Phone and the NeuroTab Connect app.",
+    "Em Configurações → Celular, o sentido está como \"só receber\".": "In Settings → Phone, the direction is set to \"receive only\".",
+    "Nada para enviar.": "Nothing to send.",
+    "A Ponte não está aberta agora. O celular recebe quando ela abrir.": "NeuroTab Ponte isn't open right now. The phone gets it when it opens.",
   },
   // Textos com partes variáveis: {0}, {1}… (a ordem pode mudar na tradução)
   patterns: [

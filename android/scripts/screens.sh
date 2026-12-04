@@ -21,20 +21,58 @@ cat > /tmp/paired.xml <<'XML'
     <set name="banks"><string>com.android.chrome</string><string>com.google.android.gm</string></set>
     <string name="lastStatus">✓ Tudo entregue (3).</string>
     <long name="lastAt" value="1764800000000" />
+    <string name="updVersion">0.9.8</string>
+    <string name="updApk">https://exemplo.invalid/neurotab-connect.apk</string>
+    <string name="updSha">https://exemplo.invalid/neurotab-connect.apk.sha256</string>
+    <string name="updNotes">• 📱 Enviar para o celular
+• 🔄 Atualização no app</string>
+    <long name="updChecked" value="9999999999999" />
+    <boolean name="ponteAlerts" value="true" />
 </map>
 XML
+NOW=$(( $(date +%s) * 1000 ))
+cat > /tmp/inbox.json <<JSON
+[{"id":"p1","at":$NOW,"text":"Receita de bolo de cenoura\nhttps://exemplo.com/bolo","title":"Receita de bolo de cenoura","url":"https://exemplo.com/bolo","from":"Notebook do Marcos","image":false},
+ {"id":"p2","at":$((NOW-3600000)),"text":"Rua das Flores, 120 - apto 31","title":"Rua das Flores, 120 - apto 31","url":"","from":"Notebook do Marcos","image":false}]
+JSON
+cat > /tmp/pcclip.json <<JSON
+[{"id":"c1","at":$NOW,"text":"senha do wi-fi da clínica: harmonize2026","title":"","url":"","from":"Notebook do Marcos","image":false},
+ {"id":"c2","at":$((NOW-600000)),"text":"","title":"","url":"","from":"Notebook do Marcos","image":true},
+ {"id":"c3","at":$((NOW-900000)),"text":"https://github.com/mpjbiologo/NeuroTab","title":"","url":"","from":"Notebook do Marcos","image":false}]
+JSON
+cat > /tmp/alerts.json <<JSON
+[{"id":"rem-1","at":$((NOW+3600000)),"title":"⏰ Pagar a luz","text":"boleto no app","kind":"remind"},{"id":"cal-1","at":$((NOW+7200000)),"title":"📅 Dentista","text":"15:00 · Centro","kind":"event"}]
+JSON
+files() {
+  for f in inbox.json:inbox pcclip.json:pc-clip alerts.json:alerts; do
+    adb shell "run-as $PKG sh -c 'cat > files/${f#*:}.json'" < "/tmp/${f%%:*}"
+  done
+}
 adb shell cmd uimode night no
 adb shell am start -n $PKG/.MainActivity; shot 1-inicio 6
 prefs /tmp/paired.xml
+adb shell "run-as $PKG mkdir -p files"
+files
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb shell am start -n $PKG/.MainActivity; shot 2-ligado
 adb shell input swipe 540 1800 540 500 300; shot 3-ligado-rolado 2
+adb shell input swipe 540 1800 540 500 300; shot 3b-ligado-rolado 2
+adb shell input swipe 540 1800 540 500 300; shot 3c-ligado-rolado 2
 adb shell am start -n $PKG/.BanksActivity; shot 4-bancos 6
 adb shell input keyevent KEYCODE_BACK
 adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://exemplo.com/artigo-interessante" -n $PKG/.ShareActivity; shot 5-compartilhar
 adb shell input keyevent KEYCODE_BACK
+adb shell am start -n $PKG/.CaptureActivity --es mode menu; shot 6-captura
+adb shell input keyevent KEYCODE_BACK
+adb shell am start -n $PKG/.CaptureActivity --es mode note; shot 7-nota
+adb shell input text "Comprar%sfermento%se%scenoura"; shot 7b-nota-escrita 2
+adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK
+adb shell am start -n $PKG/.WidgetPreviewActivity; shot 8-widget
+adb shell input keyevent KEYCODE_BACK
 adb shell cmd uimode night yes
 adb shell am force-stop $PKG
-adb shell am start -n $PKG/.MainActivity; shot 6-escuro 6
+adb shell am start -n $PKG/.MainActivity; shot 9-escuro 6
+adb shell am start -n $PKG/.WidgetPreviewActivity; shot 9b-widget-escuro
 for f in screens/*.png; do
   echo "::group::png $(basename "$f")"
   echo "BEGIN64 $(basename "$f")"; base64 -w 0 "$f"; echo; echo "END64"

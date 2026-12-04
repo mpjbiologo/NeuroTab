@@ -4,4 +4,8 @@
     <string name="share_label">NeuroTab</string>
     <string name="banks_title">Apps de banco</string>
     <string name="notif_service">Gastos e recebimentos para a NeuroTab</string>
+    <string name="widget_label">NeuroTab · captura rápida</string>
+    <string name="widget_desc">Nota, voz, foto e o que você copiou direto para a NeuroTab, e o último item do computador.</string>
+    <string name="tile_label">NeuroTab</string>
+    <string name="capture_label">Captura rápida</string>
 </resources>
