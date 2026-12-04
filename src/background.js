@@ -20,6 +20,7 @@ import { checkMail, mailConfig, notificationsFor, MAIL_CFG_KEY, GMAIL_ORIGIN } f
 import { saveMedia, summarizeMedia } from './lib/media-save.js';
 import { loadFinance } from './lib/finance/store.js';
 import { answerAsk, toBrain } from './lib/connect-run.js';
+import { pushPayload, keepOut, phoneAlerts, alertsSig, sanitizePhoneApp, PHONE_OUT_KEY } from './lib/phone-push.js';
 import { getQuotes } from './lib/datahub/hub.js';
 import { evaluateAlerts, alertText, tomorrowFrom, isWeatherAlert } from './lib/datahub/alerts.js';
 import { migrateBrapiToken } from './lib/datahub/keys.js';
@@ -302,6 +303,9 @@ async function onMenuClick(info, tab) {
           autoDownload(saved).catch(() => {});
           break;
         }
+        case 'phone-page': await sendToPhone({ title: tab?.title || '', url: info.pageUrl || tab?.url || '' }); break;
+        case 'phone-link': await sendToPhone({ title: info.selectionText || info.linkText || '', url: info.linkUrl }); break;
+        case 'phone-sel': await sendToPhone({ text: sel }); break;
         case 'snip': await startSnip(tab, { full: false }); break;
         case 'snip-full': await startSnip(tab, { full: true }); break;
         default: return;
@@ -334,6 +338,7 @@ async function syncAlarms() {
     else want.delete(a.name);
   }
   for (const [name, when] of want) chrome.alarms.create(name, { when });
+  schedulePhoneAlerts();
 }
 
 // ---------- Agenda: avisos antes dos compromissos (#26) ----------
@@ -362,6 +367,7 @@ async function syncCalAlarms() {
   } catch (e) {
     console.warn('NeuroTab: avisos da agenda', e);
   }
+  schedulePhoneAlerts();
 }
 
 async function fireCalAlarm(name) {
@@ -808,6 +814,63 @@ const lanTransport = { images: true, async send(p) {
   return {};
 } };
 
+// ---------- Do computador para o celular (0.9.7.1, #93) ----------
+/** "📱 Enviar para o celular": guarda na caixa de saída (a Ponte só guarda na memória) e entrega à Ponte. */
+async function sendToPhone(what) {
+  const share = shareConfig(await clipConfig());
+  if (!share.enabled || !share.lan.on) throw new Error(t('Ligue a página do celular em Configurações → Celular e o app NeuroTab Connect.'));
+  if (share.direction === 'receive') throw new Error(t('Em Configurações → Celular, o sentido está como "só receber".'));
+  const p = pushPayload(what, await shareMe(share));
+  if (!p) throw new Error(t('Nada para enviar.'));
+  const out = keepOut([p, ...((await chrome.storage.local.get(PHONE_OUT_KEY))[PHONE_OUT_KEY] || [])]);
+  await chrome.storage.local.set({ [PHONE_OUT_KEY]: out });
+  if (!ponte) throw new Error(t('A Ponte não está aberta agora. O celular recebe quando ela abrir.'));
+  ponte.postMessage({ type: 'item', payload: p });
+  lanSent.add(p.id);
+  return p;
+}
+async function mirrorPhoneOut() {
+  if (!ponte) return;
+  const list = keepOut((await chrome.storage.local.get(PHONE_OUT_KEY))[PHONE_OUT_KEY] || []);
+  for (const p of [...list].reverse()) {
+    if (lanSent.has(p.id)) continue;
+    ponte.postMessage({ type: 'item', payload: p });
+    lanSent.add(p.id);
+  }
+}
+
+/** Lembretes e compromissos dos próximos dias, para o app agendar no celular (manda só quando a lista muda). */
+let alertsSent = '';
+let phoneAlertsTimer = null;
+function schedulePhoneAlerts() { clearTimeout(phoneAlertsTimer); phoneAlertsTimer = setTimeout(() => pushPhoneAlerts().catch((e) => console.warn('NeuroTab: lembretes no celular', e)), 800); }
+async function pushPhoneAlerts({ force = false } = {}) {
+  if (!ponte) return;
+  const { settings } = await loadData();
+  let alerts = [];
+  if (sanitizePhoneApp(settings.phoneApp).alerts) {
+    const now = Date.now();
+    const occurrences = eventsBetween(await loadCalendar(), now - 864e5, now + 8 * 864e5);
+    alerts = phoneAlerts({ items: await loadItems(), occurrences, now, titleOf: displayTitle, locale: settings.lang === 'en' ? 'en-US' : settings.lang === 'es' ? 'es' : 'pt-BR' });
+  }
+  const sig = alertsSig(alerts);
+  if (!force && sig === alertsSent) return;
+  ponte.postMessage({ type: 'alerts', payload: { alerts } });
+  alertsSent = sig;
+}
+
+/** Opcional: o que o celular mandou para a área de transferência entra direto na do computador. */
+async function copyFromPhone(p) {
+  const { settings } = await loadData();
+  if (!sanitizePhoneApp(settings.phoneApp).autoCopy || !p?.text || p.image) return;
+  if (!(await chrome.permissions.contains({ permissions: ['clipboardWrite'] }).catch(() => false))) return;
+  try {
+    if (globalThis.chrome?.offscreen) {
+      await ensureOffscreen({ clipboard: true });
+      await chrome.runtime.sendMessage({ target: 'offscreen', type: 'clip-write', text: p.text });
+    } else await navigator.clipboard.writeText(p.text); // Firefox: o fundo da extensão tem página
+  } catch (e) { console.warn('NeuroTab: copiar o que veio do celular', e); }
+}
+
 /** O celular vê a área de transferência deste computador (0.9.2.4): manda à Ponte o que ela ainda não tem. */
 async function mirrorLan() {
   if (!ponte) return;
@@ -879,6 +942,8 @@ async function syncPonte() {
       }
       await patchState('lan', { status: 'on', urls: (m.urls || []).slice(0, 8), addrs: (m.addrs || []).slice(0, 8), port: m.port, version: m.version || '', auth: !!m.auth, bind: share.lan.mode === 'manual' ? share.lan.bind : '', error: '' });
       await mirrorLan().catch((e) => console.warn('NeuroTab: rede local', e));
+      await mirrorPhoneOut().catch(() => {});
+      await pushPhoneAlerts({ force: true }).catch(() => {});
       await mirrorLanMedia();
     }
     if (m?.type === 'ask') { // NeuroTab Connect (0.9.6): a Ponte espera a resposta (ex.: gastos lançados)
@@ -893,7 +958,10 @@ async function syncPonte() {
       if (canReceive(shareConfig(await clipConfig()))) await receiveMedia(m.payload, 'Rede local', { path: String(m.path || '') });
       return;
     }
-    if (m?.type === 'incoming' && canReceive(shareConfig(await clipConfig()))) await receivePayload(cleanPayload(m.payload), 'Rede local');
+    if (m?.type === 'incoming' && canReceive(shareConfig(await clipConfig()))) {
+      const got = await receivePayload(cleanPayload(m.payload), 'Rede local');
+      if (got) await copyFromPhone(m.payload);
+    }
     if (m?.type === 'error') await patchState('lan', { error: String(m.message || '') });
   });
   const me = ponte;
@@ -1146,6 +1214,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes[DATA_KEY]) {
     clearTimeout(menuTimer);
     menuTimer = setTimeout(rebuildMenus, 300);
+    if (ponte) schedulePhoneAlerts(); // lembretes no celular ligados ou desligados
   }
   if (changes[BRAIN_KEY]) {
     clearTimeout(alarmTimer);

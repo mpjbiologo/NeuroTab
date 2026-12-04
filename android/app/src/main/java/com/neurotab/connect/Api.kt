@@ -87,6 +87,22 @@ class Api(private val p: Prefs) {
         return r.json()
     }
 
+    /** O que está na Ponte para o celular: área de transferência do computador e o que foi mandado com 📱. */
+    fun items(): org.json.JSONArray {
+        val r = call("GET", "/api/items", timeoutMs = 12_000)
+        if (!r.ok) throw IOException("Erro ${r.code}")
+        return r.json().optJSONArray("items") ?: org.json.JSONArray()
+    }
+
+    /** Próximos lembretes; null = Ponte antiga (sem /api/alerts) ou a extensão ainda não mandou a lista. */
+    fun alerts(): List<Logic.Alert>? {
+        val r = call("GET", "/api/alerts", timeoutMs = 12_000)
+        if (r.code == 404) { p.ponteAlerts = false; return null }
+        if (!r.ok) throw IOException("Erro ${r.code}")
+        p.ponteAlerts = true
+        return Logic.parseAlerts(r.body)
+    }
+
     private fun from() = JSONObject().put("id", p.deviceId).put("name", p.deviceName)
 
     fun sendText(text: String, dest: String): Res =

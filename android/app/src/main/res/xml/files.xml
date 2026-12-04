@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arquivos que o app entrega a outros apps: fotos da câmera (fila) e o APK da atualização. -->
+<paths>
+    <files-path name="queue" path="queue/files/" />
+    <cache-path name="update" path="update/" />
+</paths>

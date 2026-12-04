@@ -4,6 +4,12 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 0.9.7.1: avisos do computador e lembretes; reagendar depois de reiniciar; lembretes na hora certa;
+         instalar a versão nova baixada do GitHub (o Android sempre pede a sua confirmação). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Para listar os apps instalados na escolha dos bancos (só os que aparecem na tela inicial). -->
     <queries>
@@ -60,6 +66,54 @@
                 <data android:mimeType="*/*" />
             </intent-filter>
         </activity>
+
+        <!-- Captura rápida: nota, voz, foto e o que foi copiado (app, painel rápido e widget) -->
+        <activity
+            android:name=".CaptureActivity"
+            android:exported="${testExported}"
+            android:excludeFromRecents="true"
+            android:label="@string/capture_label"
+            android:taskAffinity="com.neurotab.connect.capture"
+            android:theme="@style/Theme.Connect.Dialog"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- só no APK de teste, para a foto automática do widget -->
+        <activity android:name=".WidgetPreviewActivity" android:exported="${testExported}" />
+
+        <receiver android:name=".CaptureWidget" android:exported="true" android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_capture" />
+        </receiver>
+
+        <service
+            android:name=".CaptureTile"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_neurotab"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <receiver android:name=".CopyReceiver" android:exported="false" />
+        <receiver android:name=".AlertReceiver" android:exported="false" />
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/files" />
+        </provider>
 
         <service
             android:name=".BankNotificationService"

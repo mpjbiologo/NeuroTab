@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.json.JSONArray
 import org.junit.Test
 
 class ConnectTest {
@@ -37,5 +38,59 @@ class ConnectTest {
         assertTrue(Banks.likely("com.nu.production", "Nubank"))
         assertTrue(Banks.likely("com.algo", "Banco Fictício"))
         assertFalse(Banks.likely("com.whatsapp", "WhatsApp"))
+    }
+
+    @Test
+    fun versoesDaRelease() {
+        assertEquals(90701L, Logic.codeOf("v0.9.7.1"))
+        assertEquals(90700L, Logic.codeOf("0.9.7"))
+        assertEquals(1_000_000L, Logic.codeOf("1.0"))
+        assertEquals(0L, Logic.codeOf("v1.0-beta"))
+        assertTrue(Logic.codeOf("0.9.10") > Logic.codeOf("0.9.9.9"))
+        assertEquals("ab".repeat(32), Logic.shaOf("${"AB".repeat(32)}  neurotab-connect.apk\n"))
+        assertNull(Logic.shaOf("nada"))
+    }
+
+    @Test
+    fun leARelease() {
+        val json = """{"tag_name":"v0.9.7.1","html_url":"https://github.com/x/releases/v0.9.7.1","body":"**Novidades**\n\n- 📱 **Enviar para o celular**\n- 🔄 Atualização no app",
+          "assets":[{"name":"neurotab-v0.9.7.1.zip","browser_download_url":"https://x/z.zip"},
+                    {"name":"neurotab-connect.apk","browser_download_url":"https://x/neurotab-connect.apk"},
+                    {"name":"neurotab-connect.apk.sha256","browser_download_url":"https://x/neurotab-connect.apk.sha256"}]}"""
+        val r = Logic.parseRelease(json)!!
+        assertEquals("0.9.7.1", r.version)
+        assertEquals("https://x/neurotab-connect.apk", r.apk)
+        assertEquals("Novidades\n• 📱 Enviar para o celular\n• 🔄 Atualização no app", r.notes)
+        assertNull("sem o APK não há o que instalar", Logic.parseRelease("""{"tag_name":"v1.0","assets":[]}"""))
+        assertNull(Logic.parseRelease("isto não é json"))
+    }
+
+    @Test
+    fun separaOQueChegouDoComputador() {
+        val items = JSONArray("""[
+          {"id":"p1","at":3,"kind":"text","text":"Receita\nhttps://ex.com/bolo","title":"Receita","url":"https://ex.com/bolo","push":true,"from":{"id":"pc","name":"Notebook"}},
+          {"id":"c1","at":2,"kind":"text","text":"copiado no PC","from":{"id":"pc","name":"Notebook"}},
+          {"id":"m1","at":2,"kind":"media","text":"📎 foto.jpg","from":{"id":"pc"}},
+          {"id":"eu","at":1,"kind":"text","text":"mandei daqui","from":{"id":"android-1"}},
+          {"id":"i1","at":1,"kind":"image","text":"","image":{"data":"data:image/png;base64,AAA"},"from":{"id":"pc"}},
+          {"id":"","at":1,"text":"sem id"}]""")
+        val (pushed, clip) = Logic.split(items, "android-1")
+        assertEquals(listOf("p1"), pushed.map { it.id })
+        assertEquals(listOf("c1", "i1"), clip.map { it.id })
+        assertTrue(clip[1].image)
+        assertEquals("https://ex.com/bolo", Logic.linkOf(pushed[0]))
+        assertEquals("Notebook", pushed[0].from)
+        assertEquals("https://a.b/c", Logic.linkOf(Logic.InItem("x", 1, "veja https://a.b/c", "", "", "", false)))
+        assertEquals(pushed[0], Logic.InItem.of(pushed[0].toJson()))
+    }
+
+    @Test
+    fun leOsLembretes() {
+        assertNull("a extensão ainda não mandou: não mexe no agendado", Logic.parseAlerts("""{"known":false,"alerts":[]}"""))
+        val l = Logic.parseAlerts("""{"known":true,"at":1,"alerts":[{"id":"rem-1","at":1000,"title":"⏰ Luz","text":"boleto"},{"id":"cal-x","at":2000,"title":"📅 Dentista","kind":"event"},{"id":"","at":1,"title":"x"}]}""")!!
+        assertEquals(listOf("rem-1", "cal-x"), l.map { it.id })
+        assertEquals("remind", l[0].kind)
+        assertEquals("event", l[1].kind)
+        assertEquals(emptyList<Logic.Alert>(), Logic.parseAlerts("""{"known":true,"alerts":[]}"""))
     }
 }

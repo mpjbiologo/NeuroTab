@@ -70,4 +70,14 @@ chrome.runtime.onMessage.addListener((msg) => {
     tick().catch(() => {});
   }
   if (msg.type === 'clip-stop' && clipTimer) { clipTimer.terminate(); clipTimer = null; }
+  if (msg.type === 'clip-write' && typeof msg.text === 'string') {
+    // 0.9.7.1: o que o celular mandou vai para a área de transferência do computador (permissão clipboardWrite)
+    const ta = document.createElement('textarea');
+    ta.value = msg.text;
+    document.body.append(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    lastText = msg.text; // o acompanhamento não conta de novo o que acabou de entrar
+  }
 });

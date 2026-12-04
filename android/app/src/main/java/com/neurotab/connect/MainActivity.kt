@@ -1,12 +1,18 @@
 package com.neurotab.connect
 
+import android.Manifest
+import android.app.StatusBarManager
 import android.content.ComponentName
+import android.graphics.drawable.Icon as AIcon
+import android.net.Uri
+import android.os.Build
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,6 +39,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.CreditCard
@@ -51,6 +70,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -78,6 +99,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
@@ -96,6 +118,16 @@ data class Home(
     val queue: Int = 0,
     val last: String = "",
     val busy: Boolean = false,
+    // 0.9.7.1
+    val inbox: List<Logic.InItem> = emptyList(),
+    val pcClip: List<Logic.InItem> = emptyList(),
+    val update: String = "",
+    val updNotes: String = "",
+    val notifOk: Boolean = true,
+    val notifyPush: Boolean = true,
+    val alarms: Int = 0,
+    val ponteAlerts: Boolean? = null,
+    val lastFetch: Long = 0,
 )
 
 sealed interface Dlg {
@@ -111,12 +143,18 @@ class MainActivity : ComponentActivity() {
     private var home by mutableStateOf(Home())
     private var dialog by mutableStateOf<Dlg?>(null)
     private var message by mutableStateOf<String?>(null)
+    private var dl by mutableStateOf<Int?>(null) // baixando a versão nova (%)
+    @Volatile private var live = false
+
+    private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         p = Prefs(this)
         Sender.schedule(this)
+        Fetch.schedule(this)
+        Updater.schedule(this)
         setContent { ConnectTheme { Screen() } }
         handle(intent)
     }
@@ -129,6 +167,27 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refresh()
+        startLive()
+        // versão nova: no máximo uma consulta ao GitHub a cada 12 h pela tela (o trabalho diário também procura)
+        if (System.currentTimeMillis() - p.updChecked > 12 * 3600_000L) Thread { try { Updater.check(this, notify = false) } catch (_: Exception) { }; runOnUiThread { refresh() } }.start()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        live = false
+    }
+
+    /** Com o app aberto, busca no computador a cada 5 s (área de transferência e o que ele mandar). */
+    private fun startLive() {
+        if (live || !p.paired) return
+        live = true
+        Thread {
+            while (live) {
+                val r = Fetch.run(this)
+                runOnUiThread { refresh() }
+                Thread.sleep(if (r == Fetch.Outcome.OK) 5_000 else 15_000)
+            }
+        }.start()
     }
 
     private fun handle(i: Intent?) {
@@ -147,6 +206,9 @@ class MainActivity : ComponentActivity() {
         home = Home(
             paired = p.paired, pcName = p.pcName.ifEmpty { "Computador" }, address = p.base.removePrefix("http://"),
             finOn = p.finOn, listener = listenerOn(), banks = p.banks?.size, queue = Queue(this).count(), last = last, busy = busy,
+            inbox = Fetch.inbox(this).take(6), pcClip = Fetch.pcClip(this).take(8), update = p.updVersion, updNotes = p.updNotes,
+            notifOk = Notifs.allowed(this), notifyPush = p.notifyPush, alarms = Alarms.saved(this).count { it.at > System.currentTimeMillis() },
+            ponteAlerts = p.ponteAlerts, lastFetch = p.lastFetch,
         )
     }
 
@@ -193,7 +255,7 @@ class MainActivity : ComponentActivity() {
             } catch (e: Exception) {
                 "${e.message ?: "Sem conexão"}. Confira se o celular está no mesmo Wi-Fi e se a NeuroTab está aberta no computador."
             }
-            runOnUiThread { refresh(); if (msg != null) message = msg }
+            runOnUiThread { refresh(); startLive(); Fetch.kick(this); if (msg != null) message = msg }
         }.start()
     }
 
@@ -205,6 +267,54 @@ class MainActivity : ComponentActivity() {
     private fun askNotifications() {
         if (!p.disclosureOk) { dialog = Dlg.Disclosure; return }
         startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+    }
+
+    private fun copy(text: String) {
+        Receivers.copy(this, text)
+        if (Build.VERSION.SDK_INT >= 33) message = "Copiado ✓"
+    }
+
+    private fun open(url: String) {
+        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { message = "Nenhum app abre este link." }
+    }
+
+    private fun capture(mode: String) = startActivity(Intent(this, CaptureActivity::class.java).putExtra("mode", mode))
+
+    private fun allowNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) askNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+    }
+
+    private fun addWidget() {
+        if (!Widgets.requestPin(this)) message = "Segure um espaço vazio da tela inicial → Widgets → NeuroTab Connect."
+    }
+
+    private fun addTile() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            getSystemService(StatusBarManager::class.java)?.requestAddTileService(
+                ComponentName(this, CaptureTile::class.java), "NeuroTab", AIcon.createWithResource(this, R.drawable.ic_stat_neurotab), mainExecutor,
+            ) { }
+        } else message = "Desça a barra do topo duas vezes → ✏️ (editar) → arraste o botão NeuroTab para cima."
+    }
+
+    private fun updateNow() {
+        dl = 0
+        Thread {
+            val msg = try {
+                val apk = Updater.download(this) { pct -> runOnUiThread { dl = pct } }
+                runOnUiThread { dl = null; if (!Updater.install(this, apk)) message = "Permita instalar apps do NeuroTab Connect e toque em Atualizar de novo." }
+                null
+            } catch (e: Exception) { e.message ?: "Não deu para baixar." }
+            runOnUiThread { if (msg != null) { dl = null; message = msg } }
+        }.start()
+    }
+
+    private fun checkUpdate() {
+        refresh(busy = true)
+        Thread {
+            val msg = try { Updater.check(this, notify = false)?.let { "Versão ${it.version} disponível." } ?: "Você já tem a versão mais nova." } catch (e: Exception) { "Sem conexão com o GitHub: ${e.message}" }
+            runOnUiThread { refresh(); message = msg }
+        }.start()
     }
 
     // ---------- tela ----------
@@ -222,12 +332,21 @@ class MainActivity : ComponentActivity() {
                 Hero()
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Spacer(Modifier.height(2.dp))
+                    if (home.update.isNotEmpty()) UpdateCard()
                     ComputerCard()
+                    if (home.paired) {
+                        CaptureCard()
+                        FromPcCard()
+                        ClipCard()
+                    }
                     MoneyCard()
                     QueueCard()
                     ShareCard()
+                    TextButton(onClick = { checkUpdate() }, enabled = !home.busy, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Rounded.SystemUpdate, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Procurar atualização")
+                    }
                     Text(
-                        "NeuroTab Connect ${BuildConfigLite.version(this@MainActivity)} · só na sua rede local",
+                        "NeuroTab Connect ${BuildConfigLite.version(this@MainActivity)} · seus dados só na sua rede local",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp),
@@ -393,10 +512,126 @@ class MainActivity : ComponentActivity() {
             "🧠" to "Textos e links: Meu cérebro ou área de transferência",
             "🖼️" to "Fotos, vídeos, áudios e documentos: pasta Downloads/NeuroTab do computador",
             "📦" to "Fora de casa, fica na fila e vai quando voltar ao Wi-Fi",
+            "📱" to "Do computador para cá: botão direito → NeuroTab → Mais → Enviar para o celular",
         )) {
             Row(Modifier.padding(vertical = 4.dp)) {
                 Text(emoji, modifier = Modifier.width(30.dp))
                 Text(t, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+
+    @Composable
+    private fun UpdateCard() = Section(Icons.Rounded.SystemUpdate, "Versão ${home.update} disponível") {
+        if (home.updNotes.isNotEmpty()) Muted(home.updNotes)
+        Spacer(Modifier.height(12.dp))
+        val pct = dl
+        if (pct != null) {
+            LinearProgressIndicator(progress = { pct / 100f }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(6.dp))
+            Muted("Baixando… $pct%")
+        } else {
+            Button(onClick = { updateNow() }, modifier = Modifier.fillMaxWidth().height(50.dp), shape = MaterialTheme.shapes.medium) {
+                Icon(Icons.Rounded.SystemUpdate, null); Spacer(Modifier.width(8.dp)); Text("Atualizar agora")
+            }
+            Spacer(Modifier.height(6.dp))
+            Text("Vem do GitHub da NeuroTab e é conferido antes de instalar. O Android pede a sua confirmação.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+
+    @Composable
+    private fun QuickButton(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(18.dp), modifier = modifier.clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick)) {
+            Column(Modifier.padding(vertical = 12.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+                Spacer(Modifier.height(4.dp))
+                Text(label, style = MaterialTheme.typography.labelMedium)
+            }
+        }
+    }
+
+    @Composable
+    private fun CaptureCard() = Section(Icons.Rounded.Bolt, "Captura rápida") {
+        Muted("Anote, dite ou fotografe direto para o Meu cérebro. Fotos de comprovantes são reconhecidas nas Finanças.")
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            QuickButton(Icons.Rounded.EditNote, "Nota", Modifier.weight(1f)) { capture("note") }
+            QuickButton(Icons.Rounded.Mic, "Voz", Modifier.weight(1f)) { capture("voice") }
+            QuickButton(Icons.Rounded.PhotoCamera, "Foto", Modifier.weight(1f)) { capture("photo") }
+            QuickButton(Icons.Rounded.ContentPaste, "Copiado", Modifier.weight(1f)) { capture("clip") }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { addWidget() }, modifier = Modifier.weight(1f)) { Icon(Icons.Rounded.Widgets, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Widget") }
+            OutlinedButton(onClick = { addTile() }, modifier = Modifier.weight(1f)) { Icon(Icons.Rounded.Bolt, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Painel rápido") }
+        }
+    }
+
+    @Composable
+    private fun ItemRow(it: Logic.InItem, onRemove: (() -> Unit)? = null) {
+        val link = Logic.linkOf(it)
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                if (it.image) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Image, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.width(6.dp)); Text("Imagem", style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    if (it.title.isNotEmpty()) Text(it.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (it.title.isNotEmpty()) it.text.removePrefix(it.title).trim().ifEmpty { it.text } else it.text,
+                        style = if (it.title.isNotEmpty()) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+                        color = if (it.title.isNotEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                Text(DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it.at)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (!it.image) IconButton(onClick = { copy(it.text) }) { Icon(Icons.Rounded.ContentCopy, "Copiar") }
+            if (link.isNotEmpty()) IconButton(onClick = { open(link) }) { Icon(Icons.Rounded.OpenInNew, "Abrir") }
+            if (onRemove != null) IconButton(onClick = onRemove) { Icon(Icons.Rounded.Close, "Tirar da lista", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+    }
+
+    @Composable
+    private fun FromPcCard() = Section(Icons.Rounded.Devices, "Do computador") {
+        if (home.inbox.isEmpty()) {
+            Muted("No computador, clique com o botão direito numa página, num link ou num texto → NeuroTab → Mais → \"Enviar para o celular\".")
+        } else {
+            home.inbox.forEachIndexed { i, it ->
+                if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
+                ItemRow(it) { Fetch.removeFromInbox(this@MainActivity, it.id); refresh() }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
+        val ok = MaterialTheme.colorScheme.tertiary
+        val warn = MaterialTheme.colorScheme.error
+        Row2(
+            if (home.notifOk) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber, if (home.notifOk) ok else warn,
+            "Avisos no celular", if (!home.notifOk) "Falta permitir as notificações" else if (home.notifyPush) "Avisa quando chegar algo" else "Desligados",
+            onClick = { if (!home.notifOk) allowNotifications() },
+            action = { if (!home.notifOk) FilledTonalButton(onClick = { allowNotifications() }) { Text("Permitir") } else Switch(checked = home.notifyPush, onCheckedChange = { p.notifyPush = it; refresh() }) },
+        )
+        Row2(
+            Icons.Rounded.Alarm, MaterialTheme.colorScheme.primary, "Lembretes e agenda",
+            when {
+                home.ponteAlerts == false -> "Atualize a NeuroTab Ponte no computador para receber os lembretes"
+                home.alarms == 0 -> "Nenhum agendado neste celular"
+                home.alarms == 1 -> "1 agendado neste celular: toca mesmo com o computador desligado"
+                else -> "${home.alarms} agendados neste celular: tocam mesmo com o computador desligado"
+            },
+            onClick = null,
+        )
+    }
+
+    @Composable
+    private fun ClipCard() = Section(Icons.Rounded.ContentPaste, "Área de transferência") {
+        Button(onClick = { capture("clip") }, modifier = Modifier.fillMaxWidth().height(50.dp), shape = MaterialTheme.shapes.medium) {
+            Icon(Icons.Rounded.ContentPaste, null); Spacer(Modifier.width(8.dp)); Text("Enviar o que copiei aqui")
+        }
+        Spacer(Modifier.height(10.dp))
+        if (home.pcClip.isEmpty()) Muted("O que você copiar no computador aparece aqui (com a página do celular ligada na NeuroTab). Toque para copiar no celular.")
+        else {
+            Text("Copiado no computador", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            home.pcClip.forEachIndexed { i, it ->
+                if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
+                ItemRow(it)
             }
         }
     }

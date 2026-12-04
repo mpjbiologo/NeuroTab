@@ -546,6 +546,8 @@ dialog.gi-dlg input[type=search] { padding: 8px 10px; border-radius: 8px; border
 .theme-card.pal small { color: var(--text-2); }
 
 /* NeuroTab Connect (0.9.6) */
+.connect-feats { margin: 6px 0 10px; padding-left: 4px; list-style: none; display: grid; gap: 6px; }
+.connect-feats li { line-height: 1.45; }
 .connect-map { width: 100%; border-collapse: collapse; margin: 8px 0 16px; }
 .connect-map th, .connect-map td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .connect-map th { font-size: var(--fs-xs); color: var(--text-3); font-weight: 600; }

@@ -41,8 +41,9 @@ type Hub struct {
 	incoming func(json.RawMessage) // vai para a extensão
 	files    map[string]*hubFile   // mídias que o celular pode pedir (0.9.3.2)
 	uploaded func(p json.RawMessage, path string)
-	auth     *passAuth // senha opcional (0.9.3.3); nil = só o código do QR
-	asker    *asker    // pergunta e espera a resposta da extensão (0.9.6)
+	auth     *passAuth   // senha opcional (0.9.3.3); nil = só o código do QR
+	asker    *asker      // pergunta e espera a resposta da extensão (0.9.6)
+	alerts   *alertsSnap // próximos lembretes para o app agendar no celular (0.9.7.1)
 }
 
 func newHub(token, name string, incoming func(json.RawMessage)) *Hub {
@@ -132,6 +133,7 @@ func (h *Hub) routes() http.Handler {
 	mux.HandleFunc("/api/auth", h.authHandler)
 	mux.HandleFunc("/api/fin", h.finHandler)
 	mux.HandleFunc("/api/ping", h.pingHandler)
+	mux.HandleFunc("/api/alerts", h.alertsHandler)
 	mux.HandleFunc("/api/file/", h.serveFile)
 	mux.HandleFunc("/api/upload", h.upload)
 	mux.HandleFunc("/api/events", func(w http.ResponseWriter, r *http.Request) {

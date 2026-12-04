@@ -126,6 +126,8 @@ func runNative(in *os.File, out *os.File) error {
 			if err := hub.registerFromMsg(m.Payload); err != nil {
 				_ = w.send(Msg{Type: "file-error", Message: err.Error()})
 			}
+		case "alerts": // 0.9.7.1: próximos lembretes e compromissos, para o app agendar no celular
+			hub.setAlerts(m.Payload)
 		case "answer": // 0.9.6: resposta a uma pergunta (ex.: gastos do celular lançados)
 			if hub.asker != nil {
 				hub.asker.answer(m.ID, m.Payload)

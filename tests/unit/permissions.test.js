@@ -34,8 +34,8 @@ test('permissões de API usadas no código', () => {
     assert.ok(manifest.permissions.includes(p), `falta ${p}`);
     assert.ok(used.includes('chrome.' + p), `${p} declarada mas não usada`);
   }
-  const src = execFileSync('grep', ['-rhoE', "clipboardRead|connectNative|system\\.cpu|system\\.memory", 'src'], { cwd: root.pathname }).toString();
-  const special = { clipboardRead: 'clipboardRead', nativeMessaging: 'connectNative', 'system.cpu': 'system.cpu', 'system.memory': 'system.memory' }; // não são namespaces chrome.*
+  const src = execFileSync('grep', ['-rhoE', "clipboardRead|clipboardWrite|connectNative|system\\.cpu|system\\.memory", 'src'], { cwd: root.pathname }).toString();
+  const special = { clipboardRead: 'clipboardRead', clipboardWrite: 'clipboardWrite', nativeMessaging: 'connectNative', 'system.cpu': 'system.cpu', 'system.memory': 'system.memory' }; // não são namespaces chrome.*
   for (const p of manifest.optional_permissions) assert.ok(special[p] ? src.includes(special[p]) : used.includes('chrome.' + p), `${p} opcional não usada`);
 });
 
