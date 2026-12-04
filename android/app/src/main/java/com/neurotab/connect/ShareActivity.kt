@@ -9,7 +9,14 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,13 +30,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Psychology
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -73,23 +84,39 @@ class ShareActivity : ComponentActivity() {
         setContent { ConnectTheme { DestSheet(text) } }
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
+    /** Painel que sobe de baixo, desenhado na própria janela (transparente) do app que compartilhou. */
     @Composable
     private fun DestSheet(text: String) {
-        ModalBottomSheet(onDismissRequest = { finish() }) {
-            Column(Modifier.padding(horizontal = 20.dp).navigationBarsPadding()) {
-                Text("Enviar para a NeuroTab", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(6.dp))
-                Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(16.dp))
-                Choice(Icons.Rounded.Psychology, "Meu cérebro", if (text.startsWith("http")) "Guarda o link como página" else "Guarda como nota") {
-                    enqueue(JSONObject().put("type", "text").put("text", text.take(100_000)).put("dest", "brain"), "Indo para o Meu cérebro…")
+        var shown by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { shown = true }
+        Box(
+            Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (shown) .4f else 0f))
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { finish() },
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            AnimatedVisibility(shown, enter = slideInVertically { it } + fadeIn()) {
+                Surface(
+                    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { },
+                ) {
+                    Column(Modifier.padding(horizontal = 20.dp).navigationBarsPadding()) {
+                        Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(width = 36.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(MaterialTheme.colorScheme.outlineVariant))
+                        }
+                        Text("Enviar para a NeuroTab", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(6.dp))
+                        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Spacer(Modifier.height(16.dp))
+                        Choice(Icons.Rounded.Psychology, "Meu cérebro", if (text.startsWith("http")) "Guarda o link como página" else "Guarda como nota") {
+                            enqueue(JSONObject().put("type", "text").put("text", text.take(100_000)).put("dest", "brain"), "Indo para o Meu cérebro…")
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Choice(Icons.Rounded.ContentPaste, "Área de transferência", "Para colar no computador") {
+                            enqueue(JSONObject().put("type", "text").put("text", text.take(100_000)).put("dest", ""), "Indo para a área de transferência…")
+                        }
+                        Spacer(Modifier.height(24.dp))
+                    }
                 }
-                Spacer(Modifier.height(10.dp))
-                Choice(Icons.Rounded.ContentPaste, "Área de transferência", "Para colar no computador") {
-                    enqueue(JSONObject().put("type", "text").put("text", text.take(100_000)).put("dest", ""), "Indo para a área de transferência…")
-                }
-                Spacer(Modifier.height(24.dp))
             }
         }
     }

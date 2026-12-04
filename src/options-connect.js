@@ -37,7 +37,7 @@ async function paint() {
           h('li', {}, t('Se o Android disser "Configuração restrita" ao permitir as notificações: Configurações → Apps → NeuroTab Connect → ⋮ (canto de cima) → "Permitir configurações restritas", e tente de novo.'))),
         h('small', {}, t('O código do app é aberto e está no GitHub da NeuroTab. A versão na Play Store fica para depois.'))),
       h('b', {}, t('2. Ligue o app a este computador')),
-      h('small', {}, t('Ligue a página do celular (Automático), leia o QR dela no celular e toque em "Ligar o app a este computador". Se tiver senha, o app pede uma vez.')),
+      h('small', {}, t('Ligue a página do celular (Automático). No app, toque em "Escanear o QR do computador" e aponte a câmera para o QR dela. Se tiver senha, o app pede uma vez.')),
       h('b', {}, t('3. Escolha os bancos no app')),
       h('small', {}, t('No app, toque em "Permitir ler as notificações" e depois em "Escolher os apps de banco". Só as notificações desses apps, e só as que têm um valor em reais, vêm para cá.'))));
 

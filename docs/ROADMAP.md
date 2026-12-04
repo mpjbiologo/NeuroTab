@@ -76,6 +76,7 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.5 — Modo Estudante** (#11): projetos e tópicos com fontes do cérebro, resumos, flashcards com revisão espaçada (SM-2), questionários e simulados com correção e histórico, glossário, mapa mental, cronograma até a prova, progresso, tutor com IA (opcional), widget "Estudar hoje", regra no NeuroPilot e backup.
 - ✅ **0.9.6 — NeuroTab Connect, parte 1** (#93): app Android (APK pelo GitHub) que se liga à NeuroTab Ponte pela rede local, **Compartilhar → NeuroTab** de qualquer app (inclusive WhatsApp) com fila offline, e **gastos e recebimentos lidos das notificações de mais de 40 bancos e carteiras** (cartão, Pix, TED, boleto), lançados nas Finanças na conta ou cartão certos, sem duplicar.
 - ✅ **0.9.6.1 — Ajustes:** como instalar o app quando o Play Protect bloqueia o APK, e GitHub Sponsors na aba Apoie.
+- ✅ **0.9.6.2 — Ajustes:** a Ponte nova instala por cima da antiga, e o app ganhou leitor de QR e visual novo em Material 3.
 
 ### [v1.0 — Estável e completa](https://github.com/mpjbiologo/NeuroTab/milestone/6) · 1 a 2 atualizações
 - Painel de privacidade, permissões e fluxo de dados (#28). Já começou: as páginas *Permissões e sites* e *Apps externos* (0.7.11.1) são a base; falta o fluxo de dados por recurso (o que sai, para onde e quando).

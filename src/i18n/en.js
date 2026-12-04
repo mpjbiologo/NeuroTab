@@ -3504,6 +3504,8 @@ export default {
     "Volte ao Play Protect e ligue a verificação de novo.": "Go back to Play Protect and turn scanning on again.",
     "Se o Android disser \"Configuração restrita\" ao permitir as notificações: Configurações → Apps → NeuroTab Connect → ⋮ (canto de cima) → \"Permitir configurações restritas\", e tente de novo.": "If Android says \"Restricted setting\" when allowing notifications: Settings → Apps → NeuroTab Connect → ⋮ (top corner) → \"Allow restricted settings\", then try again.",
     "O código do app é aberto e está no GitHub da NeuroTab. A versão na Play Store fica para depois.": "The app's code is open and lives on NeuroTab's GitHub. A Play Store version will come later.",
+    // 0.9.6.2
+    "Ligue a página do celular (Automático). No app, toque em \"Escanear o QR do computador\" e aponte a câmera para o QR dela. Se tiver senha, o app pede uma vez.": "Turn on the phone page (Automatic). In the app, tap \"Scan the computer's QR\" and point the camera at its QR. If there's a password, the app asks once.",
   },
   // Textos com partes variáveis: {0}, {1}… (a ordem pode mudar na tradução)
   patterns: [
