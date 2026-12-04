@@ -22,6 +22,12 @@ import {
   loadFinance, saveFinance, unlockFinance, lockFinance, enableVault, disableVault, changeVaultPassword,
   wipeFinance, exportFinance, importFinance, onFinanceChange, touchVault,
 } from './lib/finance/store.js';
+import { parseReceipt, receiptNote, readReceiptAI, RECEIPT_AI_PROMPT } from './lib/finance/receipt.js';
+import { RECEIPTS_KEY, pendingReceipts, findReceipt, markReceipt, myNamesOf } from './lib/finance/receipt-store.js';
+import { getCapture } from './lib/image-index.js';
+import { imageJson, visionAvailable, visionNeedsConsent, visionTarget } from './lib/vision.js';
+import { aiConfig, requestPermission } from './lib/ai.js';
+import { confirmReserve } from './lib/ai-ui.js';
 
 const $ = (s) => document.querySelector(s);
 const TABS = [
@@ -33,7 +39,7 @@ const ACC_LABEL = { corrente: 'Conta corrente', poupanca: 'Poupança', carteira:
 
 let data; // configurações gerais
 let st = { state: 'open', vault: false, fin: null };
-let tab = (location.hash.slice(1) || 'resumo');
+let tab = 'resumo';
 let month = monthOf(today());
 let reveal = false; // modo discreto: "mostrar" só nesta página, até fechar
 let filters = { q: '', account: '', cat: '', kind: '', all: false };
@@ -41,6 +47,8 @@ let selected = new Set();
 let lastPick = null;
 let imp = null; // importação em andamento
 let saving = 0;
+let receipts = []; // comprovantes achados nas imagens, esperando decisão (0.9.6.3)
+let openReceipt = ''; // #recibo=<id>: abre o formulário assim que as Finanças estiverem abertas
 
 const prefs = () => data.settings.finance;
 const hidden = () => prefs().discreet && !reveal;
@@ -88,12 +96,19 @@ function render() {
     onclick: () => { tab = k; history.replaceState(null, '', '#' + k); render(); },
   }, label)));
   $('#banner').replaceChildren(...banners());
+  if (openReceipt && !$('#dlg').open) { const id = openReceipt; openReceipt = ''; setTimeout(() => (id === '*' ? receiptsDialog() : receiptDialog(id)), 0); }
   const views = { resumo: summaryView, lancamentos: txView, contas: accountsView, pagar: billsView, orcamento: budgetView, importar: importView, dados: dataView, lixeira: trashView };
   $('#view').replaceChildren(...[].concat(views[tab]()));
 }
 
 function banners() {
   const out = [];
+  if (receipts.length) {
+    out.push(h('div', { class: 'notice row', id: 'receiptHint' },
+      h('span', {}, '📄 ', receipts.length === 1 ? 'Achei um comprovante nas suas imagens. Lançar nas Finanças?' : `Achei ${receipts.length} comprovantes nas suas imagens. Lançar nas Finanças?`),
+      h('span', { class: 'spacer' }),
+      h('button', { class: 'btn sm primary', onclick: () => (receipts.length === 1 ? receiptDialog(receipts[0].captureId) : receiptsDialog()) }, receipts.length === 1 ? 'Ver' : 'Ver todos')));
+  }
   if (st.fresh && !st.vault && !prefs().vaultAsked) {
     out.push(h('div', { class: 'notice row', id: 'vaultHint' },
       h('span', {}, '🔐 Quer proteger as finanças com uma senha? Com o cofre, os dados ficam cifrados neste computador e bloqueiam sozinhos.'),
@@ -251,6 +266,143 @@ function payDialog(o) {
 }
 
 const go = (k) => { tab = k; history.replaceState(null, '', '#' + k); render(); };
+
+// ── Comprovantes nas imagens (0.9.6.3) ─────────────────────────────────────
+function routeHash() {
+  const hsh = decodeURIComponent(location.hash.slice(1));
+  if (hsh.startsWith('recibo=')) { openReceipt = hsh.slice(7); tab = 'lancamentos'; history.replaceState(null, '', '#lancamentos'); return; }
+  if (hsh === 'comprovantes') { openReceipt = '*'; tab = 'lancamentos'; history.replaceState(null, '', '#lancamentos'); return; }
+  tab = hsh || 'resumo';
+}
+
+async function loadReceipts() { receipts = await pendingReceipts().catch(() => []); }
+
+function receiptsDialog() {
+  const d = $('#dlg');
+  if (!receipts.length) { toast('Nenhum comprovante esperando.'); return; }
+  d.replaceChildren(h('form', { method: 'dialog' },
+    h('h2', {}, 'Comprovantes nas suas imagens'),
+    h('p', { class: 'small muted' }, 'Lidos no seu computador. Escolha um para conferir e lançar.'),
+    h('div', { class: 'list' }, ...receipts.map((r) => h('button', { type: 'button', class: 'row item receipt-pick', onclick: () => receiptDialog(r.captureId) },
+      h('b', { class: 'money ' + (r.kind === 'entrada' ? 'pos' : 'neg') }, (r.unsure ? '' : r.kind === 'entrada' ? '+' : '−') + money(r.amount)),
+      h('span', {}, r.desc || r.label), h('span', { class: 'spacer' }), h('span', { class: 'muted small' }, fmtDate(r.date))))),
+    h('div', { class: 'row' }, h('span', { class: 'spacer' }), h('button', { class: 'btn' }, 'Fechar'))));
+  if (!d.open) d.showModal();
+}
+
+/** "Lançar comprovante": a imagem ao lado do lançamento já preenchido; a pessoa confere e salva. */
+async function receiptDialog(captureId) {
+  const d = $('#dlg');
+  const fin = st.fin;
+  const rec = await getCapture(captureId).catch(() => null);
+  if (!rec) { toast('Essa imagem não está mais na biblioteca.'); await markReceipt(captureId, 'dismissed'); await loadReceipts(); render(); return; }
+  const stored = await findReceipt(captureId);
+  let r = stored || parseReceipt(rec.ai?.text || rec.ocrText || '', { myNames: myNamesOf(data.settings) });
+  if (!r) r = { kind: 'saida', amount: 0, date: today(), desc: '', payer: '', payee: '', method: '', txid: '', unsure: true, label: 'Pagamento' };
+  let kind = r.kind;
+  const imgUrl = URL.createObjectURL(rec.blob);
+  const amount = h('input', { type: 'text', inputmode: 'decimal', id: 'rAmount', value: r.amount ? (r.amount / 100).toFixed(2).replace('.', ',') : '', placeholder: '0,00' });
+  const date = h('input', { type: 'date', id: 'rDate', value: r.date || today() });
+  const desc = h('input', { type: 'text', id: 'rDesc', maxlength: 200, value: r.desc || '' });
+  const payer = h('input', { type: 'text', id: 'rPayer', maxlength: 80, value: r.payer || '', placeholder: 'Quem pagou' });
+  const payee = h('input', { type: 'text', id: 'rPayee', maxlength: 80, value: r.payee || '', placeholder: 'Quem recebeu' });
+  const cat = h('select', { id: 'rCat' });
+  const target = h('select', { id: 'rTarget' }, ...targetOptions('a:' + (fin.accounts.find((a) => !a.archived)?.id || '')));
+  const note = h('input', { type: 'text', id: 'rNote', maxlength: 500, value: receiptNote(r) });
+  const msg = h('p', { class: 'small', role: 'status' });
+  const dupBox = h('div', { class: 'notice small', hidden: true });
+  const fillCats = () => cat.replaceChildren(...catOptions(suggestCategory(fin, desc.value, kind).cat, kind));
+  // descrição segue o outro lado: quem recebeu (gasto) ou quem pagou (recebimento), enquanto a pessoa não mexer nela
+  let descTouched = false;
+  desc.addEventListener('input', () => { descTouched = true; fillCats(); });
+  const autoDesc = () => { if (!descTouched) desc.value = (kind === 'entrada' ? payer.value : payee.value) || r.label || ''; fillCats(); };
+  payer.addEventListener('input', autoDesc);
+  payee.addEventListener('input', autoDesc);
+  const checkDup = () => {
+    const cents = Math.abs(parseMoney(amount.value) || 0);
+    const hit = cents && fin.tx.find((t) => t.amount === cents && t.kind === kind && Math.abs((Date.parse(t.date) - Date.parse(date.value)) / 864e5) <= 2);
+    dupBox.hidden = !hit;
+    if (hit) dupBox.replaceChildren(`⚠️ Parece que já está lançado: ${hit.desc || '—'} · ${money(hit.amount)} · ${fmtDate(hit.date)}${hit.source === 'celular' ? ' (veio do celular)' : ''}.`);
+    $('#rSave') && ($('#rSave').textContent = hit ? 'Lançar mesmo assim' : 'Lançar');
+  };
+  amount.addEventListener('input', checkDup);
+  date.addEventListener('change', checkDup);
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Tipo' }, ...[['saida', 'Paguei (saída)'], ['entrada', 'Recebi (entrada)']].map(([k, v]) => h('button', { type: 'button', 'data-kind': k, 'aria-pressed': String(k === kind), onclick: () => { kind = k; r.unsure = false; paint(); } }, v)));
+  const unsureHint = h('p', { class: 'small warn' }, '❓ Não deu para saber pelo comprovante se você pagou ou recebeu. Escolha acima: a NeuroTab aprende o seu nome para as próximas.');
+  const paint = () => {
+    seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
+    unsureHint.hidden = !r.unsure;
+    autoDesc();
+    checkDup();
+  };
+  const close = () => { URL.revokeObjectURL(imgUrl); d.close(); };
+  const aiBtn = visionAvailable(data.settings) ? h('button', { type: 'button', class: 'btn sm', id: 'rAi' }, '✨ Conferir com a IA') : null;
+  if (aiBtn) {
+    aiBtn.onclick = async () => {
+      const s = data.settings;
+      if (visionNeedsConsent(s) && !confirm(`Enviar a imagem do comprovante a ${visionTarget(s)} para conferir os dados?`)) return;
+      const perm = requestPermission(aiConfig(s, 'images')).catch(() => false);
+      aiBtn.disabled = true; msg.textContent = 'Lendo com a IA…';
+      const run = async (allowCloudReserve) => readReceiptAI(await imageJson(s, rec.blob, { system: RECEIPT_AI_PROMPT, text: `Texto já lido no computador (pode ter erros):\n${(rec.ocrText || '').slice(0, 3000)}`, allowCloudReserve }));
+      try {
+        if (!(await perm)) throw new Error('Acesso ao provedor de IA não autorizado.');
+        let got;
+        try { got = await run(false); } catch (e) { if (!confirmReserve(e)) throw e; got = await run(true); }
+        if (!got) { msg.textContent = 'A IA acha que esta imagem não é um comprovante.'; return; }
+        amount.value = (got.amount / 100).toFixed(2).replace('.', ',');
+        if (got.date) date.value = got.date;
+        if (got.payer) payer.value = got.payer;
+        if (got.payee) payee.value = got.payee;
+        if (!got.unsure) { kind = got.kind; r.unsure = false; }
+        r = { ...r, ...got, unsure: r.unsure };
+        note.value = receiptNote({ ...got, payer: payer.value, payee: payee.value });
+        descTouched = false;
+        paint();
+        msg.textContent = '✓ Conferido pela IA. Revise antes de lançar.';
+      } catch (e) { msg.textContent = 'Não deu para ler com a IA: ' + (e.message || e); } finally { aiBtn.disabled = false; }
+    };
+  }
+  d.replaceChildren(h('form', { class: 'receipt-form', onsubmit: async (e) => {
+    e.preventDefault();
+    const cents = Math.abs(parseMoney(amount.value) || 0);
+    if (!cents) { msg.textContent = 'Informe o valor.'; amount.focus(); return; }
+    const [tk, tid] = target.value.split(':');
+    const list = makeTx(fin, { date: date.value, amount: cents, desc: desc.value.trim() || r.label, cat: cat.value, kind, note: note.value.trim(), source: 'comprovante',
+      fitid: ('rcpt:' + (r.txid || captureId)).slice(0, 80), account: tk === 'a' ? tid : '', card: tk === 'c' ? tid : undefined, installments: 1 });
+    let f = { ...fin, tx: [...fin.tx, ...list] };
+    if (cat.value !== suggestCategory(fin, desc.value, kind).cat) f = learnRule(f, desc.value.trim(), cat.value);
+    // aprende o nome da pessoa: quem pagou (se foi gasto) ou quem recebeu (se foi entrada)
+    const me = (kind === 'saida' ? payer.value : payee.value).trim();
+    const names = myNamesOf(data.settings);
+    if (me.length >= 3 && !names.some((n) => n.toLowerCase() === me.toLowerCase())) await savePrefs({ myNames: [prefs().myNames, me].filter(Boolean).join(', ').slice(0, 300) });
+    close();
+    if (await save(f, kind === 'entrada' ? 'Recebimento lançado.' : 'Gasto lançado.')) {
+      await markReceipt(captureId, 'done', list.map((t) => t.id));
+      await loadReceipts();
+      render();
+    }
+  } },
+  h('h2', {}, '📄 Lançar comprovante'),
+  h('div', { class: 'receipt-grid' },
+    h('a', { href: imgUrl, target: '_blank', class: 'receipt-img', title: 'Abrir a imagem' }, h('img', { src: imgUrl, alt: 'Imagem do comprovante' })),
+    h('div', {},
+      seg, unsureHint,
+      h('div', { class: 'grid2', style: { marginTop: '10px' } },
+        h('label', { class: 'f' }, 'Valor', amount), h('label', { class: 'f' }, 'Data', date),
+        h('label', { class: 'f' }, 'De (quem pagou)', payer), h('label', { class: 'f' }, 'Para (quem recebeu)', payee),
+        h('label', { class: 'f', style: { gridColumn: '1 / -1' } }, 'Descrição', desc),
+        h('label', { class: 'f' }, 'Categoria', cat), h('label', { class: 'f' }, 'Conta ou cartão', target)),
+      h('div', { style: { marginTop: '8px' } }, note), dupBox, msg)),
+  h('div', { class: 'row' },
+    aiBtn,
+    h('button', { type: 'button', class: 'btn sm', id: 'rNot', onclick: async () => { close(); await markReceipt(captureId, 'dismissed'); await loadReceipts(); render(); toast('Certo, não é comprovante.'); } }, 'Não é comprovante'),
+    h('span', { class: 'spacer' }),
+    h('button', { type: 'button', class: 'btn', onclick: close }, 'Depois'),
+    h('button', { class: 'btn primary', id: 'rSave' }, 'Lançar'))));
+  paint();
+  if (!d.open) d.showModal();
+  amount.focus();
+}
 
 // ── Lançamentos ─────────────────────────────────────────────────────────────
 function targetOptions(sel, { cards = true, none = false } = {}) {
@@ -934,6 +1086,8 @@ async function init() {
   initI18n(data.settings.lang);
   startIconizer();
   st = await loadFinance();
+  routeHash();
+  await loadReceipts();
   $('#prevMonth').onclick = () => { month = shiftMonth(month, -1); render(); };
   $('#nextMonth').onclick = () => { month = shiftMonth(month, 1); render(); };
   $('#eye').onclick = () => { if (prefs().discreet) reveal = !reveal; else { savePrefs({ discreet: true }); reveal = false; } render(); };
@@ -951,7 +1105,8 @@ async function init() {
   for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, () => { if (st.vault && Date.now() - last > 30e3) { last = Date.now(); touchVault(); } }, { passive: true });
   // Bloqueou em outra aba ou o prazo venceu: volta para a tela do cadeado.
   setInterval(async () => { if (st.vault && st.state === 'open') { const s = await loadFinance(); if (s.state === 'locked') { st = s; render(); } } }, 20e3);
-  addEventListener('hashchange', () => { tab = location.hash.slice(1) || 'resumo'; render(); });
+  addEventListener('hashchange', () => { routeHash(); render(); });
+  chrome.storage.onChanged.addListener(async (c, area) => { if (area === 'local' && c[RECEIPTS_KEY]) { await loadReceipts(); if (!$('#dlg').open && st.state === 'open') render(); } });
   if (location.search.includes('add=1')) setTimeout(() => st.state === 'open' && txDialog(), 50);
   render();
 }

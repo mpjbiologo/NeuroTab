@@ -94,3 +94,13 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .seg button { border: 0; background: none; color: var(--text-2); padding: 6px 12px; font: inherit; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 @media (max-width: 680px) { .bar-row { grid-template-columns: 1fr; } }
+
+/* Comprovantes nas imagens (0.9.6.3) */
+.receipt-form { width: min(860px, 92vw); }
+.receipt-grid { display: grid; grid-template-columns: minmax(160px, 260px) 1fr; gap: 18px; align-items: start; }
+.receipt-img { display: block; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); background: var(--field); max-height: 62vh; }
+.receipt-img img { display: block; width: 100%; height: auto; }
+.receipt-pick { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 10px 4px; cursor: pointer; color: inherit; font: inherit; gap: 10px; }
+.receipt-pick:hover { background: var(--tint-1); }
+.receipt-form .warn { color: var(--warn, var(--text-2)); margin: 6px 0 0; }
+@media (max-width: 640px) { .receipt-grid { grid-template-columns: 1fr; } .receipt-img { max-height: 30vh; } }

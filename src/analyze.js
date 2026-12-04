@@ -7,6 +7,8 @@ import { aiConfig, isConfigured, isLocalAI, requestPermission } from './lib/ai.j
 import { visionNeedsConsent, visionTarget } from './lib/vision.js';
 import { modelChip, confirmReserve } from './lib/ai-ui.js';
 import { getCapture, analyzeCapture, captureStatus, keepCapture } from './lib/image-index.js';
+import { parseReceipt } from './lib/finance/receipt.js';
+import { myNamesOf } from './lib/finance/receipt-store.js';
 
 const $ = (s) => document.querySelector(s);
 const id = new URLSearchParams(location.search).get('id') || '';
@@ -28,6 +30,13 @@ function show() {
   $('#answer').hidden = !ai.answer;
   $('#answer').textContent = ai.answer ? `💬 ${ai.answer}` : '';
   $('#model').textContent = ai.model ? t('Descrito por') + ' ' + ai.model : '';
+  // 0.9.6.3: comprovante? oferece lançar nas Finanças (o formulário abre já preenchido)
+  const rc = data.settings.finance?.receipts !== false && parseReceipt(read, { myNames: myNamesOf(data.settings) });
+  $('#receiptBox').hidden = !rc;
+  if (rc) {
+    const money = (rc.amount / 100).toLocaleString(undefined, { style: 'currency', currency: data.settings.finance?.currency || 'BRL' });
+    $('#receiptSum').textContent = [rc.label, money, rc.payer && `${t('de')} ${rc.payer}`, rc.payee && `${t('para')} ${rc.payee}`, rc.date && new Date(rc.date + 'T12:00:00').toLocaleDateString()].filter(Boolean).join(' · ');
+  }
   const st = captureStatus(rec);
   showKeep();
   $('#saved').textContent = rec.temp ? '' : t(st === 'done' ? '🧠 Guardado no cérebro: a busca e as perguntas já encontram esta imagem.'
@@ -107,6 +116,7 @@ async function describe({ auto = false, allowCloudReserve = false } = {}) {
   initI18n(data.settings.lang);
   startIconizer();
   $('#close').onclick = () => window.close();
+  $('#receiptGo').onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL(`src/finance.html#recibo=${encodeURIComponent(id)}`) });
   $('#keep').onclick = keep;
   $('#noKeep').onclick = () => { declined = true; showKeep(); say('Ok, a imagem não será guardada.'); };
   rec = id ? await getCapture(id).catch(() => null) : null;

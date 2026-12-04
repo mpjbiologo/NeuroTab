@@ -32,6 +32,8 @@ export default {
       if (s.target.kind === 'item') {
         const it = ctx.items.find((i) => i.id === s.target.id);
         if (it) ctx.openItem(it);
+      } else if (s.target.kind === 'receipt') {
+        chrome.tabs.create({ url: chrome.runtime.getURL(`src/finance.html#recibo=${s.target.id}`) });
       } else if (s.target.kind === 'study') {
         chrome.tabs.create({ url: chrome.runtime.getURL(`src/study.html#${s.target.id}`) });
       } else {

@@ -542,6 +542,7 @@
           <label class="chk"><input type="checkbox" data-k="pilot.rules.noTime"> 🕓 Tarefas sem data</label>
           <label class="chk"><input type="checkbox" data-k="pilot.rules.stale"> 🗂️ Notas, ideias e fontes paradas</label>
           <label class="chk"><input type="checkbox" data-k="pilot.rules.study"> 🎓 Estudos: revisões, cronograma e provas</label>
+          <label class="chk"><input type="checkbox" data-k="pilot.rules.receipts"> 📄 Comprovantes nas imagens para lançar</label>
         </div>
       </div>
       <div class="opt">
@@ -590,6 +591,14 @@
       <div class="opt">
         <div><b>A partir de que horas</b></div>
         <select data-k="finance.remindHour" data-num><option value="6">6h</option><option value="7">7h</option><option value="8">8h</option><option value="9">9h</option><option value="10">10h</option><option value="11">11h</option><option value="12">12h</option><option value="13">13h</option><option value="14">14h</option><option value="15">15h</option><option value="16">16h</option><option value="17">17h</option><option value="18">18h</option><option value="19">19h</option><option value="20">20h</option><option value="21">21h</option><option value="22">22h</option></select>
+      </div>
+      <div class="opt">
+        <div><b>Comprovantes nas imagens</b><small>Quando uma imagem lida pelo cérebro (print, foto, imagem do celular) parece um comprovante de pagamento ou recebimento, a NeuroTab pergunta se você quer lançar nas Finanças, já com valor, data, de quem e para quem. A leitura é feita neste computador.</small></div>
+        <label class="sw"><input type="checkbox" data-k="finance.receipts"><span></span></label>
+      </div>
+      <div class="opt">
+        <div><b>Seus nomes nos comprovantes</b><small>Para saber se você pagou ou recebeu. Separe por vírgula (ex.: nome completo, nome da empresa). A NeuroTab também aprende quando você confirma um comprovante.</small></div>
+        <input type="text" data-k="finance.myNames" maxlength="300" placeholder="Ex.: Maria Souza, Loja da Maria" class="txt">
       </div>
       <div class="opt">
         <div><b>Contas a pagar no widget</b></div>

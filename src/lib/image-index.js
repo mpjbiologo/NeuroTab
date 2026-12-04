@@ -6,6 +6,7 @@ import { openDB } from './idb.js';
 import { discardTempCapture } from './captures.js';
 import { loadItems, saveItems, makeItem, trashItems, loadTrash, restoreFromTrash, purgeTrash, TRASH_DAYS } from './brain.js';
 import { readText, describeImage, findAddress, visionNeedsConsent } from './vision.js';
+import { checkCaptureText } from './finance/receipt-store.js';
 
 const STORE = 'captures';
 
@@ -172,7 +173,7 @@ export async function syncBrainItem(rec) {
     if (i >= 0) { items.splice(i, 1); await saveItems(items); }
     return null;
   }
-  const tags = [...new Set([...(items[i]?.tags || []), ...(rec.ai?.tags || [])])].slice(0, 6);
+  const tags = [...new Set([...(items[i]?.tags || []), ...(rec.ai?.tags || []), ...(rec.isReceipt ? ['comprovante'] : [])])].slice(0, 6);
   if (i >= 0) {
     Object.assign(items[i], { title: captureTitle(rec), text, tags, updatedAt: Date.now() });
     await saveItems(items);
@@ -216,9 +217,24 @@ export async function analyzeCapture(settings, id, { ocr = true, ai = false, all
     await updateCapture(id, patch);
     throw e;
   }
+  patch.receiptChecked = Date.now();
   const saved = await updateCapture(id, patch);
+  // 0.9.6.3: parece comprovante? fica pendente para a pessoa decidir se lança nas Finanças
+  const receipt = await checkCaptureText(settings, saved).catch(() => null);
+  if (receipt) { saved.isReceipt = true; await updateCapture(id, { isReceipt: true }); }
   const item = await syncBrainItem(saved);
-  return { rec: saved, item };
+  return { rec: saved, item, receipt };
+}
+
+/** Imagens lidas antes da 0.9.6.3: procura comprovantes no texto que já foi lido (sem ler a imagem de novo). */
+export async function checkOldReceipts(settings, limit = 300) {
+  const found = [];
+  for (const rec of (await listCaptures()).filter((r) => r.analyzedAt && !r.receiptChecked).slice(0, limit)) {
+    const e = await checkCaptureText(settings, rec).catch(() => null);
+    if (e) found.push(e);
+    await updateCapture(rec.id, { receiptChecked: Date.now() });
+  }
+  return found;
 }
 
 /** Remove do cérebro itens de imagens que não existem mais (ex.: biblioteca limpa por fora). */
