@@ -4,7 +4,11 @@ App que liga o celular à NeuroTab pela **NeuroTab Ponte**, só na rede local (#
 
 - **Compartilhar → NeuroTab:** textos e links vão para o Meu cérebro ou a área de transferência; fotos, vídeos, áudios e documentos para `Downloads/NeuroTab/Do celular` no computador. Fila offline: o que não chegou fica guardado e vai quando o computador estiver no mesmo Wi-Fi.
 - **Gastos e recebimentos:** lê as notificações dos apps de banco que a pessoa marcar. Só saem as que têm um valor em reais e não são códigos ou senhas. Quem decide se é gasto ou recebimento e em qual conta lançar é a NeuroTab (`src/lib/finance/bank-notif.js`).
-- **Ligar:** na página do celular (QR em Configurações → Celular), o botão "Ligar o app a este computador" abre `neurotab://pair?u=…&t=…`. A senha opcional da Ponte é provada como na página (PBKDF2 + HMAC), sem passar pela rede.
+- **Ligar:** o app lê o QR de Configurações → Celular com o leitor do Google Play services (sem permissão de câmera). Também dá para colar o link ou tocar em "Ligar o app a este computador" na página do celular (`neurotab://pair?u=…&t=…`). A senha opcional da Ponte é provada como na página (PBKDF2 + HMAC), sem passar pela rede.
+
+## Interface
+
+Jetpack Compose com Material 3, nas cores da NeuroTab (claro e escuro). O workflow **Android (telas)** abre o app num emulador e fotografa as telas principais (rode pelo Actions ou faça push num ramo `screens-*`).
 
 ## Compilar
 
