@@ -112,6 +112,9 @@ func runNative(in *os.File, out *os.File) error {
 		urls = append(urls, a.URL)
 	}
 	_ = w.send(Msg{Type: "ready", URLs: urls, Addrs: addrs, Port: real, Version: version, Auth: hub.auth != nil})
+	if first.BLE { // Bluetooth LE com o app (em teste): conta à extensão como está
+		startBLE(hub, func(status, detail string) { _ = w.send(Msg{Type: "ble", Message: status, Name: detail}) })
+	}
 	for {
 		m, err := readMsg(r)
 		if err != nil { // navegador fechou a conexão

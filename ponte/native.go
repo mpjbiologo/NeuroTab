@@ -28,10 +28,11 @@ type Msg struct {
 	Path     string          `json:"path,omitempty"`     // "incoming" de um arquivo enviado pelo celular (0.9.3.2)
 	PassSalt string          `json:"passSalt,omitempty"` // senha opcional (0.9.3.3): sal e chave derivada, nunca a senha
 	PassKey  string          `json:"passKey,omitempty"`
-	Auth     bool            `json:"auth,omitempty"` // "ready": a senha está valendo (a Ponte antiga não sabe de senha)
-	Bind     string          `json:"bind,omitempty"` // endereço escolhido à mão (vazio = todos os da rede local)
-	ID       string          `json:"id,omitempty"`   // "ask"/"answer": pergunta da Ponte e resposta da extensão (0.9.6)
+	Auth     bool            `json:"auth,omitempty"`    // "ready": a senha está valendo (a Ponte antiga não sabe de senha)
+	Bind     string          `json:"bind,omitempty"`    // endereço escolhido à mão (vazio = todos os da rede local)
+	ID       string          `json:"id,omitempty"`      // "ask"/"answer": pergunta da Ponte e resposta da extensão (0.9.6)
 	Connect  bool            `json:"connect,omitempty"` // "hello": a extensão sabe responder ao NeuroTab Connect
+	BLE      bool            `json:"ble,omitempty"`     // "hello": ligar o Bluetooth LE com o app (em teste)
 }
 
 func readMsg(r io.Reader) (*Msg, error) {
