@@ -60,7 +60,7 @@ A NeuroTab começou como substituta da extensão **Speed Dial**, que parou de se
 A IA é **opcional**. Ela organiza as notas (título, resumo, tags e lembrete) e responde perguntas sobre elas. Você usa a **sua chave**, e as chamadas vão direto do seu navegador para o provedor escolhido:
 
 - **Google Gemini** (padrão, tem camada gratuita). Para obter uma chave: [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
-- **OpenAI** (ChatGPT) · **Anthropic** (Claude) · **OpenRouter** (centenas de modelos)
+- **OpenAI** (ChatGPT) · **Anthropic** (Claude) · **OpenRouter** (centenas de modelos) · **Meta** (Muse Spark)
 - **Ollama**, que roda no seu computador, offline e sem chave. Inicie com `OLLAMA_ORIGINS="chrome-extension://*" ollama serve`
 - Qualquer API compatível com OpenAI: LM Studio, Groq, Mistral, DeepSeek…
 
@@ -155,7 +155,7 @@ src/lib/migrations.js    Versões do esquema de dados e migrações
 src/lib/permissions.js   Cada acesso a site e o recurso que o usa
 src/lib/captures.js      Biblioteca de imagens (IndexedDB)
 src/lib/brain.js         Notas, busca, lembretes em PT-BR, Keep, Markdown
-src/lib/ai.js            Provedores de IA (Gemini, OpenAI, Anthropic, OpenRouter, Ollama…)
+src/lib/ai.js            Provedores de IA (Gemini, OpenAI, Anthropic, OpenRouter, Meta, Ollama…)
 src/lib/pix.js           Pix copia e cola + QR Code
 src/config.js            Links do projeto e dados do Pix
 tests/                   Testes (unidade, ponta a ponta e dados de exemplo)

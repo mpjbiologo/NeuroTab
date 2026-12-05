@@ -28,6 +28,13 @@ export const PROVIDERS = {
     defaultModel: 'openrouter/auto',
     base: 'https://openrouter.ai/api/v1',
   },
+  meta: {
+    name: 'Meta (Muse)',
+    note: 'Muse Spark, o modelo da Meta AI: lê texto, imagens e PDF. Chave em dev.meta.ai. Para a busca por significado no cérebro, use outro servidor (ex.: Gemini).',
+    keyUrl: 'https://dev.meta.ai/',
+    defaultModel: 'muse-spark-1.3',
+    base: 'https://api.meta.ai/v1',
+  },
   ollama: {
     name: 'Ollama (no seu computador, sem chave)',
     note: 'Rode o Ollama com OLLAMA_ORIGINS="chrome-extension://*" para liberar a extensão.',
@@ -46,7 +53,7 @@ export const PROVIDERS = {
 };
 
 /** Nome curto para listas e selos ("Gemini", "Ollama"…). */
-export const SHORT = { gemini: 'Gemini', openai: 'OpenAI', anthropic: 'Anthropic', openrouter: 'OpenRouter', ollama: 'Ollama', custom: 'Compatível' };
+export const SHORT = { gemini: 'Gemini', openai: 'OpenAI', anthropic: 'Anthropic', openrouter: 'OpenRouter', meta: 'Meta', ollama: 'Ollama', custom: 'Compatível' };
 
 /** Modelo de embeddings padrão de cada tipo. Anthropic não tem (null). */
 export const EMBED_DEFAULTS = {
@@ -56,9 +63,10 @@ export const EMBED_DEFAULTS = {
   ollama: 'nomic-embed-text',
   custom: '',
   anthropic: null,
+  meta: null, // a Meta Model API não tem modelo de embeddings (0.9.7.4)
 };
 
-const CLOUD_TYPES = new Set(['gemini', 'openai', 'anthropic', 'openrouter']);
+const CLOUD_TYPES = new Set(['gemini', 'openai', 'anthropic', 'openrouter', 'meta']);
 
 /** Onde os dados vão: 'local' (este computador), 'lan' (rede de casa) ou 'cloud' (internet). */
 export function whereOf(type, base) {
@@ -90,6 +98,9 @@ export function guessCaps(type, model = '') {
   switch (type) {
     case 'gemini': return { text: true, vision: /gemini|gemma-3/i.test(m) ? true : null, embed: false };
     case 'anthropic': return { text: true, vision: /claude/i.test(m) ? true : null, embed: false };
+    case 'meta': // Muse Spark lê imagens; Muse Image e Muse Voice não conversam
+      if (/image|voice|transcribe|tts/i.test(m)) return { text: false, vision: false, embed: false };
+      return { text: true, vision: /muse-spark/i.test(m) ? true : null, embed: false };
     case 'openai': return { text: true, vision: /gpt-4o|gpt-4\.1|gpt-4-turbo|gpt-5|^o[34]|chatgpt-4o/i.test(m) ? true : /gpt-3\.5/i.test(m) ? false : null, embed: false };
     default: return { text: true, vision: VISION_NAME.test(m) ? true : null, embed: false };
   }

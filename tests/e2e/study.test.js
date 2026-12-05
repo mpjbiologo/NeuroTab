@@ -39,7 +39,9 @@ test('Modo Estudante sem IA: do projeto à revisão, questões, glossário, mapa
     await p.locator('.rv h2', { hasText: 'Revisão concluída' }).waitFor();
     let st = await x.storage(p, 'nt_study');
     assert.equal(st.reviews.length, 3);
-    assert.ok(st.cards.every((c) => c.due > new Date().toISOString().slice(0, 10)), 'nada mais para hoje');
+    // data local, como o app (perto da meia-noite UTC a data em UTC já virou)
+    const hoje = new Date(Date.now() - new Date().getTimezoneOffset() * 60e3).toISOString().slice(0, 10);
+    assert.ok(st.cards.every((c) => c.due > hoje), 'nada mais para hoje');
     // questionário
     const tid = st.topics[0].id;
     await p.evaluate((id) => { location.hash = `t=${id}/questoes`; }, tid);
