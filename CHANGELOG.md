@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.9.7.5
+**O Open Finance sai das Finanças. Os lançamentos chegam agora só de duas formas: você mesmo ou o app no Android.**
+
+- 🏦 A aba **Bancos (Open Finance pelo Meu Pluggy)** foi removida. O plano gratuito da Pluggy é limitado e o serviço depende de mandar os seus dados bancários a uma empresa de fora
+- ✍️ Continuam: lançamento manual (também por voz e captura), importação de extratos e faturas (OFX, CSV e PDF, lidos só no navegador), comprovantes nas imagens e o **NeuroTab Connect**, que lança sozinho os gastos e recebimentos das notificações dos bancos no celular
+- 🧹 Ao atualizar:
+  - o Client ID, o Client Secret e os IDs dos bancos que estavam no cofre são apagados na próxima vez que as Finanças salvarem
+  - a permissão para `api.pluggy.ai` sai da extensão
+  - os lançamentos que já tinham vindo do Open Finance ficam onde estão
+- 🔢 A versão passa a ter uma fonte só, o `manifest.json`. O `package.json` não guarda mais versão própria (estava parado na 0.7.6) e um teste confere se o site e o CHANGELOG mostram a mesma versão do manifest
+
 ## v0.9.7.4
 **A IA da Meta (Muse) entra na lista de servidores.**
 

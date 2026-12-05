@@ -28,12 +28,11 @@ import { getCapture } from './lib/image-index.js';
 import { imageJson, visionAvailable, visionNeedsConsent, visionTarget } from './lib/vision.js';
 import { aiConfig, requestPermission } from './lib/ai.js';
 import { confirmReserve } from './lib/ai-ui.js';
-import { hasFeature, requestFeature } from './lib/permissions.js';
 
 const $ = (s) => document.querySelector(s);
 const TABS = [
   ['resumo', 'Resumo'], ['lancamentos', 'Lançamentos'], ['contas', 'Contas e cartões'], ['pagar', 'Contas a pagar'],
-  ['orcamento', 'Orçamento'], ['importar', 'Importar'], ['bancos', '🏦 Bancos'], ['dados', 'Dados e segurança'], ['lixeira', '🗑 Lixeira'],
+  ['orcamento', 'Orçamento'], ['importar', 'Importar'], ['dados', 'Dados e segurança'], ['lixeira', '🗑 Lixeira'],
 ];
 const KIND_LABEL = { saida: 'Saída', entrada: 'Entrada', transferencia: 'Transferência' };
 const ACC_LABEL = { corrente: 'Conta corrente', poupanca: 'Poupança', carteira: 'Dinheiro / carteira', investimento: 'Investimentos', outro: 'Outra' };
@@ -98,7 +97,7 @@ function render() {
   }, label)));
   $('#banner').replaceChildren(...banners());
   if (openReceipt && !$('#dlg').open) { const id = openReceipt; openReceipt = ''; setTimeout(() => (id === '*' ? receiptsDialog() : receiptDialog(id)), 0); }
-  const views = { resumo: summaryView, lancamentos: txView, contas: accountsView, pagar: billsView, orcamento: budgetView, importar: importView, bancos: ofView, dados: dataView, lixeira: trashView };
+  const views = { resumo: summaryView, lancamentos: txView, contas: accountsView, pagar: billsView, orcamento: budgetView, importar: importView, dados: dataView, lixeira: trashView };
   $('#view').replaceChildren(...[].concat(views[tab]()));
 }
 
@@ -109,12 +108,6 @@ function banners() {
       h('span', {}, '📄 ', receipts.length === 1 ? 'Achei um comprovante nas suas imagens. Lançar nas Finanças?' : `Achei ${receipts.length} comprovantes nas suas imagens. Lançar nas Finanças?`),
       h('span', { class: 'spacer' }),
       h('button', { class: 'btn sm primary', onclick: () => (receipts.length === 1 ? receiptDialog(receipts[0].captureId) : receiptsDialog()) }, receipts.length === 1 ? 'Ver' : 'Ver todos')));
-  }
-  if (ofPending && !imp) {
-    out.push(h('div', { class: 'notice row', id: 'ofHint' },
-      h('span', {}, '🏦 Chegaram lançamentos novos dos seus bancos (Open Finance).'),
-      h('span', { class: 'spacer' }),
-      h('button', { class: 'btn sm primary', onclick: () => { imp = ofPending; ofPending = null; tab = 'importar'; render(); } }, 'Revisar')));
   }
   if (st.fresh && !st.vault && !prefs().vaultAsked) {
     out.push(h('div', { class: 'notice row', id: 'vaultHint' },
@@ -919,11 +912,9 @@ function guessTarget() {
   return 'a:' + (accN || fin.accounts.find((x) => !x.archived) || fin.accounts[0]).id;
 }
 
-// Categoria: regra da pessoa ou embutida; sem nenhuma, a sugestão do banco (Open Finance) antes de "Outros".
+// Categoria: regra da pessoa ou embutida.
 function catFor(fin, i) {
-  const s = suggestCategory(fin, i.desc, i.kind);
-  if (s.by === 'padrao' && i.pcat && fin.categories.some((c) => c.id === i.pcat && (c.kind === 'ambos' || c.kind === i.kind))) return i.pcat;
-  return s.cat;
+  return suggestCategory(fin, i.desc, i.kind).cat;
 }
 
 // Recalcula a prévia a partir do arquivo e do molde atual.
@@ -931,7 +922,7 @@ function rebuild() {
   const fin = st.fin;
   let items = [];
   imp.rejected = [];
-  if (imp.format === 'ofx' || imp.format === 'pluggy') items = imp.raw.map((i) => ({ ...i }));
+  if (imp.format === 'ofx') items = imp.raw.map((i) => ({ ...i }));
   else if (imp.format === 'csv') { const r = applyTemplate(imp.csv.rows, imp.tpl); items = r.items; imp.skipped = r.skipped; }
   else if (imp.format === 'pdf') { const r = parsePdfLines(imp.ocrLines || imp.pdf.lines, { tpl: imp.tpl, isCard: imp.isCard, text: imp.pdf.text }); items = r.items; imp.rejected = r.rejected; }
   if (imp.format === 'ofx' && imp.flip) items = items.map((i) => ({ ...i, kind: i.kind === 'entrada' ? 'saida' : 'entrada' }));
@@ -1003,11 +994,9 @@ function previewView() {
     h('p', { class: 'small', id: 'impSummary' }, `${rows.length} encontrado(s) · ${on.length} para importar`, dups ? ` · ${dups} parece(m) repetido(s) (desmarcado)` : '', imp.skipped ? ` · ${imp.skipped} linha(s) ignorada(s)` : '', ' · total ', money(sumOn, { sign: true })),
     rows.length ? table : null,
     h('div', { class: 'row', style: { marginTop: '10px' } },
-      !['ofx', 'pluggy'].includes(imp.format) ? h('label', { class: 'small row' }, h('input', { type: 'checkbox', id: 'impSaveTpl', checked: imp.saveTpl !== false, onchange: (e) => { imp.saveTpl = e.target.checked; } }), 'Lembrar estas opções para este banco') : null,
+      imp.format !== 'ofx' ? h('label', { class: 'small row' }, h('input', { type: 'checkbox', id: 'impSaveTpl', checked: imp.saveTpl !== false, onchange: (e) => { imp.saveTpl = e.target.checked; } }), 'Lembrar estas opções para este banco') : null,
       h('span', { class: 'spacer' }),
-      imp.format === 'pluggy'
-        ? h('button', { class: 'btn', id: 'impSkip', onclick: () => ofQueueNext() }, imp.queue?.length ? `Pular esta conta (faltam ${imp.queue.length})` : 'Pular')
-        : h('button', { class: 'btn', onclick: () => { imp = null; render(); } }, 'Cancelar'),
+      h('button', { class: 'btn', onclick: () => { imp = null; render(); } }, 'Cancelar'),
       h('button', { class: 'btn primary', id: 'impGo', disabled: !on.length, onclick: commitImport }, `Importar ${on.length}`)))];
 }
 
@@ -1044,171 +1033,8 @@ async function commitImport() {
     if (imp.format === 'pdf' && imp.bank) fin = { ...fin, templates: { ...fin.templates, pdf: { ...fin.templates.pdf, [imp.bank]: { ...imp.tpl } } } };
   }
   const n = add.length;
-  const queue = imp.format === 'pluggy' ? imp.queue || [] : null;
   imp = null;
   if (await save(fin)) toast(`${n} lançamento(s) importado(s).`, 'Desfazer', () => save(undoImport(st.fin, importId)));
-  if (queue) { imp = { queue }; await ofQueueNext(); }
-}
-
-// ── Open Finance pelo Meu Pluggy (0.9.7, #74) ───────────────────────────────
-let ofBusy = '';
-let ofDraft = null; // o que a pessoa digitou, para não sumir quando a Pluggy recusa
-let ofPending = null; // fila achada na sincronização automática, esperando a pessoa revisar
-const ofCfg = () => st.fin.openFinance || { items: [], links: {} };
-const ofReady = () => { const c = ofCfg(); return !!(st.vault && c.clientId && c.clientSecret && c.items.length); };
-
-function ofView() {
-  const fin = st.fin;
-  const c = ofCfg();
-  const ext = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
-  const guide = h('details', { class: 'small', open: !c.clientId || undefined, id: 'ofGuide' }, h('summary', {}, 'Como conectar (uns 10 minutos, uma vez só)'),
-    h('ol', {},
-      h('li', {}, 'Entre no ', ext('https://meu.pluggy.ai', 'Meu Pluggy'), ' (gratuito, para uso pessoal) e conecte os seus bancos pelo Open Finance. O próprio banco pede a sua autorização.'),
-      h('li', {}, 'No ', ext('https://dashboard.pluggy.ai', 'painel da Pluggy'), ', crie uma conta e uma aplicação de desenvolvimento. Copie o ', h('b', {}, 'Client ID'), ' e o ', h('b', {}, 'Client Secret'), ' dela.'),
-      h('li', {}, 'Na aplicação, abra a demonstração (“Demo”), escolha o conector ', h('b', {}, 'MeuPluggy'), ' e entre com a conta do Meu Pluggy. Isso libera os seus bancos para a sua aplicação.'),
-      h('li', {}, 'No Meu Pluggy, em cada banco, use “Copiar Item ID” e cole os IDs aqui embaixo.')),
-    h('p', { class: 'muted' }, 'A Pluggy atualiza os dados uma vez por dia e guarda até 12 meses. A NeuroTab fala direto com a Pluggy, com as suas credenciais: não existe servidor nosso no meio e nenhuma chave da NeuroTab é usada. O teste grátis da aplicação de desenvolvimento acaba em 15 dias, mas a conexão com o Meu Pluggy continua funcionando — confira os termos de uso na Pluggy.'));
-  if (!st.vault) {
-    return [h('section', {}, h('h2', {}, '🏦 Bancos (Open Finance)'),
-      h('div', { class: 'notice warn', id: 'ofNeedVault' }, h('p', {}, '🔐 Para guardar o client_secret da Pluggy, ligue antes o cofre das Finanças. Assim ele fica cifrado neste computador e nunca entra no backup comum.'),
-        h('button', { class: 'btn primary', onclick: () => vaultDialog('create') }, 'Ligar o cofre')), guide)];
-  }
-  const id = h('input', { id: 'ofId', value: ofDraft?.id ?? c.clientId, autocomplete: 'off', spellcheck: false, placeholder: 'Client ID' });
-  const secret = h('input', { id: 'ofSecret', type: 'password', autocomplete: 'off', placeholder: c.clientSecret ? 'guardado no cofre ✓ (cole outro para trocar)' : 'Client Secret' });
-  const items = h('textarea', { id: 'ofItems', rows: 3, spellcheck: false, placeholder: 'IDs dos itens, um por linha' }, ofDraft?.items ?? c.items.map((i) => i.id).join('\n'));
-  const accRows = c.items.flatMap((it) => [
-    h('tr', { class: 'grp' }, h('td', { colspan: 4 }, h('b', {}, it.name || it.id), ' ', it.status && it.status !== 'UPDATED' ? h('span', { class: 'tag warn' }, it.status) : null,
-      it.lastSync ? h('span', { class: 'small muted' }, ` · dados do banco de ${new Date(it.lastSync).toLocaleString(LOCALE, { dateStyle: 'short', timeStyle: 'short' })}`) : null,
-      it.error ? h('div', { class: 'small neg' }, it.error) : null)),
-    ...it.accounts.map((a) => {
-      const link = c.links[a.id] || '';
-      const [lk, lid] = link.split(':');
-      const mine = lk === 'a' ? accountBalance(fin, lid) : null;
-      return h('tr', { 'data-pacc': a.id },
-        h('td', {}, a.type === 'CREDIT' ? '💳 ' : '', a.name, a.number ? h('span', { class: 'small muted' }, ` ${a.number}`) : null),
-        h('td', { class: 'money' }, a.balance == null ? '' : money(a.type === 'CREDIT' ? -a.balance : a.balance)),
-        h('td', {}, h('select', { 'aria-label': 'Importar para', onchange: (e) => setLink(a.id, e.target.value) },
-          h('option', { value: '', selected: !link }, '— escolher —'), h('option', { value: 'skip', selected: link === 'skip' }, 'Não importar'), ...targetOptions(link))),
-        h('td', { class: 'small muted' }, mine != null && a.balance != null && mine !== a.balance ? `aqui: ${money(mine)}` : ''));
-    })]);
-  const linked = c.items.some((it) => it.accounts.some((a) => c.links[a.id] && c.links[a.id] !== 'skip'));
-  return [h('section', {}, h('h2', {}, '🏦 Bancos (Open Finance)'), guide,
-    h('div', { class: 'grid2' }, h('label', { class: 'f' }, 'Client ID', id), h('label', { class: 'f' }, 'Client Secret', secret)),
-    h('label', { class: 'f' }, 'IDs dos itens (bancos) do Meu Pluggy', items),
-    h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'ofSave', disabled: !!ofBusy, onclick: () => ofSave(id.value, secret.value, items.value) }, ofBusy === 'save' ? 'Conferindo…' : 'Salvar e buscar as contas'),
-      c.clientId ? h('button', { class: 'btn', id: 'ofForget', onclick: ofForget }, 'Esquecer credenciais') : null)),
-  c.items.length ? h('section', {}, h('h2', {}, 'Contas encontradas'),
-    h('p', { class: 'small muted' }, 'Escolha para qual conta ou cartão da NeuroTab vai cada uma. Os lançamentos passam pela mesma prévia da importação: dá para conferir as categorias, os repetidos ficam desmarcados e tudo pode ser desfeito.'),
-    h('table', { class: 'tx', id: 'ofAccounts' }, h('tbody', {}, ...accRows)),
-    h('div', { class: 'row', style: { marginTop: '10px' } },
-      h('label', { class: 'small row' }, h('input', { type: 'checkbox', id: 'ofAuto', checked: c.auto, onchange: (e) => save({ ...st.fin, openFinance: { ...ofCfg(), auto: e.target.checked } }) }), 'Buscar sozinho uma vez por dia, quando eu abrir as Finanças'),
-      h('span', { class: 'spacer' }),
-      c.lastSync ? h('span', { class: 'small muted' }, 'Última vez: ', new Date(c.lastSync).toLocaleString(LOCALE, { dateStyle: 'short', timeStyle: 'short' })) : null,
-      h('button', { class: 'btn primary', id: 'ofSync', disabled: !linked || !!ofBusy, onclick: () => ofSync() }, ofBusy === 'sync' ? 'Buscando…' : '🔄 Sincronizar agora'))) : null].filter(Boolean);
-}
-
-function setLink(accId, v) {
-  const c = ofCfg();
-  const links = { ...c.links };
-  if (v) links[accId] = v; else delete links[accId];
-  return save({ ...st.fin, openFinance: { ...c, links } });
-}
-
-function ofClient(cfg) {
-  return import('./lib/finance/pluggy.js').then((m) => ({ m, c: m.pluggyClient(cfg) }));
-}
-
-async function ofSave(clientId, secretIn, itemsText) {
-  // O pedido de acesso precisa sair direto do clique, antes de qualquer espera.
-  const granted = requestFeature('openfinance');
-  ofDraft = { id: clientId, items: itemsText };
-  const { parseItemIds, itemSummary, guessLink } = await import('./lib/finance/pluggy.js');
-  const cur = ofCfg();
-  const cfg = { ...cur, clientId: clientId.trim(), clientSecret: secretIn.trim() || cur.clientSecret };
-  const ids = parseItemIds(itemsText);
-  if (!cfg.clientId || !cfg.clientSecret) return toast('Cole o Client ID e o Client Secret da sua aplicação na Pluggy.');
-  if (!ids.length) return toast('Cole pelo menos um ID de item do Meu Pluggy (formato 1a2b3c4d-…).');
-  if (!(await granted)) return toast('Sem a permissão para api.pluggy.ai não dá para buscar os dados.');
-  ofBusy = 'save'; render();
-  try {
-    const { c } = await ofClient(cfg);
-    const items = [];
-    for (const id of ids) {
-      try { items.push(itemSummary(await c.item(id), await c.accounts(id))); } catch (e) {
-        if (e.code === 'auth' || e.code === 'net') throw e;
-        items.push({ id, name: 'Item não encontrado', status: 'ERRO', error: e.message, accounts: [] });
-      }
-    }
-    const links = { ...cfg.links };
-    for (const it of items) for (const a of it.accounts) if (!links[a.id]) { const g = guessLink(st.fin, a, it.name); if (g) links[a.id] = g; }
-    ofBusy = ''; ofDraft = null;
-    await save({ ...st.fin, openFinance: { ...cfg, items, links } }, `${items.reduce((n, i) => n + i.accounts.length, 0)} conta(s) encontrada(s). Confira para onde cada uma vai.`);
-  } catch (e) {
-    ofBusy = ''; render(); toast(e.message || String(e));
-  }
-}
-
-async function ofForget() {
-  if (!confirm('Esquecer o Client ID, o Client Secret e os bancos? Os lançamentos já importados continuam.')) return;
-  try { await chrome.storage.session.remove('nt_pluggy_key'); } catch { /* sem sessão */ }
-  await save({ ...st.fin, openFinance: null }, 'Credenciais da Pluggy apagadas.');
-}
-
-/** Busca as novidades de cada conta ligada e abre a prévia (ou, no automático, só avisa). */
-async function ofSync({ quiet = false } = {}) {
-  if (!ofReady() || ofBusy) return;
-  if (!(await hasFeature('openfinance'))) { if (!quiet) toast('Falta a permissão para api.pluggy.ai: toque em “Salvar e buscar as contas”.'); return; }
-  ofBusy = 'sync'; if (!quiet) render();
-  try {
-    const { m, c } = await ofClient(ofCfg());
-    const cfg = ofCfg();
-    const from = m.syncFrom(cfg);
-    const items = [];
-    const queue = [];
-    for (const it0 of cfg.items) {
-      let it = it0;
-      try { it = m.itemSummary(await c.item(it0.id), await c.accounts(it0.id)); } catch (e) { if (e.code === 'auth') throw e; items.push({ ...it0, error: e.message }); continue; }
-      items.push(it);
-      for (const a of it.accounts) {
-        const link = cfg.links[a.id];
-        if (!link || link === 'skip') continue;
-        const raw = (await c.transactions(a.id, from)).map((t) => m.mapTx(t, a)).filter(Boolean);
-        if (raw.length) queue.push({ file: `${it.name} · ${a.name}`, format: 'pluggy', bank: it.name, target: link, isCard: link.startsWith('c:'), raw, step: 'preview' });
-      }
-    }
-    ofBusy = '';
-    st.fin = await saveFinance({ ...st.fin, openFinance: { ...ofCfg(), items } });
-    const ready = nextOf(queue);
-    if (!ready) {
-      await save({ ...st.fin, openFinance: { ...ofCfg(), lastSync: Date.now() } }, quiet ? '' : 'Nada novo nos bancos.');
-      return;
-    }
-    if (quiet) { ofPending = ready; render(); return; }
-    imp = ready; tab = 'importar'; render();
-  } catch (e) {
-    ofBusy = ''; render();
-    if (!quiet) toast(e.message || String(e));
-  }
-}
-
-// Próxima conta da fila que tem algo novo (as que só têm repetidos são puladas).
-function nextOf(queue) {
-  while (queue.length) {
-    const prev = imp;
-    imp = { ...queue.shift(), queue };
-    rebuild();
-    const ready = imp;
-    imp = prev;
-    if (ready.rows.some((r) => r.on)) return ready;
-  }
-  return null;
-}
-
-async function ofQueueNext() {
-  const q = imp?.queue || [];
-  imp = nextOf(q);
-  if (!imp) await save({ ...st.fin, openFinance: { ...ofCfg(), lastSync: Date.now() } });
-  render();
 }
 
 // ── Dados e segurança ───────────────────────────────────────────────────────
@@ -1288,9 +1114,5 @@ async function init() {
   chrome.storage.onChanged.addListener(async (c, area) => { if (area === 'local' && c[RECEIPTS_KEY]) { await loadReceipts(); if (!$('#dlg').open && st.state === 'open') render(); } });
   if (location.search.includes('add=1')) setTimeout(() => st.state === 'open' && txDialog(), 50);
   render();
-  // Open Finance: no máximo uma busca automática por dia, só com as Finanças abertas e desbloqueadas.
-  const ofAuto = () => { const c = st.state === 'open' && st.fin?.openFinance; if (c && c.auto && ofReady() && Date.now() - (c.lastSync || 0) > 20 * 3600e3) ofSync({ quiet: true }); };
-  ofAuto();
-  setInterval(ofAuto, 30 * 60e3);
 }
 init();
