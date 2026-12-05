@@ -66,7 +66,7 @@ export const FEATURES = {
   ai: {
     label: 'Provedores de IA',
     why: 'Envia suas perguntas e o texto das notas usadas como contexto ao provedor que você configurar, com a sua chave.',
-    origins: ['https://generativelanguage.googleapis.com/*', 'https://api.openai.com/*', 'https://api.anthropic.com/*', 'https://openrouter.ai/*'],
+    origins: ['https://generativelanguage.googleapis.com/*', 'https://api.openai.com/*', 'https://api.anthropic.com/*', 'https://openrouter.ai/*', 'https://api.meta.ai/*'],
     data: ['websiteContent'],
     managed: true, // pedido na tela de IA, por provedor
   },

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.9.7.4
+**A IA da Meta (Muse) entra na lista de servidores.**
+
+- 🤖 **Meta (Muse)** em Configurações → IA → Adicionar servidor:
+  - o endereço já vem preenchido, e há o link para criar a chave em dev.meta.ai
+  - o **Muse Spark** é reconhecido como um modelo que lê imagens (comprovantes, biblioteca de imagens, Analisar)
+  - "Carregar modelos" mostra só os modelos que conversam (o Muse Image e o Muse Voice ficam de fora)
+- 🔎 A Meta não tem modelo para a busca por significado no cérebro. Para ela, a NeuroTab continua usando outro servidor (Gemini, OpenAI, Ollama…)
+- 🛡️ O acesso a `api.meta.ai` é pedido só quando você cadastra a Meta
+
 ## v0.9.7.3
 **Em teste: o app NeuroTab Connect também se liga ao computador por Bluetooth, para quando o Wi-Fi não alcança.**
 

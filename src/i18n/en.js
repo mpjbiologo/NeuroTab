@@ -3655,6 +3655,8 @@ export default {
     "Bluetooth com o app (em teste): quando o celular não alcança o computador pelo Wi-Fi, as mensagens, as notificações e os comandos vão pelo Bluetooth. Fotos e arquivos esperam o Wi-Fi. Por enquanto, no Windows e no Linux.": "Bluetooth with the app (testing): when the phone can't reach the computer over Wi-Fi, messages, notifications and commands go over Bluetooth. Photos and files wait for Wi-Fi. For now, on Windows and Linux.",
     "Abrindo a Ponte…": "Opening Ponte…",
     "No app, ligue Bluetooth (em teste) no cartão Computador.": "In the app, turn on Bluetooth (em teste) on the Computador card.",
+    // Meta (Muse) 0.9.7.4
+    "Muse Spark, o modelo da Meta AI: lê texto, imagens e PDF. Chave em dev.meta.ai. Para a busca por significado no cérebro, use outro servidor (ex.: Gemini).": "Muse Spark, Meta AI's model: reads text, images and PDF. Key at dev.meta.ai. For meaning search in the brain, use another server (e.g. Gemini).",
   },
   // Textos com partes variáveis: {0}, {1}… (a ordem pode mudar na tradução)
   patterns: [

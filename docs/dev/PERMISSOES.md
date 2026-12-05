@@ -26,7 +26,7 @@ A fonte da verdade é `src/lib/permissions.js`; o teste `tests/unit/permissions.
 | Endereços do widget Trânsito | `nominatim.openstreetmap.org` | Ao buscar um endereço |
 | Distância e tempo pela rua | `routing.openstreetmap.de` | Ao clicar em "🛣 Tempo pela rua" numa resposta do "Pergunte ao seu cérebro" |
 | Fotos do dia nos slides | `www.bing.com`, `api.nasa.gov` | Ao escolher Bing ou NASA como origem das fotos |
-| Provedores de IA | Gemini, OpenAI, Anthropic, OpenRouter | Ao salvar o provedor em IA e voz |
+| Provedores de IA | Gemini, OpenAI, Anthropic, OpenRouter, Meta (api.meta.ai) | Ao salvar o provedor em IA e voz |
 | IA local | `localhost`, `127.0.0.1` | Ao configurar Ollama/LM Studio |
 | Outros sites | `https://*/*` (opcional, um site por vez) | Ao adicionar um feed, salvar uma imagem pelo menu ou usar IA com endereço próprio |
 

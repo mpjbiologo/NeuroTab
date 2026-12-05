@@ -52,6 +52,7 @@ export async function listModels(c) {
     return { id: m.id || m.name, caps: Array.isArray(mods) ? { vision: mods.includes('image'), embed: null } : null };
   }).filter((m) => m.id);
   if (c.type === 'openai') list = list.filter((m) => /^(gpt|o\d|chatgpt|text-embedding)/.test(m.id) && !/(audio|realtime|image|tts|transcribe|search)/.test(m.id));
+  if (c.type === 'meta') list = list.filter((m) => !/(image|voice|transcribe|tts)/i.test(m.id)); // só os que conversam
   if (c.type === 'ollama') {
     for (const m of list.slice(0, 40)) m.caps = await ollamaCaps(c.base, m.id);
   }

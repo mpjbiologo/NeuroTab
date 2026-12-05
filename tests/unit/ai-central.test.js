@@ -257,3 +257,24 @@ test('tarefas novas se registram sem mexer na central', () => {
   assert.equal(resolve(central(), 'estudo').use.server, 'ollama');
   delete TASKS.estudo;
 });
+
+test('Meta (Muse, 0.9.7.4): nuvem, Muse Spark lê imagens, só os modelos que conversam, sem embeddings', async () => {
+  const { PROVIDERS, EMBED_DEFAULTS } = await import('../../src/lib/ai/catalog.js');
+  assert.equal(PROVIDERS.meta.base, 'https://api.meta.ai/v1');
+  assert.equal(whereOf('meta', PROVIDERS.meta.base), 'cloud');
+  assert.deepEqual(guessCaps('meta', 'muse-spark-1.3'), { text: true, vision: true, embed: false });
+  assert.equal(guessCaps('meta', 'muse-image-1.0').text, false);
+  assert.equal(guessCaps('meta', 'muse-voice-transcribe-1.0').text, false);
+  assert.equal(EMBED_DEFAULTS.meta, null);
+  const f = fakeFetch((u, o) => {
+    if (u === 'https://api.meta.ai/v1/models') {
+      assert.equal(o.headers.Authorization, 'Bearer LLM|abc');
+      return { json: { data: [{ id: 'muse-spark-1.3' }, { id: 'muse-image-1.0' }, { id: 'muse-voice-transcribe-1.0' }, { id: 'muse-spark-1.1' }] } };
+    }
+    return { status: 404 };
+  });
+  try {
+    const list = await listServerModels({ type: 'meta', base: 'https://api.meta.ai/v1' }, 'LLM|abc');
+    assert.deepEqual(list.map((m) => m.id), ['muse-spark-1.1', 'muse-spark-1.3']);
+  } finally { f.restore(); }
+});

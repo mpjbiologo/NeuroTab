@@ -11,7 +11,7 @@ Vários servidores e modelos ao mesmo tempo, um modelo por tarefa, Padrão e Res
 | `src/lib/ai/tasks.js` | Tarefas (`chat`, `organize`, `commands`, `media`, `images`, `search`) e `registerTask` para módulos novos |
 | `src/lib/ai/router.js` | `resolve(ai, tarefa, { override })` → `{ use, reserve, problems }`. Puro (sem rede) |
 | `src/lib/ai/errors.js` | `AIError` com códigos e `RETRYABLE` |
-| `src/lib/ai/providers/` | Adaptadores: `gemini.js`, `anthropic.js`, `openai.js` (OpenAI e compatíveis: OpenRouter, Ollama, LM Studio, Groq…) |
+| `src/lib/ai/providers/` | Adaptadores: `gemini.js`, `anthropic.js`, `openai.js` (OpenAI e compatíveis: OpenRouter, Meta/Muse, Ollama, LM Studio, Groq…) |
 | `src/lib/ai/prompts.js` | Textos enviados à IA, por assunto e com versão (`PROMPT_VERSIONS`) |
 | `src/lib/ai.js` | Fachada: `complete`, `aiConfig`, `isConfigured`, `isLocalAI`, `enrich`, `ask`, `interpretCommand`, `listServerModels`, `testServer` |
 | `src/lib/ai-ui.js` | Selo "🖥️ Ollama · llama3.2 ▾" (troca só desta vez) e `confirmReserve` |
