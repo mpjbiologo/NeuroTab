@@ -223,3 +223,16 @@ test('avisos: contas a pagar (uma vez por dia, discreto) e e-mails de fatura', a
   assert.equal(parseMoneyPhrase('recebi 3 e-mails hoje'), null, 'sem pista de dinheiro não lança');
   assert.equal(parseMoneyPhrase('comprei 2 pães'), null);
 });
+
+test('0.9.7.5: o que sobrou do Open Finance some ao abrir as Finanças', async () => {
+  const { resetStorage, memory } = await import('./setup.js');
+  const { loadFinance } = await import('../../src/lib/finance/store.js');
+  const { emptyFinance, FIN_KEY } = await import('../../src/lib/finance/model.js');
+  const tx = { id: 't1', date: '2026-11-02', amount: 1234, kind: 'saida', desc: 'Mercado', cat: 'mercado', account: emptyFinance().accounts[0].id, source: 'pluggy' };
+  resetStorage({ [FIN_KEY]: { ...emptyFinance(), tx: [tx], openFinance: { clientId: 'abc', clientSecret: '', items: [{ id: 'x', accounts: [] }], links: {} } } });
+  const st = await loadFinance();
+  assert.equal(st.fin.openFinance, undefined);
+  assert.equal(memory[FIN_KEY].openFinance, undefined);
+  assert.equal(st.fin.tx.length, 1, 'os lançamentos que vieram do Open Finance continuam');
+  resetStorage();
+});

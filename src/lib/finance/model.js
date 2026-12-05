@@ -2,13 +2,12 @@
 // parcelas, contas a pagar e orçamento). Tudo puro, testável, em centavos inteiros.
 import { sum, splitInstallments } from './money.js';
 import { DEFAULT_CATEGORIES } from './categorize.js';
-import { sanitizeOpenFinance } from './pluggy.js';
 
 export const FIN_KEY = 'nt_finance';
 export const FIN_VERSION = 1;
 export const KINDS = ['saida', 'entrada', 'transferencia'];
 export const ACCOUNT_KINDS = ['corrente', 'poupanca', 'carteira', 'investimento', 'outro'];
-export const SOURCES = ['manual', 'voz', 'captura', 'ofx', 'csv', 'pdf', 'recorrente', 'celular', 'comprovante', 'pluggy'];
+export const SOURCES = ['manual', 'voz', 'captura', 'ofx', 'csv', 'pdf', 'recorrente', 'celular', 'comprovante', 'pluggy']; // 'pluggy': lançamentos antigos do Open Finance (0.9.7, removido na 0.9.7.5)
 export const BILL_EVERY = ['month', 'year', 'week'];
 
 export const newId = (p = 'f') => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -122,7 +121,6 @@ export function sanitizeFinance(raw) {
     bills, budgets, imports,
     templates: { csv: tpl.csv && typeof tpl.csv === 'object' ? tpl.csv : {}, pdf: tpl.pdf && typeof tpl.pdf === 'object' ? tpl.pdf : {} },
     trash: arr(raw.trash).map((e) => ({ at: int(e?.at), tx: cleanTx(e?.tx) })).filter((e) => e.tx && e.at).slice(0, 5000),
-    openFinance: sanitizeOpenFinance(raw.openFinance), // Open Finance (0.9.7): o segredo só fica com o cofre ligado
   };
 }
 

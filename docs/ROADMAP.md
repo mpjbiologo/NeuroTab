@@ -48,7 +48,7 @@ Primeiro a base, depois os recursos.
 
 ### [v0.9 — Conhecimento e captura](https://github.com/mpjbiologo/NeuroTab/milestone/5) · captura primeiro, conhecimento depois
 - ✅ **0.9.0 — Central do botão direito** (#55): o menu entende o contexto e manda o conteúdo ao lugar certo. Reúne salvar trecho como nota, tarefa ou lembrete (#56), captura de imagens e arquivos (#12) e recorte de tela para a biblioteca (#37), mais o Modo Clean (#69), a voz da saudação e as pesquisas em nova aba (#70).
-- ✅ **0.9.1 — Finanças pessoais** (#66): entradas e saídas, contas e cartões, contas a pagar, orçamento e importação de extratos e faturas (OFX, CSV e PDF), só no computador e com cofre opcional. O conector de Open Finance chegou na 0.9.7 (#74).
+- ✅ **0.9.1 — Finanças pessoais** (#66): entradas e saídas, contas e cartões, contas a pagar, orçamento e importação de extratos e faturas (OFX, CSV e PDF), só no computador e com cofre opcional. O conector de Open Finance chegou na 0.9.7 (#74) e saiu na 0.9.7.5.
 - ✅ **0.9.2 — Data Hub** (#71): uma camada única de dados externos com cache, limites de uso e fonte e horário em cada dado. BrAPI, Banco Central e HG Brasil (com a chave de cada pessoa) entram como fontes; o widget Cotações vira lista de acompanhamento (ações, FIIs, moedas, cripto, índices e SELIC/CDI/IPCA), com alertas opcionais. O Open-Meteo continua o clima padrão.
 - ✅ **0.9.2.1 — Teclado e páginas** (#75): atalhos de teclado editáveis (Sistema → Teclado) e várias páginas de widgets na página inicial.
 - ✅ **0.9.2.2 — Layout automático e QR da rede local:** modo ✨ Automático (linhas completas e simétricas), ✨ Organizar no modo livre, e o QR da Ponte apontando para o Wi-Fi certo (sem VPN e adaptadores virtuais), com liberação do Firewall do Windows.
@@ -77,11 +77,12 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.6 — NeuroTab Connect, parte 1** (#93): app Android (APK pelo GitHub) que se liga à NeuroTab Ponte pela rede local, **Compartilhar → NeuroTab** de qualquer app (inclusive WhatsApp) com fila offline, e **gastos e recebimentos lidos das notificações de mais de 40 bancos e carteiras** (cartão, Pix, TED, boleto), lançados nas Finanças na conta ou cartão certos, sem duplicar.
 - ✅ **0.9.6.1 — Ajustes:** como instalar o app quando o Play Protect bloqueia o APK, e GitHub Sponsors na aba Apoie.
 - ✅ **0.9.6.2 — Ajustes:** a Ponte nova instala por cima da antiga, e o app ganhou leitor de QR e visual novo em Material 3.
+- ✅ **0.9.7.5 — Finanças sem Open Finance:** os lançamentos vêm só da própria pessoa (manual, voz, importação de extratos, comprovantes) e do app no Android; a versão passa a ter uma fonte só (manifest.json).
 - ✅ **0.9.7.4 — Meta (Muse) como servidor de IA:** endereço e link da chave prontos, Muse Spark com leitura de imagens, só os modelos que conversam.
 - ✅ **0.9.7.3 — Bluetooth com o app (em teste)** (#93): a Ponte se conecta ao celular por Bluetooth LE quando o Wi-Fi não alcança; túnel cifrado com o código do QR; Windows e Linux (macOS depois).
 - ✅ **0.9.7.2 — Notificações e ligações do celular na NeuroTab** (#93): widget 📱 Celular com Responder, Dispensar, Copiar e Cérebro; ligações com Atender, Recusar e Encerrar (a voz fica no celular); códigos e senhas escondidos; conteúdo só na sessão do navegador.
 - ✅ **0.9.7.1 — NeuroTab Connect nos dois sentidos** (#93): "📱 Enviar para o celular" no botão direito, área de transferência nos dois sentidos, lembretes e agenda tocando no celular (mesmo com o computador desligado), captura rápida (nota, voz, foto e copiado) com widget na tela inicial e atalho no painel rápido, e o app se atualizando pelo GitHub.
-- ✅ **0.9.7 — Open Finance pelo Meu Pluggy** (#74): os lançamentos dos bancos chegam pela mesma prévia da importação, com as credenciais da própria pessoa guardadas no cofre das Finanças e nenhuma chave da NeuroTab.
+- ✅ **0.9.7 — Open Finance pelo Meu Pluggy** (#74): os lançamentos dos bancos chegavam pela mesma prévia da importação. Removido na 0.9.7.5 (custo e privacidade).
 - ✅ **0.9.6.3 — Comprovantes nas imagens:** o cérebro percebe quando uma imagem é um comprovante (Pix, transferência, boleto, cartão, cupom fiscal) e pergunta se lança nas Finanças, já com valor, data, de quem e para quem.
 
 ### [v1.0 — Estável e completa](https://github.com/mpjbiologo/NeuroTab/milestone/6) · 1 a 2 atualizações

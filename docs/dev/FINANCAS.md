@@ -42,7 +42,7 @@ tx = { id, date 'AAAA-MM-DD', amount (centavos, sempre positivo), kind saida|ent
 
 ## Fora do escopo desta versão
 
-- Open Finance por agregador (Pluggy): 1.x.
+- Open Finance por agregador: existiu na 0.9.7 (Pluggy) e saiu na 0.9.7.5 por custo e privacidade. As entradas automáticas vêm só do NeuroTab Connect (notificações dos bancos no celular).
 - Sincronizar as finanças entre aparelhos.
 - Regras próprias por banco para PDF: a 0.9.1 tem o leitor genérico + molde ensinado pela pessoa. Regras específicas entram quando houver amostras **anonimizadas**.
 - Outras moedas por lançamento (hoje: uma moeda de exibição).
