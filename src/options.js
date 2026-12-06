@@ -1,6 +1,7 @@
 // NeuroTab — página de configurações.
 import { setupAccounts } from './options-accounts.js';
 import { setupNav } from './options-nav.js';
+import { setupPrivacy } from './options-privacy.js';
 import {
   DATA_KEY, DEFAULT_SETTINGS, mergeSettings,
   loadData, saveData, loadBg, saveBg, parseBackup, toBackup, collectSecrets, applySecrets, uid,
@@ -98,6 +99,7 @@ async function init() {
   setupPhotos();
   renderPlaces();
   setupUpdatesOptions();
+  setupPrivacy();
   setupCleanup();
   startIconizer();
 

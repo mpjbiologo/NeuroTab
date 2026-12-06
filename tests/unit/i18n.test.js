@@ -26,3 +26,11 @@ test('inglês e espanhol cobrem as mesmas frases (diferença pequena)', () => {
   const onlyEs = [...b].filter((k) => !a.has(k));
   assert.ok(onlyEn.length + onlyEs.length < 40, `faltando em es: ${onlyEn.slice(0, 10).join(' | ')} · faltando em en: ${onlyEs.slice(0, 10).join(' | ')}`);
 });
+
+test('bloco html só tem textos com tags (texto simples só é traduzido em exact)', async () => {
+  for (const lang of ['en', 'es']) {
+    const d = (await import(`../../src/i18n/${lang}.js`)).default;
+    const plain = Object.keys(d.html).filter((k) => !k.includes('<'));
+    assert.deepEqual(plain, [], `${lang}: textos simples no bloco html nunca são traduzidos`);
+  }
+});

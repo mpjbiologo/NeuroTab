@@ -137,6 +137,23 @@ footer {
 .perm-list .opt small { max-width: 520px; }
 .perm-state { font-size: var(--fs-xs); font-weight: 600; margin-right: 8px; }
 .perm-state.on { color: var(--ok); } .perm-state.off { color: var(--text-2); }
+/* Fluxo de dados (#28, 0.9.7.6) */
+.flow-big { font-weight: 600; margin: 4px 0 10px; }
+.chips .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.flow-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.flow-card { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; background: var(--tint-1); opacity: .72; }
+.flow-card.on { opacity: 1; }
+.flow-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.flow-h b { flex: 1; }
+.flow-ic { font-size: 1.2em; }
+.flow-where { font-size: var(--fs-xs); color: var(--text-2); }
+.flow-dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; font-size: var(--fs-sm); }
+.flow-dl dt { color: var(--text-2); }
+.flow-dl dd { margin: 0; }
+.flow-act { display: flex; gap: 6px; margin-top: 8px; }
+.flow-act .btn { text-decoration: none; }
+.flow-local { margin: 4px 0 12px; padding-left: 4px; list-style: none; line-height: 1.8; }
+.flow-local .muted { color: var(--text-2); }
 .perm-sites { margin-top: 6px; }
 .perm-sites .chip { margin: 3px 4px 0 0; }
 
