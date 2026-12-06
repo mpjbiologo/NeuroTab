@@ -78,6 +78,19 @@ export async function unlockFinance(password, lockMin = 15) {
   return true;
 }
 
+/**
+ * 0.9.7.9: abre o cofre só para esta alteração, sem deixar as Finanças desbloqueadas (senha vinda do celular,
+ * modo "só guardar"). fn(fin) devolve o novo fin. A chave não é guardada em lugar nenhum.
+ */
+export async function updateFinanceWith(password, fn) {
+  const raw = (await local().get(FIN_KEY))[FIN_KEY];
+  if (!isSealed(raw)) return updateFinance(fn);
+  const { key, fin } = await unlockVault(raw, password); // senha errada → WrongKeyError
+  const next = sanitizeFinance(await fn(sanitizeFinance(fin)));
+  await local().set({ [FIN_KEY]: await sealWith(next, key, raw.salt, raw.iter) });
+  return next;
+}
+
 export const lockFinance = () => session().remove(SESSION_KEY);
 
 export async function enableVault(password, lockMin = 15) {

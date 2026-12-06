@@ -39,8 +39,15 @@ object Sender {
         WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("send-periodic", ExistingPeriodicWorkPolicy.KEEP, req)
     }
 
+    /** O que aconteceu com a senha do cofre no último envio (para a VaultActivity mostrar). */
+    @Volatile var vaultResult = ""
+
+    /**
+     * @param typed senha do cofre digitada agora (VaultActivity) ou liberada pela digital/PIN; sem ela, usa a salva
+     * que não pede confirmação. Se o cofre estiver bloqueado e não houver senha, avisa com uma notificação.
+     */
     @Synchronized
-    fun flush(ctx: Context): Outcome {
+    fun flush(ctx: Context, typed: String? = null): Outcome {
         val p = Prefs(ctx)
         val q = Queue(ctx)
         if (!p.paired) return Outcome.WAIT
@@ -48,19 +55,41 @@ object Sender {
         var sent = 0
         try {
             // 1) gastos e recebimentos, em lotes de até 100
+            var vault: org.json.JSONObject? = null // só depois de um 423 (cofre bloqueado)
+            vaultResult = ""
             while (true) {
                 val fin = q.list().filter { it.second.optString("type") == "fin" }.take(100)
                 if (fin.isEmpty()) break
-                val r = api.sendFin(fin.map { it.second })
+                val r = api.sendFin(fin.map { it.second }, vault)
                 when (r.code) {
                     200 -> {
                         val done = r.json().optJSONArray("done")
                         val ids = (0 until (done?.length() ?: 0)).map { done!!.getString(it) }.toSet()
                         fin.filter { it.second.optString("id") in ids }.forEach { q.remove(it.first) }
                         sent += ids.size
+                        if (vault != null) { vaultResult = "ok"; Notifs.cancelVault(ctx) }
                         if (ids.isEmpty()) break
                     }
-                    423 -> { p.lastStatus = "🔒 O cofre das Finanças está bloqueado no computador. Os gastos esperam aqui."; break }
+                    423 -> {
+                        val j = r.json()
+                        val pass = if (vault == null) typed ?: Vault.automatic(p) else null
+                        if (pass != null && !j.optBoolean("wrong") && j.optInt("wait") == 0 && !j.optBoolean("refused")) {
+                            vault = Vault.field(p, pass) // tenta de novo, agora com a senha
+                            continue
+                        }
+                        when {
+                            j.optBoolean("refused") -> { vaultResult = "refused"; p.lastStatus = "🔒 O cofre está bloqueado e a NeuroTab não aceita a senha pelo celular (Configurações → Celular → App Android)." }
+                            j.optInt("wait") > 0 -> { vaultResult = "wait"; p.lastStatus = "🔒 Muitas senhas erradas: o computador só aceita de novo em ${(j.optInt("wait") + 59) / 60} min." }
+                            j.optBoolean("wrong") -> {
+                                vaultResult = "wrong"
+                                if (typed == null) Vault.forget(p) // a senha salva mudou no computador
+                                p.lastStatus = "🔒 Senha do cofre errada" + (if (j.optInt("left") > 0) " (sobram ${j.optInt("left")} tentativas)." else ".")
+                                if (typed == null) Notifs.vault(ctx, force = true)
+                            }
+                            else -> { vaultResult = "locked"; p.lastStatus = "🔒 O cofre das Finanças está bloqueado no computador. Os gastos esperam aqui."; if (typed == null) Notifs.vault(ctx) }
+                        }
+                        break
+                    }
                     409 -> { p.lastStatus = "As Finanças estão desligadas para o celular na NeuroTab (Configurações → Celular → App Android)."; break }
                     503 -> { p.lastStatus = "A Ponte está aberta, mas a NeuroTab ainda não respondeu. Atualize a extensão."; return Outcome.RETRY }
                     else -> { p.lastStatus = "Erro ${r.code} ao mandar os gastos."; return Outcome.RETRY }

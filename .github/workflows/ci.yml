@@ -38,18 +38,16 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version: '1.25'
-          cache-dependency-path: ponte/go.sum
+          cache-dependency-path: ponte/go.mod
 
       - name: Testes da NeuroTab Ponte
         working-directory: ponte
         run: |
           go vet ./... && go test ./...
-          # Bluetooth (Windows pelo WinRT, Linux pelo BlueZ; macOS sem): compila para todos, como a release
-          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o /dev/null .
+          # compila para todos os sistemas, como a release (a bandeja só existe no Windows)
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go vet . && CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o /dev/null .
           CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /dev/null .
           CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -o /dev/null .
-          # variante sem Bluetooth (testes sem acesso às dependências)
-          go test -modfile=go.noble.mod -tags noble ./...
 
       - name: Empacotar (Chromium e Firefox)
         run: ./scripts/build.sh

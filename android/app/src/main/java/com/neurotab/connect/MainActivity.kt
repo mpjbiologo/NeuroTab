@@ -53,7 +53,6 @@ import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.DesktopWindows
 import androidx.compose.material.icons.rounded.CloudUpload
@@ -117,6 +116,9 @@ data class Home(
     val pcName: String = "",
     val address: String = "",
     val finOn: Boolean = true,
+    val vaultSaved: Boolean = false,
+    val vaultConfirm: Boolean = false,
+    val vaultUnlock: Boolean = false,
     val listener: Boolean = false,
     val banks: Int? = null,
     val queue: Int = 0,
@@ -137,9 +139,6 @@ data class Home(
     val notifApps: Int? = null,
     val callsOn: Boolean = true,
     val canAnswer: Boolean = false,
-    val bleOn: Boolean = false,
-    val ble: String = "off",
-    val bleErr: String = "",
 )
 
 sealed interface Dlg {
@@ -160,10 +159,6 @@ class MainActivity : ComponentActivity() {
     @Volatile private var live = false
 
     private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh() }
-    private val askBle = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        if (r.values.all { it }) Ble.start(this) else message = "Sem a permissão de Bluetooth, o app usa só o Wi-Fi."
-        refresh()
-    }
     private val askCalls = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (!ok) message = "Sem a permissão, o computador ainda mostra a ligação, mas Atender e Recusar podem não funcionar."
         refresh()
@@ -226,12 +221,11 @@ class MainActivity : ComponentActivity() {
         val last = if (p.lastAt > 0) "${DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(p.lastAt))} · ${p.lastStatus}" else ""
         home = Home(
             paired = p.paired, pcName = p.pcName.ifEmpty { "Computador" }, address = p.base.removePrefix("http://"),
-            finOn = p.finOn, listener = listenerOn(), banks = p.banks?.size, queue = Queue(this).count(), last = last, busy = busy,
+            finOn = p.finOn, vaultSaved = p.vaultSaved.isNotEmpty(), vaultConfirm = p.vaultConfirm, vaultUnlock = p.vaultUnlock, listener = listenerOn(), banks = p.banks?.size, queue = Queue(this).count(), last = last, busy = busy,
             inbox = Fetch.inbox(this).take(6), pcClip = Fetch.pcClip(this).take(8), update = p.updVersion, updNotes = p.updNotes,
             notifOk = Notifs.allowed(this), notifyPush = p.notifyPush, alarms = Alarms.saved(this).count { it.at > System.currentTimeMillis() },
             ponteAlerts = p.ponteAlerts, lastFetch = p.lastFetch,
             notifOn = p.notifOn, notifApps = p.notifApps?.size, callsOn = p.callsOn, canAnswer = Mirror.canAnswer(this),
-            bleOn = p.bleOn, ble = if (!Ble.permitted(this)) "perm" else Ble.status, bleErr = Ble.lastError,
         )
     }
 
@@ -301,28 +295,6 @@ class MainActivity : ComponentActivity() {
         refresh()
     }
 
-    /** 0.9.7.8: manda um "ping" pelo Bluetooth mesmo com o Wi-Fi bom, para saber se o caminho funciona. */
-    private fun bleTest() {
-        refresh(busy = true)
-        Thread {
-            val msg = try {
-                val r = Ble.request("GET", "/api/ping", mapOf("X-NT-Token" to p.token, "X-NT-Session" to p.session), null, 15_000)
-                if (r.code in 200..299) "Bluetooth funcionando: o computador respondeu ✓" else "O computador respondeu pelo Bluetooth, mas com erro ${r.code}"
-            } catch (e: Exception) {
-                "Bluetooth sem resposta: ${e.message ?: "erro"}"
-            }
-            runOnUiThread { message = msg; refresh() }
-        }.start()
-    }
-
-    /** Bluetooth (em teste): caminho quando o Wi-Fi não alcança o computador. */
-    private fun setBleOn(on: Boolean) {
-        p.bleOn = on
-        if (!on) Ble.stop(this)
-        else if (!Ble.permitted(this)) askBle.launch(arrayOf(Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT))
-        else Ble.start(this)
-        refresh()
-    }
 
     private fun setCallsOn(on: Boolean) {
         p.callsOn = on
@@ -493,31 +465,6 @@ class MainActivity : ComponentActivity() {
                 }
                 TextButton(onClick = { dialog = Dlg.Unpair }) { Text("Desligar") }
             }
-            Spacer(Modifier.height(6.dp))
-            Row2(
-                Icons.Rounded.Bluetooth, MaterialTheme.colorScheme.primary, "Bluetooth (em teste)",
-                when {
-                    !home.bleOn -> "Para quando o Wi-Fi não alcança o computador"
-                    home.ble == "perm" -> "Falta permitir o Bluetooth"
-                    home.ble == "on" -> "Ligado ao computador pelo Bluetooth"
-                    home.ble == "connected" -> "O computador conectou, terminando a ligação…"
-                    home.ble == "bt-off" -> "Ligue o Bluetooth do celular"
-                    home.ble == "no-adv" -> "Este celular não consegue anunciar pelo Bluetooth"
-                    home.ble.startsWith("error") -> home.bleErr.ifEmpty { "Não deu para anunciar (${home.ble})" }
-                    !home.listener -> "Precisa da leitura das notificações ligada (mantém o app de pé)"
-                    home.bleErr.isNotEmpty() -> "Esperando o computador · ${home.bleErr}"
-                    else -> "Esperando o computador (ligue o Bluetooth na NeuroTab)"
-                },
-                onClick = null,
-                action = { Switch(checked = home.bleOn, onCheckedChange = { setBleOn(it) }) },
-            )
-            if (home.bleOn && home.ble == "on") {
-                TextButton(onClick = { bleTest() }, enabled = !home.busy, modifier = Modifier.fillMaxWidth()) { Text("Testar pelo Bluetooth agora") }
-            }
-            // o estado do Bluetooth muda sozinho: atualiza a cada 2 s enquanto ele estiver ligado
-            LaunchedEffect(home.bleOn) {
-                while (home.bleOn) { kotlinx.coroutines.delay(2_000); if (!home.busy) refresh() }
-            }
         } else {
             Muted("No computador, abra a NeuroTab em Configurações → Celular, ligue a página do celular e aponte a câmera para o QR.")
             Spacer(Modifier.height(16.dp))
@@ -568,6 +515,18 @@ class MainActivity : ComponentActivity() {
             Icons.Rounded.AccountBalance, MaterialTheme.colorScheme.primary, "Apps de banco",
             when (val n = home.banks) { null -> "Escolha quais apps ler"; 0 -> "Nenhum marcado"; 1 -> "1 app marcado"; else -> "$n apps marcados" },
             onClick = { startActivity(Intent(this@MainActivity, BanksActivity::class.java)) },
+            action = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
+        // 0.9.7.9: senha do cofre das Finanças, quando ele estiver bloqueado no computador
+        Row2(
+            Icons.Rounded.Lock, MaterialTheme.colorScheme.primary, "Cofre das Finanças",
+            when {
+                home.vaultSaved && home.vaultConfirm -> "Senha salva, pede digital ou PIN · ${if (home.vaultUnlock) "desbloqueia por um tempo" else "só guarda"}"
+                home.vaultSaved -> "Senha salva · ${if (home.vaultUnlock) "desbloqueia por um tempo" else "só guarda"}"
+                else -> "Se o cofre estiver bloqueado, o app pergunta a senha"
+            },
+            onClick = { startActivity(Intent(this@MainActivity, VaultActivity::class.java)) },
             action = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         )
         Spacer(Modifier.height(4.dp))

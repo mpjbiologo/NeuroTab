@@ -197,15 +197,7 @@ export function extWith(changeManifest) {
   return dir;
 }
 
-/**
- * Compila a Ponte para os testes. Sem acesso às dependências do Bluetooth (ambiente sem o proxy do Go),
- * cai na variante sem Bluetooth: go.noble.mod + -tags noble (a Ponte de verdade sai do CI completa).
- */
+/** Compila a Ponte para os testes (só a biblioteca padrão do Go: sem dependências para baixar). */
 export function buildPonte(out) {
-  const cwd = join(EXT, 'ponte');
-  try {
-    execFileSync('go', ['build', '-o', out, '.'], { cwd, stdio: 'pipe' });
-  } catch {
-    execFileSync('go', ['build', '-modfile=go.noble.mod', '-tags', 'noble', '-o', out, '.'], { cwd, stdio: 'pipe', env: { ...process.env, GOTOOLCHAIN: 'local' } });
-  }
+  execFileSync('go', ['build', '-o', out, '.'], { cwd: join(EXT, 'ponte'), stdio: 'pipe', env: { ...process.env, GOTOOLCHAIN: 'local' } });
 }

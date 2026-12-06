@@ -53,7 +53,7 @@ export const FLOWS = [
   },
   {
     id: 'phone', icon: '📱', label: 'Celular (Ponte e app Android)', where: 'lan', perms: [], page: 'celular',
-    dest: (c) => (c.lan?.ble ? 'Só a rede de casa e o Bluetooth, até o seu celular' : 'Só a rede de casa, até o seu celular'),
+    dest: 'Só a rede de casa, até o seu celular',
     sends: 'O que você manda para o celular, a área de transferência compartilhada e os lembretes. Do celular para cá: o que você compartilha e as notificações dos apps que você escolheu.',
     when: 'Enquanto a ligação com o celular estiver ligada.',
     on: (c) => !!c.lan?.on,

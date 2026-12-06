@@ -975,14 +975,13 @@ async function syncPonte() {
   const allowed = await chrome.permissions.contains({ permissions: ['nativeMessaging'] }).catch(() => false);
   if (!(share.enabled && share.lan.on && allowed && share.lan.token)) {
     if (ponte) { ponte.disconnect(); ponte = null; }
-    await patchState('lan', { status: 'off', urls: [], addrs: [], ble: null });
+    await patchState('lan', { status: 'off', urls: [], addrs: [] });
     return;
   }
   const sig = ponteSig(share);
   if (ponte && sig === ponteOn) return;
   if (ponte) { ponte.disconnect(); ponte = null; } // mudou o código, a porta, o endereço ou a senha: reabre
   ponteOn = sig;
-  patchState('lan', { ble: null }).catch(() => {}); // o Bluetooth conta de novo como está depois de reabrir (sem await: nada pode entrar no meio)
   try {
     ponte = chrome.runtime.connectNative(NATIVE_HOST);
     lanSent = new Set();
@@ -999,7 +998,7 @@ async function syncPonte() {
         await patchState('lan', { status: 'off', urls: [], addrs: [], error: 'Atualize a NeuroTab Ponte para usar a senha (a versão instalada não sabe de senha).' });
         return;
       }
-      await patchState('lan', { status: 'on', urls: (m.urls || []).slice(0, 8), addrs: (m.addrs || []).slice(0, 8), port: m.port, version: m.version || '', auth: !!m.auth, bind: share.lan.mode === 'manual' ? share.lan.bind : '', error: '', ...(share.lan.ble ? {} : { ble: null }) });
+      await patchState('lan', { status: 'on', urls: (m.urls || []).slice(0, 8), addrs: (m.addrs || []).slice(0, 8), port: m.port, version: m.version || '', auth: !!m.auth, bind: share.lan.mode === 'manual' ? share.lan.bind : '', error: '' });
       await mirrorLan().catch((e) => console.warn('NeuroTab: rede local', e));
       await mirrorPhoneOut().catch(() => {});
       await pushPhoneAlerts({ force: true }).catch(() => {});
@@ -1007,7 +1006,6 @@ async function syncPonte() {
       await mirrorLanMedia();
     }
     if (m?.type === 'phone') { onPhone(m.payload); return; } // notificações e ligações do celular (0.9.7.2)
-    if (m?.type === 'ble') { await patchState('lan', { ble: { status: String(m.message || ''), name: String(m.name || '').slice(0, 60), error: String(m.error || '').slice(0, 300), at: Date.now() } }); return; }
     if (m?.type === 'ask') { // NeuroTab Connect (0.9.6): a Ponte espera a resposta (ex.: gastos lançados)
       const payload = await answerAsk(m.payload).catch((e) => ({ done: [], error: String(e.message || e) }));
       try { ponte?.postMessage({ type: 'answer', id: m.id, payload }); } catch { /* Ponte fechou */ }
@@ -1032,12 +1030,11 @@ async function syncPonte() {
     if (ponte !== me) return; // já foi trocada por uma nova
     ponte = null;
     ponteOn = '';
-    await patchState('lan', { status: 'off', urls: [], addrs: [], ble: null, error: /not found|no such native|not registered/i.test(err) ? 'A NeuroTab Ponte não está instalada neste computador.' : err || 'A Ponte foi fechada.' });
+    await patchState('lan', { status: 'off', urls: [], addrs: [], error: /not found|no such native|not registered/i.test(err) ? 'A NeuroTab Ponte não está instalada neste computador.' : err || 'A Ponte foi fechada.' });
   });
   const who = await shareMe(share);
   ponte.postMessage({
     type: 'hello', token: share.lan.token, port: share.lan.port, name: who.name, deviceId: who.id, connect: true,
-    ...(share.lan.ble ? { ble: true } : {}), // Bluetooth LE com o app (em teste)
     ...(share.lan.mode === 'manual' && share.lan.bind ? { bind: share.lan.bind } : {}),
     ...(share.lan.pass.on ? { passSalt: share.lan.pass.salt, passKey: share.lan.pass.key } : {}),
   });

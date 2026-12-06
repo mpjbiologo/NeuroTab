@@ -16,7 +16,7 @@ export const SHARE_DEFAULT = {
   // mirror: o celular vê a área de transferência (0.9.2.4); media: e as mídias recentes (0.9.3.2)
   // mode 'auto' escolhe sozinho o endereço; 'manual' usa `bind` (um endereço deste computador) e a porta
   // pass: senha opcional (0.9.3.3) — só o sal e a chave derivada (PBKDF2), nunca a senha
-  lan: { on: false, port: 41414, token: '', mirror: true, media: true, mode: 'auto', bind: '', ble: false, pass: { on: false, salt: '', key: '' } }, // ble: Bluetooth LE com o app (em teste)
+  lan: { on: false, port: 41414, token: '', mirror: true, media: true, mode: 'auto', bind: '', pass: { on: false, salt: '', key: '' } },
 };
 export const SMALL_IMAGE = 300 * 1024; // bytes
 export const TRANSPORTS = ['lan'];
@@ -30,6 +30,7 @@ export function shareConfig(cfg) {
   lan.pass = { ...SHARE_DEFAULT.lan.pass, ...(s.lan?.pass || {}) };
   if (!lan.pass.salt || !lan.pass.key) lan.pass.on = false;
   if (lan.mode !== 'manual') lan.mode = 'auto';
+  delete lan.ble; // Bluetooth (0.9.7.3–0.9.7.8) removido na 0.9.7.9
   const out = { enabled: !!s.enabled, what: s.what || 'manual', images: s.images || 'small', direction: s.direction || 'both', name: s.name || '', lan };
   if (Array.isArray(s.targets)) out.targets = s.targets;
   return out;
@@ -94,7 +95,7 @@ const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-'
 export const newToken = () => b64url(crypto.getRandomValues(new Uint8Array(24)));
 
 /** Assinatura do que exige reabrir a Ponte (código, porta, endereço, senha). */
-export const ponteSig = (share) => JSON.stringify([share.lan.token, share.lan.port, share.lan.mode === 'manual' ? share.lan.bind : '', share.lan.pass.on ? share.lan.pass.key : '', !!share.lan.ble]);
+export const ponteSig = (share) => JSON.stringify([share.lan.token, share.lan.port, share.lan.mode === 'manual' ? share.lan.bind : '', share.lan.pass.on ? share.lan.pass.key : '']);
 
 // ---------- Registro de alvos extras (para quem quiser acrescentar caminhos sem mexer no widget) ----------
 const targets = new Map();

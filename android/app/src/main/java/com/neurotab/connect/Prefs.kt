@@ -88,10 +88,6 @@ class Prefs(ctx: Context) {
     var notifApps: Set<String>?
         get() = if (sp.contains("notifApps")) sp.getStringSet("notifApps", emptySet())?.toSet() else null
         set(v) = if (v == null) sp.edit().remove("notifApps").apply() else sp.edit().putStringSet("notifApps", v).apply()
-    /** Bluetooth LE com a Ponte (em teste): caminho quando o Wi-Fi não alcança o computador. */
-    var bleOn: Boolean
-        get() = sp.getBoolean("bleOn", false)
-        set(v) = sp.edit().putBoolean("bleOn", v).apply()
     var callsOn: Boolean
         get() = sp.getBoolean("callsOn", true)
         set(v) = sp.edit().putBoolean("callsOn", v).apply()
@@ -125,6 +121,22 @@ class Prefs(ctx: Context) {
     }
 
     fun unpair() {
-        sp.edit().remove("base").remove("token").remove("session").remove("passKey").remove("pcName").apply()
+        sp.edit().remove("base").remove("token").remove("session").remove("passKey").remove("pcName").remove("vaultSaved").remove("vaultConfirm").apply()
     }
+
+    /** 0.9.7.9: cofre das Finanças. true = desbloquear no computador por um tempo; false = só guardar os gastos. */
+    var vaultUnlock: Boolean
+        get() = sp.getBoolean("vaultUnlock", false)
+        set(v) = sp.edit().putBoolean("vaultUnlock", v).apply()
+    /** A senha do cofre cifrada pelo Keystore (vazio = não salva). */
+    var vaultSaved: String
+        get() = sp.getString("vaultSaved", "") ?: ""
+        set(v) = sp.edit().putString("vaultSaved", v).apply()
+    /** Pedir digital, rosto ou PIN antes de usar a senha salva. */
+    var vaultConfirm: Boolean
+        get() = sp.getBoolean("vaultConfirm", false)
+        set(v) = sp.edit().putBoolean("vaultConfirm", v).apply()
+    var vaultNotifAt: Long
+        get() = sp.getLong("vaultNotifAt", 0L)
+        set(v) = sp.edit().putLong("vaultNotifAt", v).apply()
 }

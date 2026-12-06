@@ -516,6 +516,28 @@ details summary { cursor: pointer; }
 .fin .money { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fin-mail { margin: 0; }
 .fin-pass { flex: 1; min-width: 0; }
+.fin-h { margin: 0 0 3px; font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; }
+.fin-sec { display: grid; gap: 2px; }
+.fin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: var(--fs-sm); }
+.fin-list li { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.fin-list li.fin-card { display: grid; gap: 2px; }
+.fin-list .fin-total { border-top: 1px solid var(--border); padding-top: 3px; }
+.fin-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.fin-cats li { display: grid; grid-template-columns: minmax(0, 7.5em) 1fr auto; gap: 8px; }
+.fin-cat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fin-cat-bar { height: 6px; border-radius: var(--radius-pill); background: var(--tint-2); overflow: hidden; align-self: center; }
+.fin-cat-bar > i { display: block; height: 100%; background: var(--accent); }
+.fin-series { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; height: 72px; align-items: end; }
+.fin-col { display: grid; grid-template-rows: 1fr auto; height: 100%; text-align: center; font-size: var(--fs-2xs); color: var(--text-3); }
+.fin-bars { display: flex; gap: 2px; align-items: end; justify-content: center; min-height: 0; }
+.fin-bars > i { width: 40%; min-height: 1px; border-radius: 2px 2px 0 0; }
+.fin-bars > i.in { background: var(--ok); }
+.fin-bars > i.out { background: var(--bad); }
+.fin-edit { display: grid; gap: 6px; padding: 8px; border-radius: var(--radius-sm); background: var(--tint-1); }
+.fin-edit p { margin: 0; }
+.fin-edit ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.fin-edit li { display: flex; align-items: center; gap: 4px; font-size: var(--fs-sm); }
+.fin-edit .btn { justify-self: end; }
 .chip:disabled { opacity: .4; cursor: default; }
 .item.picked { background: color-mix(in oklch, var(--accent) 16%, transparent); }
 .sel-box, .item .sel-box { width: 17px; height: 17px; margin: 2px -2px 0 0; flex: none; accent-color: var(--accent); }
