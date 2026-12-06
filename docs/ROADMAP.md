@@ -77,21 +77,22 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.6 — NeuroTab Connect, parte 1** (#93): app Android (APK pelo GitHub) que se liga à NeuroTab Ponte pela rede local, **Compartilhar → NeuroTab** de qualquer app (inclusive WhatsApp) com fila offline, e **gastos e recebimentos lidos das notificações de mais de 40 bancos e carteiras** (cartão, Pix, TED, boleto), lançados nas Finanças na conta ou cartão certos, sem duplicar.
 - ✅ **0.9.6.1 — Ajustes:** como instalar o app quando o Play Protect bloqueia o APK, e GitHub Sponsors na aba Apoie.
 - ✅ **0.9.6.2 — Ajustes:** a Ponte nova instala por cima da antiga, e o app ganhou leitor de QR e visual novo em Material 3.
-- ✅ **0.9.7.5 — Finanças sem Open Finance:** os lançamentos vêm só da própria pessoa (manual, voz, importação de extratos, comprovantes) e do app no Android; a versão passa a ter uma fonte só (manifest.json).
-- ✅ **0.9.7.4 — Meta (Muse) como servidor de IA:** endereço e link da chave prontos, Muse Spark com leitura de imagens, só os modelos que conversam.
-- ✅ **0.9.7.3 — Bluetooth com o app (em teste)** (#93): a Ponte se conecta ao celular por Bluetooth LE quando o Wi-Fi não alcança; túnel cifrado com o código do QR; Windows e Linux (macOS depois).
-- ✅ **0.9.7.2 — Notificações e ligações do celular na NeuroTab** (#93): widget 📱 Celular com Responder, Dispensar, Copiar e Cérebro; ligações com Atender, Recusar e Encerrar (a voz fica no celular); códigos e senhas escondidos; conteúdo só na sessão do navegador.
-- ✅ **0.9.7.1 — NeuroTab Connect nos dois sentidos** (#93): "📱 Enviar para o celular" no botão direito, área de transferência nos dois sentidos, lembretes e agenda tocando no celular (mesmo com o computador desligado), captura rápida (nota, voz, foto e copiado) com widget na tela inicial e atalho no painel rápido, e o app se atualizando pelo GitHub.
-- ✅ **0.9.7 — Open Finance pelo Meu Pluggy** (#74): os lançamentos dos bancos chegavam pela mesma prévia da importação. Removido na 0.9.7.5 (custo e privacidade).
 - ✅ **0.9.6.3 — Comprovantes nas imagens:** o cérebro percebe quando uma imagem é um comprovante (Pix, transferência, boleto, cartão, cupom fiscal) e pergunta se lança nas Finanças, já com valor, data, de quem e para quem.
+- ✅ **0.9.7 — Open Finance pelo Meu Pluggy** (#74): os lançamentos dos bancos chegavam pela mesma prévia da importação. Removido na 0.9.7.5 (custo e privacidade).
+- ✅ **0.9.7.1 — NeuroTab Connect nos dois sentidos** (#93): "📱 Enviar para o celular" no botão direito, área de transferência nos dois sentidos, lembretes e agenda tocando no celular (mesmo com o computador desligado), captura rápida (nota, voz, foto e copiado) com widget na tela inicial e atalho no painel rápido, e o app se atualizando pelo GitHub.
+- ✅ **0.9.7.2 — Notificações e ligações do celular na NeuroTab** (#93): widget 📱 Celular com Responder, Dispensar, Copiar e Cérebro; ligações com Atender, Recusar e Encerrar (a voz fica no celular); códigos e senhas escondidos; conteúdo só na sessão do navegador.
+- ✅ **0.9.7.3 — Bluetooth com o app (em teste)** (#93): a Ponte se conecta ao celular por Bluetooth LE quando o Wi-Fi não alcança; túnel cifrado com o código do QR; Windows e Linux (macOS depois).
+- ✅ **0.9.7.4 — Meta (Muse) como servidor de IA:** endereço e link da chave prontos, Muse Spark com leitura de imagens, só os modelos que conversam.
+- ✅ **0.9.7.5 — Finanças sem Open Finance:** os lançamentos vêm só da própria pessoa (manual, voz, importação de extratos, comprovantes) e do app no Android; a versão passa a ter uma fonte só (manifest.json).
+- ✅ **0.9.7.6 — Fluxo de dados** (#28): Configurações → Privacidade → Fluxo de dados mostra, recurso por recurso, o que sai do computador, para onde e quando, com o que está ligado agora, filtros, atalho para desligar e relatório para copiar.
 
 ### [v1.0 — Estável e completa](https://github.com/mpjbiologo/NeuroTab/milestone/6) · 1 a 2 atualizações
-- Painel de privacidade, permissões e fluxo de dados (#28). Já começou: as páginas *Permissões e sites* e *Apps externos* (0.7.11.1) são a base; falta o fluxo de dados por recurso (o que sai, para onde e quando).
+- ✅ Painel de privacidade, permissões e fluxo de dados (#28): *Permissões e sites* e *Apps externos* (0.7.11.1) e *Fluxo de dados* (0.9.7.6), com o que sai, para onde e quando, por recurso.
 - Matriz de testes funcionais para Chrome, Edge e Firefox (#13).
 - Revisão geral: textos, acessibilidade, desempenho e documentação.
 
 ### [1.x — Depois da 1.0](https://github.com/mpjbiologo/NeuroTab/milestone/7)
-**NeuroTab Connect, partes 2 e 3 (#93), adiadas:** central de notificações do celular, Bluetooth, ligações, SMS, bateria e encontrar o celular, junto com a publicação do app na Google Play (o guia já está em `docs/store/PLAY.md`). Por enquanto, o app segue pelo link direto do APK.
+**NeuroTab Connect (#93):** a central de notificações, as ligações (0.9.7.2) e o Bluetooth (0.9.7.3, em teste) já saíram. Faltam SMS, bateria e encontrar o celular, junto com a publicação do app na Google Play (o guia já está em `docs/store/PLAY.md`). Por enquanto, o app segue pelo link direto do APK.
 
 Cadernos de pesquisa nativos, sem servidor próprio (#10, no lugar do adaptador do Open Notebook), Modo Investigação (#23), mapa de conhecimento (#22), automações visuais (#24), espaços de trabalho (#25), diálogo entre dois modelos de IA (#21), linha do tempo e métricas (#30, #31), widgets de terceiros (#32), versão desktop (#33), perfis independentes para computadores compartilhados (#47), modo múltiplos monitores com um perfil por monitor (#65, junto com #25 e #47, que pedem a mesma base de "configurações por contexto"), canais compartilhados com outras pessoas (#81), central de entretenimento por voz (#48) navegador para Android baseado em Chromium com atualizações pelo GitHub (#42) e Saúde da mulher com Modo feminino (#73, formato ainda em estudo).
 

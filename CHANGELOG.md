@@ -1,12 +1,26 @@
 # Changelog
 
+## v0.9.7.6
+**Fluxo de dados: o que sai do seu computador, para onde e quando.**
+
+- 🔒 Página nova em Configurações → Privacidade → **Fluxo de dados** (#28):
+  - cada recurso que fala com a internet ou com a rede de casa (IA, voz, celular, conta Google, sincronização, clima, cotações, mapas, mídia…) num cartão com **Para onde**, **O que sai** e **Quando**
+  - o estado de agora, lido do seu navegador: ligado ou desligado, e quais servidores de IA estão cadastrados (internet ou casa)
+  - filtros: Internet, Rede de casa, Só este computador e Desligados
+  - **Remover o acesso** direto no cartão e **Configurar** para ir à página do recurso
+  - a lista do que **fica só neste computador** (cérebro, Finanças, área de transferência, imagens, Modo Estudante, chaves)
+  - **📋 Copiar o relatório**, em texto, para guardar ou mostrar a alguém
+- 🌐 **Traduções que não apareciam:** cerca de 1.660 textos em inglês e espanhol, de várias versões recentes (Celular, Finanças, Meta, Bluetooth e outros), estavam num lugar do dicionário que só traduz textos com formatação. Agora aparecem traduzidos, e um teste impede que isso volte a acontecer
+- 🧪 Um teste garante que toda permissão nova da extensão venha com a sua explicação no fluxo de dados
+- 📝 Ajustes nos documentos: o ROADMAP volta à ordem das versões e não diz mais que o Bluetooth e as ligações estão adiados; o CHANGELOG da 0.9.7.5 diz quando os dados antigos do Open Finance somem (ao abrir as Finanças)
+
 ## v0.9.7.5
 **O Open Finance sai das Finanças. Os lançamentos chegam agora só de duas formas: você mesmo ou o app no Android.**
 
 - 🏦 A aba **Bancos (Open Finance pelo Meu Pluggy)** foi removida. O plano gratuito da Pluggy é limitado e o serviço depende de mandar os seus dados bancários a uma empresa de fora
 - ✍️ Continuam: lançamento manual (também por voz e captura), importação de extratos e faturas (OFX, CSV e PDF, lidos só no navegador), comprovantes nas imagens e o **NeuroTab Connect**, que lança sozinho os gastos e recebimentos das notificações dos bancos no celular
 - 🧹 Ao atualizar:
-  - o Client ID, o Client Secret e os IDs dos bancos que estavam no cofre são apagados na próxima vez que as Finanças salvarem
+  - o Client ID, o Client Secret e os IDs dos bancos que estavam no cofre são apagados na primeira vez que você abrir as Finanças (com o cofre desbloqueado)
   - a permissão para `api.pluggy.ai` sai da extensão
   - os lançamentos que já tinham vindo do Open Finance ficam onde estão
 - 🔢 A versão passa a ter uma fonte só, o `manifest.json`. O `package.json` não guarda mais versão própria (estava parado na 0.7.6) e um teste confere se o site e o CHANGELOG mostram a mesma versão do manifest
