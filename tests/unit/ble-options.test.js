@@ -53,3 +53,16 @@ test('cmpVersion compara as 4 partes (0.9.7.5 < 0.9.7.6)', async () => {
   assert.equal(cmpVersion('v1.0', '1.0.0'), 0);
   assert.equal(cmpVersion('0.9.8', '0.9.7.9'), 1);
 });
+
+test('0.9.7.8: passos do meio e o último erro da Ponte', () => {
+  const st = (ble) => ({ status: 'on', version: '0.9.7.8', ble });
+  let d = bleDiagnosis({ share: share(), state: st({ status: 'discover', name: '', error: 'achei o celular, mas não conectou (timeout)' }), os: 'win' });
+  assert.match(d.status.text, /Lendo o serviço/);
+  assert.match(d.lastError, /não conectou/);
+  assert.equal(step(d, 'adapter').ok, true);
+  d = bleDiagnosis({ share: share(), state: st({ status: 'scan', error: 'este celular usa outro código do QR: escaneie o QR da NeuroTab de novo no app' }), os: 'win' });
+  assert.equal(step(d, 'app').ok, false);
+  d = bleDiagnosis({ share: share(), state: st({ status: 'on', name: 'Moto', error: '' }), os: 'win' });
+  assert.equal(d.lastError, '');
+  assert.match(bleDiagnosis({ share: share(), state: st({ status: 'connect' }), os: 'win' }).status.text, /Conectando/);
+});

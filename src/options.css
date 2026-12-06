@@ -576,6 +576,8 @@ dialog.gi-dlg input[type=search] { padding: 8px 10px; border-radius: 8px; border
 
 /* Bluetooth com o app (0.9.7.7) */
 .ble-status { font-size: var(--fs-md, 1rem); margin: 10px 0; }
+.ble-err { margin: -4px 0 10px; color: var(--text-2); font-size: var(--fs-sm); }
+.ble-err span { font-weight: 600; }
 .ble-steps { list-style: none; padding-left: 0; margin: 4px 0 12px; line-height: 1.9; }
 .ble-steps .btn { margin-left: 8px; text-decoration: none; }
 .ble-how ul { margin: 6px 0; line-height: 1.6; }

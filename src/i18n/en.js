@@ -3656,6 +3656,13 @@ export default {
     "o Bluetooth da Ponte ainda não funciona neste sistema; use o Wi-Fi": "the Bridge's Bluetooth doesn't work on this system yet; use Wi-Fi",
     "Bluetooth com o app (em teste): quando o Wi-Fi não alcança, o computador e o app conversam pelo Bluetooth.": "Bluetooth with the app (in testing): when Wi-Fi can't reach, the computer and the app talk over Bluetooth.",
     "Configurar o Bluetooth": "Set up Bluetooth",
+    // Bluetooth 0.9.7.8
+    "Conectando ao celular…": "Connecting to the phone…",
+    "Lendo o serviço da NeuroTab no celular…": "Reading the NeuroTab service on the phone…",
+    "Ligando os avisos do celular…": "Turning on the phone's notifications…",
+    "Última tentativa:": "Last attempt:",
+    "a ligação com o celular caiu": "the link with the phone dropped",
+    "este celular usa outro código do QR: escaneie o QR da NeuroTab de novo no app": "this phone uses another QR code: scan the NeuroTab QR again in the app",
   },
   html: {
     "Uma tela limpa: data, relógio grande, a barra do dia, a pesquisa e os atalhos. Widgets e barras ficam escondidos (nada se perde: desligue para voltar como estava). Atalho na nova aba: <kbd>Alt+Z</kbd>.": "A clean screen: date, big clock, day bar, search and shortcuts. Widgets and bars are hidden (nothing is lost: turn it off to go back). Shortcut on the new tab: <kbd>Alt+Z</kbd>.",
@@ -3750,6 +3757,12 @@ export default {
   },
   // Textos com partes variáveis: {0}, {1}… (a ordem pode mudar na tradução)
   patterns: [
+    ["nenhum celular com a NeuroTab por perto (vi {0} aparelho(s) Bluetooth)", "no phone with NeuroTab nearby (saw {0} Bluetooth device(s))"],
+    ["achei o celular, mas não conectou ({0})", "found the phone, but it didn't connect ({0})"],
+    ["conectou, mas o Bluetooth do computador não respondeu ao ler o serviço do celular ({0})", "connected, but the computer's Bluetooth didn't respond while reading the phone's service ({0})"],
+    ["conectou, mas não leu o serviço da NeuroTab no celular ({0})", "connected, but couldn't read the NeuroTab service on the phone ({0})"],
+    ["conectou, mas não ligou os avisos do celular ({0})", "connected, but couldn't turn on the phone's notifications ({0})"],
+    ["Bluetooth desligado ou ausente neste computador ({0})", "Bluetooth is off or missing on this computer ({0})"],
     ["NeuroTab Ponte instalada (versão {0})", "NeuroTab Bridge installed (version {0})"],
     ["Esta versão da Ponte não tem Bluetooth: atualize para a {0} ou mais nova em Sistema → Apps externos.", "This Bridge version has no Bluetooth: update to {0} or newer in System → External apps."],
     ["Ligado ao celular {0}", "Connected to phone {0}"],

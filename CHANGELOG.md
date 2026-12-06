@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.9.7.8
+**Bluetooth: diagnóstico passo a passo e consertos na ligação.** Atualize a extensão, a Ponte e o app no celular.
+
+- 🔍 **A página Celular → Bluetooth mostra em que passo a ligação está:**
+  - procurando
+  - conectando ao celular
+  - lendo o serviço da NeuroTab
+  - ligando os avisos
+  - ligado
+
+  Quando algo falha, aparece a **última tentativa** com o motivo em português (por exemplo: "conectou, mas não leu o serviço da NeuroTab no celular")
+- 🖥️ **Ponte:**
+  - nenhum passo espera mais para sempre: cada um tem 20 segundos e, se passar, a Ponte desconecta e tenta de novo
+  - lê o serviço do celular até 3 vezes (o Windows às vezes erra a primeira)
+  - avisa quando o celular usa outro código do QR e quantos aparelhos Bluetooth viu quando não acha a NeuroTab
+- 📱 **App NeuroTab Connect:**
+  - volta a anunciar depois que uma ligação cai ou falha (antes, o celular "sumia" depois da primeira tentativa)
+  - um computador que conecta e não termina em 20 segundos não trava mais o app em "Conectando…"
+  - só começa a anunciar depois que o Android registra o serviço
+  - mostra o motivo das falhas com palavras, e a linha do Bluetooth atualiza sozinha
+  - botão **Testar pelo Bluetooth agora**, que manda um sinal ao computador pelo Bluetooth mesmo com o Wi-Fi funcionando
+
 ## v0.9.7.7
 **Bluetooth com o app: agora com página própria e diagnóstico.**
 

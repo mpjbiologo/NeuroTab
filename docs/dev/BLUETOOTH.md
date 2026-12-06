@@ -6,9 +6,13 @@ navegador, então a conexão também fica.
 
 **Onde se liga (0.9.7.7):** *Configurações → Celular → Bluetooth* (`src/options-ble.js`). A chave grava
 `nt_clipboard_cfg.share.lan.ble`; a extensão reabre a Ponte com `hello.ble=true` e a Ponte conta o estado em mensagens
-`{type:"ble", message:"scan|on|off", name}`, guardadas em `nt_clipshare_state.lan.ble` (zeradas ao desligar, ao reabrir
+`{type:"ble", message:"scan|connect|discover|notify|on|off", name, error}` (0.9.7.8: passos do meio, último erro em português e prazo de 20 s por passo), guardadas em `nt_clipshare_state.lan.ble` (zeradas ao desligar, ao reabrir
 e quando a Ponte fecha). `bleDiagnosis()` monta a lista "Para funcionar" a partir disso, da versão da Ponte
 (mínimo 0.9.7.3) e do sistema (`runtime.getPlatformInfo`).
+
+**App (0.9.7.8):** anuncia só depois do `onServiceAdded`, volta a anunciar a cada desconexão (o Android para o
+anúncio quando alguém conecta) e, se um computador conectar e não pedir os avisos em 20 s, anuncia de novo.
+O `device` da Ponte é quem escreve no CCCD (outros aparelhos conectados ao celular, como um relógio, não confundem).
 
 **Papéis:** o celular é o periférico (anuncia o serviço; servidor GATT no `NotificationListenerService`, que o Android
 mantém de pé); a Ponte é a central (procura, conecta, assina as notificações). Biblioteca: `tinygo.org/x/bluetooth`
