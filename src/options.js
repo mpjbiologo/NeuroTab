@@ -2,6 +2,7 @@
 import { setupAccounts } from './options-accounts.js';
 import { setupNav } from './options-nav.js';
 import { setupPrivacy } from './options-privacy.js';
+import { setupBle } from './options-ble.js';
 import {
   DATA_KEY, DEFAULT_SETTINGS, mergeSettings,
   loadData, saveData, loadBg, saveBg, parseBackup, toBackup, collectSecrets, applySecrets, uid,
@@ -84,6 +85,7 @@ async function init() {
   setupMediaSave({ data: () => data, toast });
   setupPhone({ toast });
   setupConnect();
+  setupBle();
   setupTrash({ data: () => data, save: (d) => saveData(d), toast });
   linksManager = setupLinksManager({ data: () => data, save: (d) => saveData(d), toast });
   setupGroupIcons({ data: () => data, save: (d) => saveData(d), toast });

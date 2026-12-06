@@ -6,7 +6,7 @@ const API = 'https://api.github.com/repos/mpjbiologo/NeuroTab/releases/latest';
 export function cmpVersion(a, b) {
   const pa = String(a).replace(/^v/, '').split('.').map(Number);
   const pb = String(b).replace(/^v/, '').split('.').map(Number);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < Math.max(pa.length, pb.length, 3); i++) {
     const d = (pa[i] || 0) - (pb[i] || 0);
     if (d) return Math.sign(d);
   }

@@ -85,6 +85,7 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.7.4 — Meta (Muse) como servidor de IA:** endereço e link da chave prontos, Muse Spark com leitura de imagens, só os modelos que conversam.
 - ✅ **0.9.7.5 — Finanças sem Open Finance:** os lançamentos vêm só da própria pessoa (manual, voz, importação de extratos, comprovantes) e do app no Android; a versão passa a ter uma fonte só (manifest.json).
 - ✅ **0.9.7.6 — Fluxo de dados** (#28): Configurações → Privacidade → Fluxo de dados mostra, recurso por recurso, o que sai do computador, para onde e quando, com o que está ligado agora, filtros, atalho para desligar e relatório para copiar.
+- ✅ **0.9.7.7 — Bluetooth com página própria:** Celular → Bluetooth, com a chave, o estado ao vivo e a lista do que falta para funcionar (ligação, Ponte, sistema, adaptador, app). Conserta o aviso de versão nova com versões de 4 números.
 
 ### [v1.0 — Estável e completa](https://github.com/mpjbiologo/NeuroTab/milestone/6) · 1 a 2 atualizações
 - ✅ Painel de privacidade, permissões e fluxo de dados (#28): *Permissões e sites* e *Apps externos* (0.7.11.1) e *Fluxo de dados* (0.9.7.6), com o que sai, para onde e quando, por recurso.

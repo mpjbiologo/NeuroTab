@@ -8,8 +8,6 @@ import { loadData, saveData } from './lib/store.js';
 import { loadFinance } from './lib/finance/store.js';
 import { BANKS } from './lib/finance/bank-notif.js';
 import { CONNECT_LOG } from './lib/connect-run.js';
-import { SHARE_STATE_KEY } from './lib/clipboard-share.js';
-import { CLIP_CFG_KEY } from './lib/clipboard.js';
 
 export const APK_URL = 'https://github.com/mpjbiologo/NeuroTab/releases/latest/download/neurotab-connect.apk';
 const COMMON = ['nubank', 'itau', 'bradesco', 'bb', 'caixa', 'santander', 'inter', 'c6', 'mercadopago', 'picpay'];
@@ -96,19 +94,9 @@ async function paint() {
       h('li', {}, `🔄 ${t('O app avisa quando sai uma versão nova e se atualiza com um toque.')}`)),
     h('label', { class: 'chk' }, autoCopy, ` 📋 ${t('Colar direto: o que eu mandar do celular para a área de transferência entra também na área de transferência deste computador (pede a permissão de escrever nela)')}`));
 
-  // Bluetooth LE com o app (em teste): a Ponte se conecta ao celular quando o Wi-Fi não alcança
-  const clipCfg = (await chrome.storage.local.get(CLIP_CFG_KEY))[CLIP_CFG_KEY] || {};
-  const bleState = ((await chrome.storage.local.get(SHARE_STATE_KEY))[SHARE_STATE_KEY] || {}).lan?.ble;
-  const bleSay = { on: `🟢 ${t('ligado ao celular')} ${bleState?.name || ''}`.trim(), scan: `🔎 ${t('procurando o celular…')}`, off: `⚪ ${bleState?.name || t('desligado')}` };
-  const ble = h('input', { type: 'checkbox', id: 'phoneBle', checked: !!clipCfg.share?.lan?.ble, onchange: async (e) => {
-    const c = (await chrome.storage.local.get(CLIP_CFG_KEY))[CLIP_CFG_KEY] || {};
-    c.share = { ...c.share, lan: { ...c.share?.lan, ble: e.target.checked } };
-    await chrome.storage.local.set({ [CLIP_CFG_KEY]: c }); // a Ponte reabre com o Bluetooth
-  } });
-  const bleBox = h('div', { class: 'connect-ble' },
-    h('label', { class: 'chk' }, ble, ` 📶 ${t('Bluetooth com o app (em teste): quando o celular não alcança o computador pelo Wi-Fi, as mensagens, as notificações e os comandos vão pelo Bluetooth. Fotos e arquivos esperam o Wi-Fi. Por enquanto, no Windows e no Linux.')}`),
-    clipCfg.share?.lan?.ble ? h('small', { class: 'muted', id: 'phoneBleState' }, bleState ? bleSay[bleState.status] || bleState.status : t('Abrindo a Ponte…')) : null,
-    clipCfg.share?.lan?.ble ? h('small', { class: 'muted' }, ` · ${t('No app, ligue Bluetooth (em teste) no cartão Computador.')}`) : null);
+  // Bluetooth (0.9.7.7): página própria em Celular → Bluetooth
+  const bleBox = h('p', { class: 'connect-ble' }, `📶 ${t('Bluetooth com o app (em teste): quando o Wi-Fi não alcança, o computador e o app conversam pelo Bluetooth.')} `,
+    h('a', { class: 'btn sm', href: '#celular-bluetooth' }, t('Configurar o Bluetooth')));
 
   box.replaceChildren(download, both, bleBox,
     h('h3', {}, t('Para onde vai cada banco')),
