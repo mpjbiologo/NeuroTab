@@ -4,6 +4,12 @@
 no service worker; a conexão cairia sempre que a NeuroTab fechasse, e o Firefox não tem a API. A Ponte fica de pé com o
 navegador, então a conexão também fica.
 
+**Onde se liga (0.9.7.7):** *Configurações → Celular → Bluetooth* (`src/options-ble.js`). A chave grava
+`nt_clipboard_cfg.share.lan.ble`; a extensão reabre a Ponte com `hello.ble=true` e a Ponte conta o estado em mensagens
+`{type:"ble", message:"scan|on|off", name}`, guardadas em `nt_clipshare_state.lan.ble` (zeradas ao desligar, ao reabrir
+e quando a Ponte fecha). `bleDiagnosis()` monta a lista "Para funcionar" a partir disso, da versão da Ponte
+(mínimo 0.9.7.3) e do sistema (`runtime.getPlatformInfo`).
+
 **Papéis:** o celular é o periférico (anuncia o serviço; servidor GATT no `NotificationListenerService`, que o Android
 mantém de pé); a Ponte é a central (procura, conecta, assina as notificações). Biblioteca: `tinygo.org/x/bluetooth`
 v0.17.0, sem cgo no Windows (WinRT) e no Linux (BlueZ). **macOS ainda não** (a biblioteca precisa de cgo lá): `ble_none.go`.

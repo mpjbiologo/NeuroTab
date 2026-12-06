@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.9.7.7
+**Bluetooth com o app: agora com página própria e diagnóstico.**
+
+- 📶 Nova página **Configurações → Celular → Bluetooth**:
+  - a chave **Usar o Bluetooth do computador com o app** (antes escondida no meio da página do App Android)
+  - o estado ao vivo: desligado, procurando o celular, ligado ao celular, ou o motivo de não funcionar
+  - **Para funcionar**: uma lista conferida na hora, com ✅ e ❌:
+    - ligação com o celular ligada
+    - NeuroTab Ponte instalada e numa versão com Bluetooth
+    - sistema compatível (Windows ou Linux)
+    - Bluetooth do computador ligado
+    - app com o Bluetooth ligado
+  - cada item que falta tem um botão para a página onde se resolve
+  - **Como funciona e segurança**: cifrado com o código do QR, sem parear no Windows, alcance de uns 10 metros, fotos e arquivos só pelo Wi-Fi
+- 🧹 O estado do Bluetooth não fica mais "preso" depois de desligar ou de a Ponte fechar
+- 🔔 **Aviso de versão nova consertado:** ele só comparava os 3 primeiros números da versão, então da 0.9.7.1 em diante não avisava das versões novas de 4 números (quem instala pelo GitHub)
+
 ## v0.9.7.6
 **Fluxo de dados: o que sai do seu computador, para onde e quando.**
 
