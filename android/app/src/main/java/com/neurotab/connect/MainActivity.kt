@@ -139,6 +139,7 @@ data class Home(
     val canAnswer: Boolean = false,
     val bleOn: Boolean = false,
     val ble: String = "off",
+    val bleErr: String = "",
 )
 
 sealed interface Dlg {
@@ -230,7 +231,7 @@ class MainActivity : ComponentActivity() {
             notifOk = Notifs.allowed(this), notifyPush = p.notifyPush, alarms = Alarms.saved(this).count { it.at > System.currentTimeMillis() },
             ponteAlerts = p.ponteAlerts, lastFetch = p.lastFetch,
             notifOn = p.notifOn, notifApps = p.notifApps?.size, callsOn = p.callsOn, canAnswer = Mirror.canAnswer(this),
-            bleOn = p.bleOn, ble = if (!Ble.permitted(this)) "perm" else Ble.status,
+            bleOn = p.bleOn, ble = if (!Ble.permitted(this)) "perm" else Ble.status, bleErr = Ble.lastError,
         )
     }
 
@@ -298,6 +299,20 @@ class MainActivity : ComponentActivity() {
         if (on && !listenerOn()) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         if (on && p.callsOn && !Mirror.canAnswer(this)) askCalls.launch(Manifest.permission.ANSWER_PHONE_CALLS)
         refresh()
+    }
+
+    /** 0.9.7.8: manda um "ping" pelo Bluetooth mesmo com o Wi-Fi bom, para saber se o caminho funciona. */
+    private fun bleTest() {
+        refresh(busy = true)
+        Thread {
+            val msg = try {
+                val r = Ble.request("GET", "/api/ping", mapOf("X-NT-Token" to p.token, "X-NT-Session" to p.session), null, 15_000)
+                if (r.code in 200..299) "Bluetooth funcionando: o computador respondeu ✓" else "O computador respondeu pelo Bluetooth, mas com erro ${r.code}"
+            } catch (e: Exception) {
+                "Bluetooth sem resposta: ${e.message ?: "erro"}"
+            }
+            runOnUiThread { message = msg; refresh() }
+        }.start()
     }
 
     /** Bluetooth (em teste): caminho quando o Wi-Fi não alcança o computador. */
@@ -485,16 +500,24 @@ class MainActivity : ComponentActivity() {
                     !home.bleOn -> "Para quando o Wi-Fi não alcança o computador"
                     home.ble == "perm" -> "Falta permitir o Bluetooth"
                     home.ble == "on" -> "Ligado ao computador pelo Bluetooth"
-                    home.ble == "connected" -> "Conectando…"
+                    home.ble == "connected" -> "O computador conectou, terminando a ligação…"
                     home.ble == "bt-off" -> "Ligue o Bluetooth do celular"
                     home.ble == "no-adv" -> "Este celular não consegue anunciar pelo Bluetooth"
-                    home.ble.startsWith("error") -> "Não deu para anunciar (${home.ble})"
+                    home.ble.startsWith("error") -> home.bleErr.ifEmpty { "Não deu para anunciar (${home.ble})" }
                     !home.listener -> "Precisa da leitura das notificações ligada (mantém o app de pé)"
+                    home.bleErr.isNotEmpty() -> "Esperando o computador · ${home.bleErr}"
                     else -> "Esperando o computador (ligue o Bluetooth na NeuroTab)"
                 },
                 onClick = null,
                 action = { Switch(checked = home.bleOn, onCheckedChange = { setBleOn(it) }) },
             )
+            if (home.bleOn && home.ble == "on") {
+                TextButton(onClick = { bleTest() }, enabled = !home.busy, modifier = Modifier.fillMaxWidth()) { Text("Testar pelo Bluetooth agora") }
+            }
+            // o estado do Bluetooth muda sozinho: atualiza a cada 2 s enquanto ele estiver ligado
+            LaunchedEffect(home.bleOn) {
+                while (home.bleOn) { kotlinx.coroutines.delay(2_000); if (!home.busy) refresh() }
+            }
         } else {
             Muted("No computador, abra a NeuroTab em Configurações → Celular, ligue a página do celular e aponte a câmera para o QR.")
             Spacer(Modifier.height(16.dp))

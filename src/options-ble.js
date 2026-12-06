@@ -38,7 +38,7 @@ export function bleDiagnosis({ share, state = {}, os = '' }) {
       hint: b?.status === 'off' && b.name ? b.name : '',
     },
     {
-      id: 'app', ok: b?.status === 'on' ? true : null,
+      id: 'app', ok: b?.status === 'on' ? true : /outro código/.test(b?.error || '') ? false : null,
       text: 'App no celular com o Bluetooth ligado',
       hint: b?.status === 'on' ? '' : 'No app NeuroTab Connect, cartão Computador → ligue "Bluetooth (em teste)". O celular precisa estar a uns 10 metros.',
     },
@@ -52,8 +52,13 @@ export function bleDiagnosis({ share, state = {}, os = '' }) {
   else if (!b) status = { icon: '⏳', text: 'Ligando o Bluetooth…' };
   else if (b.status === 'on') status = { icon: '🟢', text: `Ligado ao celular ${b.name || ''}`.trim() };
   else if (b.status === 'scan') status = { icon: '🔎', text: 'Procurando o celular…' };
+  else if (b.status === 'connect') status = { icon: '🔗', text: 'Conectando ao celular…' };
+  else if (b.status === 'discover') status = { icon: '📖', text: 'Lendo o serviço da NeuroTab no celular…' };
+  else if (b.status === 'notify') status = { icon: '🔔', text: 'Ligando os avisos do celular…' };
   else status = { icon: '🔴', text: b.name || 'Bluetooth indisponível' };
-  return { steps, status };
+  // 0.9.7.8: o último erro da Ponte, em português, enquanto não liga
+  const lastError = lan.ble && b?.status !== 'on' && b?.status !== 'off' ? (b?.error || '') : '';
+  return { steps, status, lastError };
 }
 
 const $ = (s) => document.querySelector(s);
@@ -64,7 +69,7 @@ async function paint() {
   if (!box) return;
   const share = shareConfig(await clipConfig());
   const state = ((await chrome.storage.local.get(SHARE_STATE_KEY))[SHARE_STATE_KEY] || {}).lan || {};
-  const { steps, status } = bleDiagnosis({ share, state, os });
+  const { steps, status, lastError } = bleDiagnosis({ share, state, os });
   const sw = h('input', {
     type: 'checkbox', id: 'bleOn', checked: !!share.lan.ble,
     onchange: async (e) => {
@@ -80,6 +85,7 @@ async function paint() {
         h('small', {}, t('Quando o celular não alcança o computador pelo Wi-Fi, as mensagens, as notificações e os comandos vão pelo Bluetooth. Fotos e arquivos esperam o Wi-Fi.'))),
       h('label', { class: 'sw' }, sw, h('span', {}))),
     h('p', { class: 'ble-status', id: 'bleStatus', role: 'status' }, `${status.icon} `, h('b', {}, status.text)),
+    lastError ? h('p', { class: 'ble-err', id: 'bleErr' }, h('span', {}, t('Última tentativa:')), ' ', lastError) : null,
     share.lan.ble ? h('h3', { class: 'sub' }, t('Para funcionar')) : null,
     share.lan.ble ? h('ul', { class: 'ble-steps' }, ...steps.map((s) => h('li', { 'data-step': s.id, 'data-ok': String(s.ok) },
       `${mark(s.ok)} `, h('span', {}, s.text),

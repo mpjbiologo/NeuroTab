@@ -1007,7 +1007,7 @@ async function syncPonte() {
       await mirrorLanMedia();
     }
     if (m?.type === 'phone') { onPhone(m.payload); return; } // notificações e ligações do celular (0.9.7.2)
-    if (m?.type === 'ble') { await patchState('lan', { ble: { status: String(m.message || ''), name: String(m.name || '').slice(0, 60), at: Date.now() } }); return; }
+    if (m?.type === 'ble') { await patchState('lan', { ble: { status: String(m.message || ''), name: String(m.name || '').slice(0, 60), error: String(m.error || '').slice(0, 300), at: Date.now() } }); return; }
     if (m?.type === 'ask') { // NeuroTab Connect (0.9.6): a Ponte espera a resposta (ex.: gastos lançados)
       const payload = await answerAsk(m.payload).catch((e) => ({ done: [], error: String(e.message || e) }));
       try { ponte?.postMessage({ type: 'answer', id: m.id, payload }); } catch { /* Ponte fechou */ }

@@ -113,7 +113,9 @@ func runNative(in *os.File, out *os.File) error {
 	}
 	_ = w.send(Msg{Type: "ready", URLs: urls, Addrs: addrs, Port: real, Version: version, Auth: hub.auth != nil})
 	if first.BLE { // Bluetooth LE com o app (em teste): conta à extensão como está
-		startBLE(hub, func(status, detail string) { _ = w.send(Msg{Type: "ble", Message: status, Name: detail}) })
+		startBLE(hub, func(status, detail, errText string) {
+			_ = w.send(Msg{Type: "ble", Message: status, Name: detail, Error: errText})
+		})
 	}
 	for {
 		m, err := readMsg(r)

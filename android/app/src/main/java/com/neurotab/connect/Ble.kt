@@ -17,6 +17,8 @@ import android.bluetooth.le.AdvertiseSettings
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.ParcelUuid
 import android.util.Base64
 import org.json.JSONObject
@@ -42,6 +44,15 @@ object Ble {
     @Volatile private var mtu = 23
     @Volatile private var key: ByteArray = ByteArray(0)
     @Volatile var status = "off"; private set
+    /** O último problema, em português (0.9.7.8): aparece no app abaixo do estado. */
+    @Volatile var lastError = ""; private set
+    @Volatile private var app: Context? = null
+    private val connected = ConcurrentHashMap.newKeySet<String>()
+    private val main = Handler(Looper.getMainLooper())
+    private val advSettings = AdvertiseSettings.Builder()
+        .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_BALANCED)
+        .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM)
+        .setConnectable(true).setTimeout(0).build()
     private var toPc: BluetoothGattCharacteristic? = null
     private val asm = BleProto.Assembler()
     private val ids = AtomicInteger(1)
@@ -56,7 +67,33 @@ object Ble {
     fun ready() = device != null && subscribed && server != null
 
     private val advCb = object : AdvertiseCallback() {
-        override fun onStartFailure(errorCode: Int) { status = "error:$errorCode" }
+        override fun onStartSuccess(settingsInEffect: AdvertiseSettings?) { if (status.startsWith("error")) status = "waiting" }
+        override fun onStartFailure(errorCode: Int) {
+            if (errorCode == ADVERTISE_FAILED_ALREADY_STARTED) return // já estava anunciando: tudo certo
+            status = "error:$errorCode"
+            lastError = advError(errorCode)
+        }
+    }
+
+    /** Códigos do AdvertiseCallback em palavras. */
+    fun advError(code: Int): String = when (code) {
+        AdvertiseCallback.ADVERTISE_FAILED_DATA_TOO_LARGE -> "O anúncio ficou grande demais para este celular"
+        AdvertiseCallback.ADVERTISE_FAILED_TOO_MANY_ADVERTISERS -> "Outros apps estão usando todos os anúncios Bluetooth do celular"
+        AdvertiseCallback.ADVERTISE_FAILED_INTERNAL_ERROR -> "O Bluetooth do celular recusou o anúncio (erro interno): desligue e ligue o Bluetooth"
+        AdvertiseCallback.ADVERTISE_FAILED_FEATURE_UNSUPPORTED -> "Este celular não consegue anunciar pelo Bluetooth"
+        else -> "Não deu para anunciar (erro $code)"
+    }
+
+    /** Anuncia de novo (o Android para o anúncio quando um computador conecta, e não volta sozinho). */
+    private fun advertise() {
+        val c = app ?: return
+        if (server == null) return
+        val adv = c.getSystemService(BluetoothManager::class.java)?.adapter?.bluetoothLeAdvertiser ?: run { status = "no-adv"; return }
+        // só o serviço no anúncio: o nome do celular não vai para o ar
+        val data = AdvertiseData.Builder().setIncludeDeviceName(false).addServiceUuid(ParcelUuid(BleProto.SERVICE)).build()
+        try { adv.stopAdvertising(advCb) } catch (_: Exception) { }
+        advertised = true
+        try { adv.startAdvertising(advSettings, data, advCb) } catch (e: Exception) { status = "error"; lastError = "Não deu para anunciar: ${e.message ?: e.javaClass.simpleName}" }
     }
 
     /** Liga (anúncio + servidor GATT). Chamado pelo serviço de notificações e pela tela. */
@@ -67,9 +104,10 @@ object Ble {
         val bm = ctx.getSystemService(BluetoothManager::class.java) ?: return
         val adapter = bm.adapter ?: run { status = "off"; return }
         if (!adapter.isEnabled) { status = "bt-off"; return }
-        val adv = adapter.bluetoothLeAdvertiser ?: run { status = "no-adv"; return }
+        if (adapter.bluetoothLeAdvertiser == null) { status = "no-adv"; return }
         key = BleProto.key(p.token)
         val app = ctx.applicationContext
+        this.app = app
         val s = bm.openGattServer(app, callback(app)) ?: return
         val svc = BluetoothGattService(BleProto.SERVICE, BluetoothGattService.SERVICE_TYPE_PRIMARY)
         val pc = BluetoothGattCharacteristic(BleProto.TO_PC, BluetoothGattCharacteristic.PROPERTY_NOTIFY, BluetoothGattCharacteristic.PERMISSION_READ)
@@ -84,13 +122,9 @@ object Ble {
         s.addService(svc)
         toPc = pc
         server = s
-        val settings = AdvertiseSettings.Builder()
-            .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_BALANCED)
-            .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM)
-            .setConnectable(true).setTimeout(0).build()
-        // só o serviço no anúncio: o nome do celular não vai para o ar
-        val data = AdvertiseData.Builder().setIncludeDeviceName(false).addServiceUuid(ParcelUuid(BleProto.SERVICE)).build()
-        try { adv.startAdvertising(settings, data, advCb); status = "waiting" } catch (_: Exception) { status = "error" }
+        status = "waiting"
+        // anuncia só depois que o Android registrou o serviço (onServiceAdded); se o aviso não vier, anuncia mesmo assim
+        main.postDelayed({ if (server === s && !advertised) advertise() }, 2_000)
         startKeepalive(app)
     }
 
@@ -98,21 +132,52 @@ object Ble {
     fun stop(ctx: Context) {
         try { ctx.getSystemService(BluetoothManager::class.java)?.adapter?.bluetoothLeAdvertiser?.stopAdvertising(advCb) } catch (_: Exception) { }
         try { server?.close() } catch (_: Exception) { }
-        server = null; device = null; subscribed = false; status = "off"
+        server = null; device = null; subscribed = false; status = "off"; connected.clear(); lastError = ""; advertised = false
+        main.removeCallbacksAndMessages(null)
         keepalive?.interrupt(); keepalive = null
         waiting.values.forEach { it.offer(ByteArray(0)) }
     }
 
+    @Volatile private var advertised = false
+
     private fun callback(ctx: Context) = object : BluetoothGattServerCallback() {
+        override fun onServiceAdded(st: Int, service: BluetoothGattService?) {
+            if (st == BluetoothGatt.GATT_SUCCESS) advertise()
+            else { status = "error"; lastError = "O Android não registrou o serviço Bluetooth da NeuroTab (erro $st)" }
+        }
+
         override fun onConnectionStateChange(d: BluetoothDevice, st: Int, newState: Int) {
-            if (newState == BluetoothProfile.STATE_CONNECTED) { device = d; status = "connected" }
-            else if (d == device) { device = null; subscribed = false; mtu = 23; status = "waiting"; waiting.values.forEach { it.offer(ByteArray(0)) } }
+            if (newState == BluetoothProfile.STATE_CONNECTED) {
+                connected.add(d.address)
+                if (!subscribed) status = "connected"
+                // 0.9.7.8: um computador que conecta e não termina em 20 s não pode travar o app em "Conectando…"
+                main.postDelayed({
+                    if (server != null && !(subscribed && device == d) && connected.contains(d.address)) {
+                        lastError = "Um computador conectou, mas não terminou a ligação em 20 s. O app voltou a anunciar."
+                        if (!subscribed) status = "waiting"
+                        advertise()
+                    }
+                }, 20_000)
+            } else {
+                connected.remove(d.address)
+                if (d == device) {
+                    device = null; subscribed = false; mtu = 23
+                    lastError = "A ligação com o computador caiu. O app voltou a anunciar."
+                    waiting.values.forEach { it.offer(ByteArray(0)) }
+                }
+                if (!subscribed) status = "waiting"
+                advertise() // o Android não volta a anunciar sozinho
+            }
         }
 
         override fun onMtuChanged(d: BluetoothDevice, m: Int) { mtu = m }
 
         override fun onDescriptorWriteRequest(d: BluetoothDevice, reqId: Int, desc: BluetoothGattDescriptor, prepared: Boolean, needs: Boolean, offset: Int, value: ByteArray?) {
-            if (desc.uuid == CCCD) { subscribed = value?.firstOrNull()?.toInt() == 1; if (subscribed) status = "on" }
+            if (desc.uuid == CCCD) {
+                val on = value?.firstOrNull()?.toInt() == 1
+                if (on) { device = d; subscribed = true; status = "on"; lastError = "" } // quem pede os avisos é a Ponte
+                else if (d == device) { subscribed = false; status = "waiting" }
+            }
             if (needs) server?.sendResponse(d, reqId, BluetoothGatt.GATT_SUCCESS, 0, null)
         }
 
