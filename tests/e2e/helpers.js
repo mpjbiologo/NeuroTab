@@ -129,7 +129,7 @@ export function fakeMicWav(pattern = [[1.2, 0.4], [2.5, 0]], rate = 16000) {
   return file;
 }
 
-export async function launch({ locale = 'pt-BR', viewport = { width: 1366, height: 850 }, voice = false, ai, fakeMic = null, args = [], ext = EXT, env = null, welcome = false } = {}) {
+export async function launch({ locale = 'pt-BR', viewport = { width: 1366, height: 850 }, voice = false, ai, fakeMic = null, args = [], ext = EXT, env = null, welcome = false, tour = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'neurotab-e2e-'));
   const ctx = await chromium.launchPersistentContext(dir, {
     headless: true,
@@ -150,6 +150,13 @@ export async function launch({ locale = 'pt-BR', viewport = { width: 1366, heigh
   let [sw] = ctx.serviceWorkers();
   if (!sw) sw = await ctx.waitForEvent('serviceworker');
   const id = sw.url().split('/')[2];
+  // o tour (0.9.7.9) cobriria a tela nos outros testes: fica desligado, a não ser que o teste peça
+  if (!tour) {
+    await sw.evaluate(async () => { // espera o onInstalled gravar o estado do tour e então desliga
+      for (let k = 0; k < 40 && !(await chrome.storage.local.get('nt_tour')).nt_tour; k++) await new Promise((r) => setTimeout(r, 50));
+      await chrome.storage.local.set({ nt_tour: { off: true } });
+    }).catch(() => {});
+  }
   const errors = [];
 
   /** Abre uma página da extensão (ex.: 'src/newtab.html'). Erros de JavaScript vão para `errors`. */
@@ -197,15 +204,7 @@ export function extWith(changeManifest) {
   return dir;
 }
 
-/**
- * Compila a Ponte para os testes. Sem acesso às dependências do Bluetooth (ambiente sem o proxy do Go),
- * cai na variante sem Bluetooth: go.noble.mod + -tags noble (a Ponte de verdade sai do CI completa).
- */
+/** Compila a Ponte para os testes (só a biblioteca padrão do Go: sem dependências para baixar). */
 export function buildPonte(out) {
-  const cwd = join(EXT, 'ponte');
-  try {
-    execFileSync('go', ['build', '-o', out, '.'], { cwd, stdio: 'pipe' });
-  } catch {
-    execFileSync('go', ['build', '-modfile=go.noble.mod', '-tags', 'noble', '-o', out, '.'], { cwd, stdio: 'pipe', env: { ...process.env, GOTOOLCHAIN: 'local' } });
-  }
+  execFileSync('go', ['build', '-o', out, '.'], { cwd: join(EXT, 'ponte'), stdio: 'pipe', env: { ...process.env, GOTOOLCHAIN: 'local' } });
 }

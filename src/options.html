@@ -600,6 +600,9 @@
         <div><b>Seus nomes nos comprovantes</b><small>Para saber se você pagou ou recebeu. Separe por vírgula (ex.: nome completo, nome da empresa). A NeuroTab também aprende quando você confirma um comprovante.</small></div>
         <input type="text" data-k="finance.myNames" maxlength="300" placeholder="Ex.: Maria Souza, Loja da Maria" class="txt">
       </div>
+      <h3 class="sub">O que o widget mostra</h3>
+      <p class="hint">Marque as seções e mude a ordem. O mesmo vale para o ⚙ do próprio widget.</p>
+      <div id="finWidget"></div>
       <div class="opt">
         <div><b>Contas a pagar no widget</b></div>
         <select data-k="finance.widgetBills" data-num><option value="0">Nenhuma</option><option value="3">3</option><option value="5">5</option><option value="8">8</option></select>
@@ -685,7 +688,7 @@
 
       <div class="app-card" id="appPonte">
         <div class="app-h"><h3>🔌 NeuroTab Ponte</h3><span class="app-tag">Opcional · da NeuroTab</span></div>
-        <p>Programa pequeno da própria NeuroTab, feito com o mesmo código aberto da extensão. O navegador o abre sozinho quando precisa e o fecha quando termina; ele não fica rodando à toa nem envia nada para fora do computador.</p>
+        <p>Programa pequeno da própria NeuroTab, feito com o mesmo código aberto da extensão. O navegador o abre sozinho quando precisa e o fecha quando termina (a não ser que você o deixe na bandeja, abaixo); ele não fica rodando à toa nem envia nada para fora do computador.</p>
         <p><b>Por que existe:</b> o navegador não deixa uma extensão medir o ping de verdade, ver os aparelhos da rede, ler a temperatura do processador ou rodar o yt-dlp. A Ponte faz só isso, e só quando a NeuroTab pede.</p>
         <ul class="app-uses">
           <li>📋 Área de transferência no celular, pela rede local</li>
@@ -695,6 +698,9 @@
         </ul>
         <p class="app-status" id="ponteStatus"></p>
         <div class="toolbar"><a class="btn primary" id="ponteDownload" target="_blank" rel="noopener">⬇ Baixar a Ponte</a><button type="button" class="btn" id="ponteCheck">Verificar</button><a class="btn" href="https://github.com/mpjbiologo/NeuroTab/tree/main/ponte" target="_blank" rel="noopener">Código-fonte</a></div>
+        <h4 class="app-sub">🕒 Ponte na bandeja (Windows)</h4>
+        <p class="hint">Opcional. A Ponte fica com um ícone perto do relógio e a página do celular continua ligada mesmo com o navegador fechado (o celular entrega o que precisa da NeuroTab quando o navegador abrir). Pelo ícone: estado, QR do celular, pausar e sair.</p>
+        <div id="ponteTray"></div>
         <details class="app-av" open>
           <summary>⚠️ O antivírus ou o Windows podem avisar — é seguro</summary>
           <p>Ao baixar ou abrir a Ponte, o <b>Windows (SmartScreen)</b>, o <b>Edge/Chrome</b> ou antivírus como o <b>Avast</b> podem analisar o arquivo, perguntar se você quer mantê-lo ou mostrar "O Windows protegeu o computador". Isso acontece com quase todo programa novo de código aberto: o aviso vem da <b>falta de reputação</b> (poucos downloads ainda) e de uma assinatura digital paga, não de algo errado no arquivo.</p>
@@ -750,6 +756,10 @@
         <button class="btn danger" id="resetAll" type="button">🗑 Apagar tudo…</button>
       </div>
           <h2 data-page="creditos">Sobre e créditos</h2>
+          <div class="opt">
+            <div><b>🧭 Tour</b><small>Um passeio rápido mostrando o que cada parte faz. Dá para pular a qualquer momento.</small></div>
+            <div class="row" style="gap:6px"><button type="button" class="btn" id="tourNewtab">Tour da nova aba</button><button type="button" class="btn" id="tourOptions">Tour das Configurações</button></div>
+          </div>
       <p><b>NeuroTab</b> <span id="aboutVersion"></span> — código aberto, licença MIT. <a href="https://github.com/mpjbiologo/NeuroTab" target="_blank" rel="noopener">github.com/mpjbiologo/NeuroTab</a></p>
       <p>A NeuroTab usa ou adapta o trabalho destes projetos. Obrigado!</p>
       <ul class="credits">
@@ -1345,13 +1355,11 @@
       <h2 data-page="celular-senha">Senha</h2>
       <p>Opcional e desligada por padrão: o celular pede uma senha além do QR code.</p>
       <div id="phonePass"></div>
-      <h2 data-page="celular-bluetooth">Bluetooth</h2>
-      <p>Em teste: o computador e o app NeuroTab Connect conversam pelo Bluetooth quando o Wi-Fi não alcança.</p>
-      <div id="phoneBle"></div>
       <h2 data-page="celular-app">App Android</h2>
       <p>O <b>NeuroTab Connect</b> liga o seu Android à NeuroTab pela rede local: compartilhe qualquer coisa pelo menu Compartilhar do celular (até do WhatsApp), anote, dite ou fotografe direto para o cérebro, use a área de transferência nos dois sentidos e receba no celular o que mandar daqui. Os gastos e recebimentos dos bancos vão sozinhos para as Finanças. Nada passa pela internet.</p>
       <label class="chk"><input type="checkbox" data-k="phoneFin.on"> 💳 Lançar nas Finanças os gastos e recebimentos lidos das notificações dos bancos</label>
       <label class="chk"><input type="checkbox" data-k="phoneFin.notify"> 🔔 Avisar neste computador quando algo for lançado</label>
+      <label class="chk"><input type="checkbox" data-k="phoneFin.vaultPass"> 🔐 Aceitar a senha do cofre das Finanças enviada pelo app (vai cifrada com o código do QR; depois de 5 erros, recusa por 15 minutos)</label>
       <label class="chk"><input type="checkbox" data-k="phoneApp.alerts"> ⏰ Mandar para o celular os lembretes e os avisos da agenda dos próximos 7 dias (o app avisa na hora, mesmo com o computador desligado)</label>
       <div id="connectApp"></div>
     </section>

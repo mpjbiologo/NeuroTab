@@ -33,6 +33,11 @@ A versão vem do `manifest.json` da extensão (0.9.6 → `versionName` 0.9.6, `v
 - ligações pela categoria `call` da notificação do discador (`EXTRA_CALL_TYPE` no Android 12+);
 - espera os comandos em `GET /api/cmds?wait=25` numa linha própria do serviço: `reply` (RemoteInput da notificação), `dismiss`, `answer`/`decline`/`hangup` (`TelecomManager` com `ANSWER_PHONE_CALLS`, ou a ação da notificação), `sync` (manda tudo o que está aberto). A cada 5 min manda o estado (é o sinal de "ligado" na NeuroTab).
 
-## Bluetooth com a Ponte (0.9.7.3, em teste)
 
-`Ble` anuncia o serviço NeuroTab e abre um servidor GATT dentro do `BankNotificationService` (que o Android mantém de pé). A Ponte (Windows e Linux) se conecta como central. A `Api` tenta o Wi-Fi e, se falhar, manda o pedido pelo túnel cifrado (`BleProto`, o mesmo protocolo de `ponte/bletunnel.go`). Detalhes em `docs/dev/BLUETOOTH.md`.
+## Senha do cofre das Finanças (0.9.7.9)
+
+Com o cofre bloqueado no computador, `/api/fin` responde 423 e o app avisa ("🔒 Cofre das Finanças bloqueado"). A
+`VaultActivity` pede a senha (ou usa a salva) e reenvia com `vault: { mode: "store" | "unlock", seal }`. O selo é
+AES-256-GCM com a chave HMAC-SHA256(código do QR, "neurotab-vault-v1") — o mesmo de `src/lib/vault-seal.js` (vetor nos
+dois testes). Salvar é opcional: Keystore do Android e, se a pessoa quiser, digital/rosto/PIN (`androidx.biometric`)
+antes de usar. A extensão pode recusar (Celular → App Android) e recusa por 15 min depois de 5 erros.

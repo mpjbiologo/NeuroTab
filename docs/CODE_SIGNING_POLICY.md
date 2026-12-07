@@ -29,7 +29,7 @@ All team members use multi-factor authentication on GitHub and SignPath.
 
 NeuroTab Ponte does not transfer any information to networked systems unless specifically requested by the user or the person installing or operating it:
 
-- it only runs when the NeuroTab extension opens it (native messaging) and exits when the extension closes the connection;
+- by default it only runs when the NeuroTab extension opens it (native messaging) and exits when the extension closes the connection; since 0.9.7.9 the user can opt in to keep it in the Windows notification area ("tray") and to start it with Windows (`HKCU\...\Run`), both off by default and reversible from the tray menu or the extension;
 - local network features (clipboard to phone, network diagnostics) stay on the local network;
 - video downloads and the optional installation of yt-dlp/ffmpeg contact only the sites the user asked for and the official GitHub releases of those tools (verified by SHA-256).
 

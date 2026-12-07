@@ -63,6 +63,24 @@ object Notifs {
         post(ctx, nid, b)
     }
 
+    /** 0.9.7.9: cofre bloqueado no computador com gastos esperando: tocar abre a senha do cofre. */
+    fun vault(ctx: Context, force: Boolean = false) {
+        val p = Prefs(ctx)
+        if (!force && System.currentTimeMillis() - p.vaultNotifAt < 6 * 3600_000L) return // no máximo a cada 6 h
+        p.vaultNotifAt = System.currentTimeMillis()
+        val pi = PendingIntent.getActivity(ctx, 7101, Intent(ctx, VaultActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        post(ctx, 7100, NotificationCompat.Builder(ctx, REMIND)
+            .setSmallIcon(R.drawable.ic_stat_neurotab)
+            .setContentTitle("🔒 Cofre das Finanças bloqueado")
+            .setContentText("Os gastos estão esperando no celular. Toque para mandar com a senha do cofre.")
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(true)
+            .setContentIntent(pi))
+    }
+
+    fun cancelVault(ctx: Context) { try { NotificationManagerCompat.from(ctx).cancel(7100) } catch (_: Exception) { } }
+
     fun reminder(ctx: Context, id: String, title: String, text: String) {
         val nid = ("alert:$id").hashCode()
         post(ctx, nid, NotificationCompat.Builder(ctx, REMIND)

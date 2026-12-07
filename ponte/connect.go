@@ -28,9 +28,19 @@ type FinItem struct {
 }
 
 type finAck struct {
-	Done   []string `json:"done"`
-	Locked bool     `json:"locked"`
-	Off    bool     `json:"off"`
+	Done    []string `json:"done"`
+	Locked  bool     `json:"locked"`
+	Off     bool     `json:"off"`
+	Wrong   bool     `json:"wrong,omitempty"`   // 0.9.7.9: a senha do cofre vinda do app não abriu
+	Left    int      `json:"left,omitempty"`    // tentativas que sobram antes de esperar
+	Wait    int      `json:"wait,omitempty"`    // segundos até aceitar senha de novo
+	Refused bool     `json:"refused,omitempty"` // a extensão não aceita senha do celular
+}
+
+// finVault: a senha do cofre (cifrada pelo app com a chave do QR; a Ponte só repassa, não abre).
+type finVault struct {
+	Mode string `json:"mode"` // "store" (só guardar) ou "unlock" (desbloquear por um tempo)
+	Seal string `json:"seal"`
 }
 
 // asker: pergunta à extensão e espera a resposta com o mesmo id.
@@ -110,6 +120,7 @@ func (h *Hub) finHandler(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Items []FinItem      `json:"items"`
 		From  map[string]any `json:"from"`
+		Vault *finVault      `json:"vault"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 		http.Error(w, "pedido inválido", http.StatusBadRequest)
@@ -125,7 +136,15 @@ func (h *Hub) finHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "extensão", http.StatusServiceUnavailable)
 		return
 	}
-	b, _ := json.Marshal(map[string]any{"kind": "fin", "items": items, "from": in.From})
+	ask := map[string]any{"kind": "fin", "items": items, "from": in.From}
+	if v := in.Vault; v != nil && v.Seal != "" && len(v.Seal) <= 600 {
+		mode := "store"
+		if v.Mode == "unlock" {
+			mode = "unlock"
+		}
+		ask["vault"] = map[string]string{"mode": mode, "seal": v.Seal}
+	}
+	b, _ := json.Marshal(ask)
 	raw, err := h.asker.ask(b, finWait)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusServiceUnavailable)
@@ -145,7 +164,7 @@ func (h *Hub) finHandler(w http.ResponseWriter, r *http.Request) {
 	if ack.Done == nil {
 		ack.Done = []string{}
 	}
-	_ = json.NewEncoder(w).Encode(map[string]any{"done": ack.Done, "locked": ack.Locked, "off": ack.Off})
+	_ = json.NewEncoder(w).Encode(map[string]any{"done": ack.Done, "locked": ack.Locked, "off": ack.Off, "wrong": ack.Wrong, "left": ack.Left, "wait": ack.Wait, "refused": ack.Refused})
 }
 
 // /api/ping: o app confere se o código (e a sessão) valem e qual Ponte responde.
@@ -156,5 +175,5 @@ func (h *Hub) pingHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
-	_ = json.NewEncoder(w).Encode(map[string]any{"name": h.name, "version": version, "fin": h.asker != nil, "alerts": true, "phone": true, "ble": bleSupported})
+	_ = json.NewEncoder(w).Encode(map[string]any{"name": h.name, "version": version, "fin": h.asker != nil, "alerts": true, "phone": true})
 }

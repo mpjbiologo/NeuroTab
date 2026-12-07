@@ -26,7 +26,7 @@ export async function flowContext() {
     aiServers: settings.ai?.servers || [],
     accounts: (got[ACCOUNTS_KEY]?.accounts || []).length,
     sync: got[SYNC_KEY] || { enabled: false },
-    lan: { on: !!lan.on, ble: !!lan.ble },
+    lan: { on: !!lan.on },
   };
 }
 

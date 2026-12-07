@@ -17,3 +17,12 @@ No diagnóstico, cada pedido chega por native messaging (`{"type":"net","op":"in
 Segurança: a página e a API ficam só na rede local, protegidas por um código de acesso de 192 bits que vai no QR. A conexão na rede local é HTTP simples: use em redes de confiança.
 
 Compilar: `go build .` · Testar: `go test ./...` (detalhes em `docs/dev/AREA-DE-TRANSFERENCIA.md`).
+
+## Na bandeja (0.9.7.9, Windows, opcional)
+
+`neurotab-ponte.exe --bandeja` deixa a Ponte com um ícone perto do relógio. Ela passa a servir a página do celular
+mesmo com o navegador fechado (o que precisa da extensão responde 503 e o celular tenta de novo depois). Quando o
+navegador abre a Ponte, essa cópia só leva as mensagens até a da bandeja (controle em 127.0.0.1:41399 com a chave
+de `ponte-ctl.key`). Menu: estado, **Mostrar o QR do celular** (página só neste computador), Pausar/Retomar,
+**Iniciar com o Windows** e Sair. A extensão liga e desliga em Configurações → Sistema → Apps externos.
+Sem dependências: o ícone usa chamadas diretas ao Windows (`tray_windows.go`).

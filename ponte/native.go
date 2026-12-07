@@ -16,6 +16,7 @@ const maxIn = 64 << 20 // o navegador manda até 64 MB por mensagem
 type Msg struct {
 	Type     string          `json:"type"`
 	Op       string          `json:"op,omitempty"`
+	On       bool            `json:"on,omitempty"` // "tray": ligar/desligar (iniciar com o sistema)
 	Token    string          `json:"token,omitempty"`
 	Port     int             `json:"port,omitempty"`
 	Name     string          `json:"name,omitempty"`
@@ -32,8 +33,6 @@ type Msg struct {
 	Bind     string          `json:"bind,omitempty"`    // endereço escolhido à mão (vazio = todos os da rede local)
 	ID       string          `json:"id,omitempty"`      // "ask"/"answer": pergunta da Ponte e resposta da extensão (0.9.6)
 	Connect  bool            `json:"connect,omitempty"` // "hello": a extensão sabe responder ao NeuroTab Connect
-	BLE      bool            `json:"ble,omitempty"`     // "hello": ligar o Bluetooth LE com o app (em teste)
-	Error    string          `json:"error,omitempty"`   // "ble": o último erro, em português (0.9.7.8)
 }
 
 func readMsg(r io.Reader) (*Msg, error) {

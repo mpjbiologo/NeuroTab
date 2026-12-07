@@ -24,3 +24,11 @@ test('site e CHANGELOG mostram a versão do manifest', () => {
   for (const v of shown) assert.equal(v, version);
   assert.match(read('CHANGELOG.md'), new RegExp(`^## \\[?v?${version.replace(/\./g, '\\.')}\\b`, 'm'));
 });
+
+test('cmpVersion compara as 4 partes (0.9.7.5 < 0.9.7.6)', async () => {
+  const { cmpVersion } = await import('../../src/lib/update.js');
+  assert.equal(cmpVersion('0.9.7.6', '0.9.7.5'), 1);
+  assert.equal(cmpVersion('0.9.7', '0.9.7.1'), -1);
+  assert.equal(cmpVersion('v1.0', '1.0.0'), 0);
+  assert.equal(cmpVersion('0.9.8', '0.9.7.9'), 1);
+});

@@ -136,6 +136,9 @@ func (h *Hub) notifHandler(w http.ResponseWriter, r *http.Request) {
 		h.deny(w, r)
 		return
 	}
+	if !h.ext(w) {
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, 512<<10)
 	var in map[string]any
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {

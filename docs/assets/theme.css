@@ -204,3 +204,18 @@ dialog.bulk-dlg input[type=text] { padding: 8px 10px; border-radius: 8px; border
 .gicon.gi-line { color: currentColor; }
 .gicon.gi-accent { color: var(--accent); }
 .gicon.gi-mono { filter: grayscale(1) contrast(1.05); opacity: .9; }
+
+/* Tour (0.9.7.9): o recorte destaca a parte da tela; o resto escurece */
+.tour { position: fixed; inset: 0; z-index: 10000; }
+.tour-hole { position: fixed; border-radius: var(--radius-sm); box-shadow: 0 0 0 9999px color-mix(in oklch, var(--surface-solid) 82%, transparent); outline: 2px solid var(--accent); transition: all .25s ease; pointer-events: none; }
+.tour-bubble { position: fixed; width: min(360px, calc(100vw - 24px)); padding: 16px 18px 14px; border-radius: var(--radius-lg); background: var(--surface-solid); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow-pop); display: grid; gap: 6px; }
+.tour-bubble.center { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); }
+.tour-title { margin: 0; font-size: var(--fs-lg, 1.1rem); }
+.tour-text { margin: 0; color: var(--text-2); line-height: 1.5; }
+.tour-count { font-size: var(--fs-xs); color: var(--text-3); }
+.tour-actions { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.tour-actions .spacer { flex: 1; }
+.tour-skip { background: transparent; border-color: transparent; color: var(--text-2); }
+@media (prefers-reduced-motion: reduce) { .tour-hole { transition: none; } }
+.tour-invite { position: fixed; z-index: 9999; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; padding: 10px 12px 10px 16px; border-radius: var(--radius-pill); background: var(--surface-solid); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow-pop); max-width: calc(100vw - 24px); }
+.tour-invite .ghost { background: transparent; border-color: transparent; }

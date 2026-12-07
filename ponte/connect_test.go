@@ -51,6 +51,15 @@ func TestFinAskAndAnswer(t *testing.T) {
 	if res.StatusCode != http.StatusLocked {
 		t.Fatalf("cofre bloqueado deveria dar 423: %d", res.StatusCode)
 	}
+	// 0.9.7.9: a senha do cofre (selada pelo app) só passa adiante; modo desconhecido vira "store"
+	_, _ = post(`{"items":[{"id":"n3","text":"R$ 2,00","at":1}],"vault":{"mode":"qualquer","seal":"QUJD"}}`, h.token)
+	if !strings.Contains(string(got), `"vault":{"mode":"store","seal":"QUJD"}`) {
+		t.Fatalf("o selo deveria ir à extensão: %s", got)
+	}
+	_, _ = post(`{"items":[{"id":"n4","text":"R$ 2,00","at":1}],"vault":{"mode":"unlock","seal":"`+strings.Repeat("A", 700)+`"}}`, h.token)
+	if strings.Contains(string(got), `"vault"`) {
+		t.Fatalf("selo grande demais não passa: %s", got)
+	}
 }
 
 func TestFinWithoutExtensionAndTimeout(t *testing.T) {

@@ -205,6 +205,13 @@ func install(home, self string, extra []string, run func(name string, args ...st
 }
 
 func uninstall(home string, run func(name string, args ...string) error) {
+	// 0.9.7.9: fecha a Ponte da bandeja e tira o "iniciar com o Windows"
+	if c, _, err := dialResident("quit"); err == nil {
+		c.Close()
+	}
+	if runtime.GOOS == "windows" {
+		_ = run("reg", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "NeuroTab Ponte", "/f")
+	}
 	for _, b := range browsers(home) {
 		if runtime.GOOS == "windows" {
 			_ = run("reg", "delete", b.regKey, "/f")

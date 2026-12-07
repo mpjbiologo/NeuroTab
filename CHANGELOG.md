@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.9.7.9
+**Finanças mais completas no widget, senha do cofre pelo celular, tour para quem chega e a Ponte na bandeja do Windows. O Bluetooth saiu.** Atualize a extensão, a Ponte e o app no celular.
+
+- 💰 **Widget de Finanças com seções:** resumo do mês, lançamento rápido, saldo das contas, cartões (fatura e limite), gastos por categoria, orçamento, contas a pagar, últimos lançamentos (com a origem: 📱 celular, ✍️ manual, 📄 extrato), últimos 6 meses e previsão do fim do mês
+  - você escolhe o que aparece e a ordem pelo **⚙ do widget** ou em Configurações → Nova aba → Finanças
+  - o modo discreto (👁) continua escondendo todos os valores
+- 🔐 **Senha do cofre pelo app NeuroTab Connect:** com o cofre bloqueado no computador, o app avisa e manda os gastos com a senha
+  - dois modos: **só guardar** (as Finanças continuam bloqueadas) ou **desbloquear por um tempo**
+  - salvar a senha no celular é opcional, cifrada pelo chip de segurança do Android, com **digital, rosto ou PIN** se você quiser
+  - a senha viaja cifrada com o código do QR; depois de 5 erros, o computador recusa por 15 minutos
+  - dá para desligar na extensão: Celular → App Android → "Aceitar a senha do cofre enviada pelo app"
+- 🧭 **Tour:** na primeira vez, a nova aba e as Configurações mostram o que cada parte faz, com **Pular**, Esc e setas do teclado. Quem já usava recebe só um convite. Para refazer: Sistema → Sobre e créditos
+- 🕒 **NeuroTab Ponte na bandeja (Windows, opcional):** ícone perto do relógio, e a página do celular continua ligada **mesmo com o navegador fechado**
+  - menu: estado, **Mostrar o QR do celular**, pausar e retomar, **Iniciar com o Windows** (desligado por padrão) e sair
+  - liga e desliga em Sistema → Apps externos
+- 📶 **Bluetooth removido** da extensão, da Ponte e do app: a ligação com o celular é só pela rede de casa, mais simples e segura. O app não pede mais as permissões de Bluetooth e a Ponte ficou sem dependências externas
+
 ## v0.9.7.8
 **Bluetooth: diagnóstico passo a passo e consertos na ligação.** Atualize a extensão, a Ponte e o app no celular.
 

@@ -106,30 +106,11 @@ class ConnectTest {
         assertFalse(Filter.isSecret("Banco", "Senha do cartão alterada. Compra de R$ 1.234,56"))
     }
 
-    private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
-
     @Test
-    fun bluetoothFalaAMesmaLinguaDaPonte() {
-        // os mesmos bytes de ponte/ble_vector_test.go
-        val key = BleProto.key("0123456789abcdef0123")
-        assertEquals("f8d7ad6b125e204b", hex(key).take(16))
-        val plain = """{"m":"GET","p":"/api/ping"}""".toByteArray()
-        val blob = BleProto.seal(key, 'P', plain, ByteArray(12))
-        assertEquals("000000000000000000000000db2ee26508d025b8a4f00a378a120dd98c8cc5c6bebc97c14e3ff4fb0be4f884e01e8a271e4ff3c39cc405", hex(blob))
-        assertEquals(String(plain), String(BleProto.open(key, 'P', blob)!!))
-        assertNull("o sentido faz parte da autenticação", BleProto.open(key, 'C', blob))
-        assertNull("outro código não abre", BleProto.open(BleProto.key("outro-codigo-outro-c"), 'P', blob))
-        // pedaços e remontagem
-        val msg = "NeuroTab ".repeat(100).toByteArray()
-        val cs = BleProto.chunks(7, msg, 23)
-        assertEquals((msg.size + 17) / 18, cs.size)
-        val a = BleProto.Assembler()
-        cs.dropLast(1).forEach { assertNull(a.feed(it)) }
-        val (id, out) = a.feed(cs.last())!!
-        assertEquals(7, id)
-        assertEquals(String(msg), String(out))
-        assertEquals(1, BleProto.chunks(1, ByteArray(0), 100).size)
-        val c2 = BleProto.chunks(9, msg, 50)
-        a.feed(c2[0]); assertNull("fora de ordem", a.feed(c2[2])); assertNull(a.feed(c2.last()))
+    fun senhaDoCofreFalaAMesmaLinguaDaExtensao() {
+        // o mesmo vetor de tests/unit/vault-seal.test.js
+        assertEquals("AAAAAAAAAAAAAAAAFTTiicqIG+QlBYLVtXXOvTK6omLPx6tOLA==", Vault.seal("0123456789abcdef0123", "sénha123", ByteArray(12)))
     }
+
+    private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
 }

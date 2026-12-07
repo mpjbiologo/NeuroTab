@@ -87,25 +87,12 @@ test('computador → celular: enviar, lembretes e área de transferência', asyn
     await p.locator('#connectApp .connect-feats li', { hasText: 'Enviar … para o celular' }).waitFor();
     assert.equal(await p.locator('[data-k="phoneApp.alerts"]').isChecked(), true);
     assert.equal(await p.locator('#phoneAutoCopy').isChecked(), false);
-    // Bluetooth (em teste): a Ponte reabre e conta como está (sem rádio aqui: desligado), e a rede local segue
-    // (0.9.7.7: página própria em Celular → Bluetooth, com o diagnóstico ao vivo)
-    await p.locator('#connectApp a[href="#celular-bluetooth"]').click();
-    await p.locator('#bleOn').waitFor({ state: 'attached' });
-    assert.match(await p.textContent('#bleStatus'), /Desligado/);
-    await p.locator('label.sw:has(#bleOn)').click();
-    let bleSt;
-    for (let i = 0; i < 60 && !(bleSt = (await x.storage(p, 'nt_clipshare_state'))?.lan?.ble); i++) await p.waitForTimeout(200);
-    assert.equal(bleSt?.status, 'off', JSON.stringify(bleSt));
-    assert.equal((await x.storage(p, 'nt_clipshare_state')).lan.status, 'on');
-    await p.waitForFunction(() => document.querySelector('#bleStatus')?.textContent.includes('🔴'));
-    assert.equal(await p.getAttribute('.ble-steps [data-step=link]', 'data-ok'), 'true');
-    assert.equal(await p.getAttribute('.ble-steps [data-step=ponte]', 'data-ok'), 'true');
-    assert.equal(await p.getAttribute('.ble-steps [data-step=adapter]', 'data-ok'), 'false');
-    await p.locator('label.sw:has(#bleOn)').click();
-    await p.waitForFunction(() => document.querySelector('#bleStatus')?.textContent.includes('Desligado'));
-    for (let i = 0; i < 60 && (await x.storage(p, 'nt_clipshare_state'))?.lan?.ble; i++) await p.waitForTimeout(200);
-    assert.equal((await x.storage(p, 'nt_clipshare_state')).lan.ble, null, 'desligar apaga o estado antigo do Bluetooth');
+    // 0.9.7.9: o Bluetooth saiu; nenhum vestígio na página
+    // 0.9.7.9: bandeja da Ponte em Apps externos (aqui é Linux: a Ponte responde que é só do Windows)
+    await p.goto(p.url().replace(/#.*$/, '#apps'));
+    await p.locator('#ponteTray p', { hasText: 'só do Windows' }).waitFor({ timeout: 8000 });
     await p.goto(p.url().replace(/#.*$/, '#celular-app'));
+    assert.equal(await p.locator('#connectApp a[href="#celular-bluetooth"]').count(), 0);
     await p.locator('[data-k="phoneApp.alerts"]').uncheck();
     await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data?.settings?.phoneApp?.alerts === false);
     assert.deepEqual(x.errors.filter((e) => !e.includes('127.0.0.1')), []);

@@ -129,9 +129,9 @@ export function parseBankNotification(n) {
   return { bank: bank.id, bankName: bank.id === 'outro' ? (n?.app || bank.name) : bank.name, kind, amount, via, card4, installments: inst > 1 && inst <= 48 ? inst : 1, desc: party ? `${party}` : label, label, date: today(new Date(at)) };
 }
 
-export const PHONE_FIN_DEFAULT = { on: true, notify: true, map: {} };
+export const PHONE_FIN_DEFAULT = { on: true, notify: true, vaultPass: true, map: {} }; // vaultPass (0.9.7.9): aceitar a senha do cofre vinda do app
 export function sanitizePhoneFin(x) {
-  const out = { on: x?.on !== false, notify: x?.notify !== false, map: {} };
+  const out = { on: x?.on !== false, notify: x?.notify !== false, vaultPass: x?.vaultPass !== false, map: {} };
   for (const [k, v] of Object.entries(x?.map || {})) {
     if (!/^[a-z0-9]{1,20}$/.test(k) || !v || typeof v !== 'object') continue;
     out.map[k] = { account: String(v.account || '').slice(0, 40), card: String(v.card || '').slice(0, 40) };

@@ -94,11 +94,7 @@ async function paint() {
       h('li', {}, `🔄 ${t('O app avisa quando sai uma versão nova e se atualiza com um toque.')}`)),
     h('label', { class: 'chk' }, autoCopy, ` 📋 ${t('Colar direto: o que eu mandar do celular para a área de transferência entra também na área de transferência deste computador (pede a permissão de escrever nela)')}`));
 
-  // Bluetooth (0.9.7.7): página própria em Celular → Bluetooth
-  const bleBox = h('p', { class: 'connect-ble' }, `📶 ${t('Bluetooth com o app (em teste): quando o Wi-Fi não alcança, o computador e o app conversam pelo Bluetooth.')} `,
-    h('a', { class: 'btn sm', href: '#celular-bluetooth' }, t('Configurar o Bluetooth')));
-
-  box.replaceChildren(download, both, bleBox,
+  box.replaceChildren(download, both,
     h('h3', {}, t('Para onde vai cada banco')),
     h('p', { class: 'hint' }, t('Em "Automático", a NeuroTab procura uma conta ou um cartão com o nome do banco (ou o final do cartão) e, se não achar, usa a primeira conta.')),
     map,

@@ -12,10 +12,6 @@ class BadCode : Exception("O código de acesso mudou. Ligue o app de novo pelo Q
 
 /** Conversa com a NeuroTab Ponte pela rede local, com o mesmo código (e senha opcional) da página do celular. */
 class Api(private val p: Prefs) {
-    companion object {
-        /** O Wi-Fi falhou há pouco: vai direto pelo Bluetooth por 1 min (sem esperar o tempo do Wi-Fi a cada pedido). */
-        @Volatile var lanDownUntil = 0L
-    }
     data class Res(val code: Int, val body: String) {
         val ok get() = code in 200..299
         fun json(): JSONObject = try { JSONObject(body) } catch (_: Exception) { JSONObject() }
@@ -38,23 +34,7 @@ class Api(private val p: Prefs) {
         return Res(code, body)
     }
 
-    private fun raw(method: String, path: String, json: String? = null, timeoutMs: Int = 20_000): Res {
-        // Bluetooth (em teste): quando o Wi-Fi não alcança o computador, o pedido vai pelo Bluetooth
-        val ble = p.bleOn && Ble.ready()
-        if (ble && System.currentTimeMillis() < lanDownUntil) return viaBle(method, path, json, timeoutMs)
-        return try { http(method, path, json, timeoutMs) } catch (e: IOException) {
-            if (!ble) throw e
-            lanDownUntil = System.currentTimeMillis() + 60_000
-            viaBle(method, path, json, timeoutMs)
-        }
-    }
-
-    private fun viaBle(method: String, path: String, json: String?, timeoutMs: Int): Res {
-        val h = mutableMapOf("X-NT-Token" to p.token)
-        if (p.session.isNotEmpty()) h["X-NT-Session"] = p.session
-        if (json != null) h["Content-Type"] = "application/json; charset=utf-8"
-        return Ble.request(method, path, h, json?.toByteArray(Charsets.UTF_8), timeoutMs)
-    }
+    private fun raw(method: String, path: String, json: String? = null, timeoutMs: Int = 20_000): Res = http(method, path, json, timeoutMs)
 
     private fun http(method: String, path: String, json: String?, timeoutMs: Int): Res {
         val c = open(path, method, timeoutMs)
@@ -142,10 +122,12 @@ class Api(private val p: Prefs) {
     fun sendText(text: String, dest: String): Res =
         call("POST", "/api/send", JSONObject().put("text", text).put("dest", dest).put("from", from()).toString())
 
-    fun sendFin(items: List<JSONObject>): Res {
+    fun sendFin(items: List<JSONObject>, vault: JSONObject? = null): Res {
         val arr = org.json.JSONArray()
         items.forEach { arr.put(it) }
-        return call("POST", "/api/fin", JSONObject().put("items", arr).put("from", from()).toString(), timeoutMs = 25_000)
+        val body = JSONObject().put("items", arr).put("from", from())
+        if (vault != null) body.put("vault", vault) // 0.9.7.9: senha do cofre, cifrada (Vault.seal)
+        return call("POST", "/api/fin", body.toString(), timeoutMs = 25_000)
     }
 
     fun upload(file: File, name: String, mime: String): Res {

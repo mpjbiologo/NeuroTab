@@ -68,6 +68,19 @@ test('finanças: widget, página, contas a pagar, orçamento e modo discreto', a
     await w.locator('.fin-quick').fill('+1200 salário');
     await w.locator('.fin-quick').press('Enter');
     await until(p, async () => ((await chrome.storage.local.get('nt_finance')).nt_finance?.tx || []).length === 2);
+    // 0.9.7.9: seções novas e o ⚙ (liga/desliga e ordem)
+    await w.locator('[data-sec=accounts]').waitFor();
+    await w.locator('[data-sec=recent] li', { hasText: 'Salário' }).waitFor();
+    assert.equal(await w.locator('[data-sec=series]').count(), 0, 'desligada por padrão');
+    await w.locator('button[aria-label="Escolher o que o widget mostra"]').click();
+    await w.locator('.fin-edit li[data-sec=recent] input').uncheck();
+    await w.locator('.fin-edit li[data-sec=series] input').check();
+    await w.locator('.fin-edit button[aria-label="Subir Saldo das contas"]').click();
+    await until(p, async () => (await chrome.storage.local.get('nt_data')).nt_data?.settings?.finance?.widget?.[1]?.id === 'accounts');
+    await w.locator('.fin-edit button', { hasText: 'Pronto' }).click();
+    await w.locator('[data-sec=series]').waitFor();
+    assert.equal(await w.locator('[data-sec=recent]').count(), 0);
+    await w.locator('[data-sec=recent]').count();
 
     // Captura rápida oferece lançar nas finanças
     await p.fill('.widget[data-id=capture] textarea', 'paguei 180 reais de luz');
