@@ -88,6 +88,10 @@ test('computador → celular: enviar, lembretes e área de transferência', asyn
     assert.equal(await p.locator('[data-k="phoneApp.alerts"]').isChecked(), true);
     assert.equal(await p.locator('#phoneAutoCopy').isChecked(), false);
     // 0.9.7.9: o Bluetooth saiu; nenhum vestígio na página
+    // 0.9.7.9: bandeja da Ponte em Apps externos (aqui é Linux: a Ponte responde que é só do Windows)
+    await p.goto(p.url().replace(/#.*$/, '#apps'));
+    await p.locator('#ponteTray p', { hasText: 'só do Windows' }).waitFor({ timeout: 8000 });
+    await p.goto(p.url().replace(/#.*$/, '#celular-app'));
     assert.equal(await p.locator('#connectApp a[href="#celular-bluetooth"]').count(), 0);
     await p.locator('[data-k="phoneApp.alerts"]').uncheck();
     await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data?.settings?.phoneApp?.alerts === false);

@@ -11,6 +11,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"strings"
@@ -23,6 +24,9 @@ const hostName = "com.neurotab.ponte"
 
 func main() {
 	args := os.Args[1:]
+	if len(args) > 0 && (args[0] == "--bandeja" || args[0] == "--residente") { // 0.9.7.9: Ponte na bandeja
+		os.Exit(runResident(args[0] == "--bandeja"))
+	}
 	if isNative(args) {
 		cleanupOld() // 0.9.6.2: apaga a versão antiga que a atualização deixou como .old
 		if err := runNative(os.Stdin, os.Stdout); err != nil {
@@ -44,7 +48,7 @@ func isNative(args []string) bool {
 	return false
 }
 
-func runNative(in *os.File, out *os.File) error {
+func runNative(in io.Reader, out io.Writer) error {
 	w := &writer{w: out}
 	r := bufio.NewReader(in)
 	first, err := readMsg(r)
@@ -68,38 +72,65 @@ func runNative(in *os.File, out *os.File) error {
 		}
 		return w.send(Msg{Type: "net", Op: first.Op, Payload: b, Version: version})
 	}
+	if first.Type == "tray" { // 0.9.7.9: bandeja (estado, abrir, fechar, iniciar com o sistema)
+		res := handleTray(first.Op, first.On)
+		b, _ := json.Marshal(res)
+		return w.send(Msg{Type: "tray", Op: first.Op, Payload: b, Version: version})
+	}
 	if first.Type != "hello" || len(first.Token) < 16 {
 		_ = w.send(Msg{Type: "error", Message: "a extensão não mandou o token"})
 		return fmt.Errorf("sem hello")
 	}
+	// 0.9.7.9: com a Ponte na bandeja, ela é quem serve o celular; esta conexão só leva as mensagens até lá
+	if ok, err := relayToResident(first, r, out); ok {
+		return err
+	}
+	srv, hub, err := startServer(first, func(m Msg) error { return w.send(m) }, nil)
+	if err != nil {
+		_ = w.send(Msg{Type: "error", Message: err.Error()})
+		return err
+	}
+	_ = w.send(srv.ready)
+	msgLoop(hub, r, w)
+	_ = srv.http.Close()
+	return nil
+}
+
+// lanServer: o servidor do celular aberto a partir de um "hello".
+type lanServer struct {
+	http  *http.Server
+	ready Msg
+}
+
+// startServer abre a página do celular com a configuração do hello. emit leva as mensagens à extensão
+// (erro = extensão fora, e o celular espera); online diz se há extensão agora (nil = sempre).
+func startServer(first *Msg, emit func(Msg) error, online func() bool) (*lanServer, *Hub, error) {
 	port := first.Port
 	if port < 1024 || port > 65535 {
 		port = 41414
 	}
-	hub := newHub(first.Token, first.Name, func(p json.RawMessage) { _ = w.send(Msg{Type: "incoming", Payload: p}) })
-	hub.uploaded = func(p json.RawMessage, path string) { _ = w.send(Msg{Type: "incoming", Payload: p, Path: path}) }
-	hub.phone = func(p json.RawMessage) { _ = w.send(Msg{Type: "phone", Payload: p}) }
+	hub := newHub(first.Token, first.Name, func(p json.RawMessage) { _ = emit(Msg{Type: "incoming", Payload: p}) })
+	hub.uploaded = func(p json.RawMessage, path string) { _ = emit(Msg{Type: "incoming", Payload: p, Path: path}) }
+	hub.phone = func(p json.RawMessage) { _ = emit(Msg{Type: "phone", Payload: p}) }
+	hub.online = online
 	if first.Connect {
-		hub.asker = newAsker(func(id string, p json.RawMessage) error { return w.send(Msg{Type: "ask", ID: id, Payload: p}) })
+		hub.asker = newAsker(func(id string, p json.RawMessage) error { return emit(Msg{Type: "ask", ID: id, Payload: p}) })
 	}
 	if first.PassKey != "" {
 		if hub.auth = newPassAuth(first.PassSalt, first.PassKey); hub.auth == nil {
-			_ = w.send(Msg{Type: "error", Message: "a senha veio num formato que a Ponte não entende"})
-			return fmt.Errorf("senha inválida")
+			return nil, nil, fmt.Errorf("a senha veio num formato que a Ponte não entende")
 		}
 	}
 	bind := ""
 	if first.Bind != "" {
 		if !ownIP(first.Bind) {
-			_ = w.send(Msg{Type: "error", Message: "o endereço " + first.Bind + " não é deste computador (a rede mudou?)"})
-			return fmt.Errorf("endereço de outro computador")
+			return nil, nil, fmt.Errorf("o endereço %s não é deste computador (a rede mudou?)", first.Bind)
 		}
 		bind = first.Bind
 	}
 	l, real, err := listen(bind, port)
 	if err != nil {
-		_ = w.send(Msg{Type: "error", Message: "não consegui abrir a porta " + fmt.Sprint(port) + ": " + err.Error()})
-		return err
+		return nil, nil, fmt.Errorf("não consegui abrir a porta %d: %v", port, err)
 	}
 	srv := &http.Server{Handler: hub.routes(), ReadHeaderTimeout: 10 * time.Second}
 	go func() { _ = srv.Serve(l) }()
@@ -111,12 +142,16 @@ func runNative(in *os.File, out *os.File) error {
 	for _, a := range addrs {
 		urls = append(urls, a.URL)
 	}
-	_ = w.send(Msg{Type: "ready", URLs: urls, Addrs: addrs, Port: real, Version: version, Auth: hub.auth != nil})
+	return &lanServer{http: srv, ready: Msg{Type: "ready", URLs: urls, Addrs: addrs, Port: real, Version: version, Auth: hub.auth != nil}}, hub, nil
+}
+
+// msgLoop: as mensagens da extensão para a página do celular, até a conexão fechar ou chegar "bye".
+// Devolve true se foi "bye" (a pessoa desligou), false se a conexão só caiu (navegador fechado).
+func msgLoop(hub *Hub, r *bufio.Reader, w *writer) bool {
 	for {
 		m, err := readMsg(r)
 		if err != nil { // navegador fechou a conexão
-			_ = srv.Close()
-			return nil
+			return false
 		}
 		switch m.Type {
 		case "item":
@@ -136,8 +171,7 @@ func runNative(in *os.File, out *os.File) error {
 				hub.asker.answer(m.ID, m.Payload)
 			}
 		case "bye":
-			_ = srv.Close()
-			return nil
+			return true
 		}
 	}
 }

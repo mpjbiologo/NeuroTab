@@ -974,7 +974,8 @@ async function syncPonte() {
   const share = shareConfig(await clipConfig());
   const allowed = await chrome.permissions.contains({ permissions: ['nativeMessaging'] }).catch(() => false);
   if (!(share.enabled && share.lan.on && allowed && share.lan.token)) {
-    if (ponte) { ponte.disconnect(); ponte = null; }
+    // 0.9.7.9: "bye" avisa a Ponte da bandeja que a pessoa desligou (fecha a página do celular de lá também)
+    if (ponte) { const old = ponte; ponte = null; try { old.postMessage({ type: 'bye' }); } catch { /* já fechou */ } setTimeout(() => { try { old.disconnect(); } catch { /* já fechou */ } }, 400); }
     await patchState('lan', { status: 'off', urls: [], addrs: [] });
     return;
   }
@@ -1233,6 +1234,9 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   syncMailAlarm().catch(() => {});
   syncNetAlarm().catch(() => {});
   // primeira vez: boas-vindas e "Montar meu layout" (0.9.4.3)
+  // Tour (0.9.7.9): abre sozinho para quem instalou agora; quem já usava recebe só um convite
+  const tourNow = (await chrome.storage.local.get('nt_tour')).nt_tour;
+  if (!tourNow) await chrome.storage.local.set({ nt_tour: details.reason === 'install' ? { auto: true } : { invite: true } });
   if (details.reason === 'install' && !(await chrome.storage.local.get('nt_onboarded')).nt_onboarded) {
     chrome.tabs.create({ url: chrome.runtime.getURL('src/welcome.html') }).catch(() => {});
   }

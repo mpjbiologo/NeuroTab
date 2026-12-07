@@ -578,3 +578,5 @@ dialog.gi-dlg input[type=search] { padding: 8px 10px; border-radius: 8px; border
 .fin-secs { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap: 4px; max-width: 520px; }
 .fin-secs li { display: flex; align-items: center; gap: 6px; }
 .fin-secs .spacer { flex: 1; }
+
+.app-sub { margin: 14px 0 4px; }

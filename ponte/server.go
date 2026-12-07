@@ -46,6 +46,16 @@ type Hub struct {
 	alerts   *alertsSnap           // próximos lembretes para o app agendar no celular (0.9.7.1)
 	phone    func(json.RawMessage) // notificações e ligações do celular → extensão (0.9.7.2)
 	cq       *cmdQueue             // comandos da extensão para o celular (0.9.7.2)
+	online   func() bool           // 0.9.7.9 (bandeja): há extensão ligada agora? nil = sempre
+}
+
+// ext: sem a extensão (Ponte na bandeja com o navegador fechado), o que precisa dela espera no celular (503).
+func (h *Hub) ext(w http.ResponseWriter) bool {
+	if h.online == nil || h.online() {
+		return true
+	}
+	http.Error(w, "o navegador está fechado: tente de novo depois", http.StatusServiceUnavailable)
+	return false
 }
 
 func newHub(token, name string, incoming func(json.RawMessage)) *Hub {
@@ -104,6 +114,9 @@ func (h *Hub) routes() http.Handler {
 		}
 		if !h.ok(r) {
 			h.deny(w, r)
+			return
+		}
+		if !h.ext(w) {
 			return
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, 12<<20)

@@ -149,4 +149,12 @@ async function init() {
     if (it) openItemDialog(it);
     history.replaceState(null, '', location.pathname);
   }
+  // Tour (0.9.7.9): na primeira vez, ou a pedido (#tour, vindo das Configurações)
+  setTimeout(() => import('./lib/tour.js').then(async (tour) => {
+    const { NEWTAB_TOUR } = await import('./lib/tour-steps.js');
+    if (location.hash === '#tour') {
+      history.replaceState(null, '', location.pathname);
+      await tour.setTour({ newtab: await tour.runTour(NEWTAB_TOUR) });
+    } else await tour.maybeTour('newtab', NEWTAB_TOUR, { invite: '👋 Novo: um tour rápido pela NeuroTab.' });
+  }).catch(() => {}), 1200);
 }

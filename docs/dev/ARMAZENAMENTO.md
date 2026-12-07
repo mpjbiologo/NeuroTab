@@ -22,6 +22,10 @@
 | `chrome.storage.local` | `nt_data.settings.phoneApp` | Lembretes no celular (`alerts`) e "Colar direto" (`autoCopy`) |
 | `chrome.storage.session` | `nt_phone_notifs` | Celular (0.9.7.2): notificações abertas no celular (até 60, dos apps escolhidos no app), a ligação em curso, o celular e o resultado do último comando. Some ao fechar o navegador |
 | `chrome.storage.session` | `nt_phone_nids` | Avisos do computador → notificação do celular (para "Dispensar no celular") |
+| `chrome.storage.local` | `nt_tour` | Tour (0.9.7.9): `newtab`/`options` = `done` ou `skipped`; `auto` (instalou agora), `invite` (já usava), `invited`, `off` |
+| `chrome.storage.local` | `nt_data.settings.finance.widget` | Widget de Finanças (0.9.7.9): seções `{ id, on }` na ordem |
+| `chrome.storage.local` | `nt_data.settings.phoneFin.vaultPass` | Aceitar a senha do cofre vinda do app (0.9.7.9, padrão ligado) |
+| `chrome.storage.session` | `nt_vault_tries` | Senha do cofre pelo app: erros seguidos e até quando recusar (5 erros → 15 min) |
 | `chrome.storage.session` | `nt_connect_log` | NeuroTab Connect: o que chegou do celular nesta sessão (some ao fechar o navegador) |
 | IndexedDB `neurotab` (versão 3) | `photos` | Fotos do computador para os slides |
 | | `vectors` | Índice da busca por significado (pode ser refeito) |
@@ -70,3 +74,14 @@ A cópia anterior fica em `nt_migration_backup.data`. Para restaurar, no console
 const { nt_migration_backup: b } = await chrome.storage.local.get('nt_migration_backup');
 await chrome.storage.local.set({ ...b.data, nt_meta: { schema: b.from } });
 ```
+
+## NeuroTab Ponte na bandeja (0.9.7.9, Windows)
+
+Na pasta da Ponte (`%LOCALAPPDATA%\NeuroTab`):
+
+| Arquivo | Conteúdo |
+|---|---|
+| `ponte-ctl.key` | Chave aleatória do controle local (127.0.0.1:41399), recriada a cada início; só o usuário lê |
+| `ponte-state.json` | O último "hello" da extensão (código do QR, porta, senha derivada, endereço), para abrir a página do celular ao ligar o computador. Apagado quando a pessoa desliga a página do celular ("bye") |
+
+"Iniciar com o Windows" grava `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\NeuroTab Ponte`.
