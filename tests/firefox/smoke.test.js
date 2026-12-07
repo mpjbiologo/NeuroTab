@@ -54,6 +54,9 @@ test('Firefox: versão e consentimento de dados declarados', async () => {
   const info = await driver.executeAsyncScript((done) => { browser.permissions.getAll().then((p) => done({ data: p.data_collection || null, version: browser.runtime.getManifest().version })); });
   console.log('permissões de dados concedidas:', JSON.stringify(info));
   assert.match(info.version, /^\d+\.\d+\.\d+(\.\d+)?$/);
+  // 0.9.7.9: o tour abre sozinho na primeira vez (aqui também); depois fica desligado para os outros testes
+  await driver.wait(until.elementLocated(By.css('.tour-bubble')), 5000);
+  await driver.executeAsyncScript((done) => { browser.storage.local.set({ nt_tour: { off: true } }).then(() => done()); });
 });
 
 test('Firefox: nova aba abre com relógio e widgets', async () => {
