@@ -169,11 +169,15 @@ func install(home, self string, extra []string, run func(name string, args ...st
 	if s, _ := filepath.Abs(self); s == dst {
 		same = true
 	}
+	_, hadTray := residentStatus() // 0.9.7.10: a bandeja estava aberta? reabre na versão nova
 	if err := copyFile(self, dst); err != nil {
 		return nil, fmt.Errorf("copiar o programa: %w", err)
 	}
 	if !same {
 		stopOld(dst, run)
+		if hadTray && traySupported {
+			_ = spawnResidentAt(dst)
+		}
 	}
 	var done []string
 	for _, b := range browsers(home) {

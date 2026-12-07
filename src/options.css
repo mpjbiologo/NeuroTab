@@ -580,3 +580,8 @@ dialog.gi-dlg input[type=search] { padding: 8px 10px; border-radius: 8px; border
 .fin-secs .spacer { flex: 1; }
 
 .app-sub { margin: 14px 0 4px; }
+
+/* Avisos no ícone da Ponte na bandeja (0.9.7.10) */
+.tray-notify { display: grid; gap: 6px; }
+.tray-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 12px; padding-left: 22px; }
+.tray-notify:has([data-k="trayNotify.on"]:not(:checked)) .tray-kinds { opacity: .5; }

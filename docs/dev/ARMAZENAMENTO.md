@@ -20,6 +20,7 @@
 | | `nt_update`, `nt_whatsnew`, `nt_cache_*`, `nt_wx_*` | Avisos e caches (podem ser apagados sem perda) |
 | `chrome.storage.local` | `nt_phone_out` | Do computador para o celular (0.9.7.1): o que foi mandado com "📱 Enviar para o celular" nos últimos 3 dias (até 30), para mandar de novo quando a Ponte reabrir |
 | `chrome.storage.local` | `nt_data.settings.phoneApp` | Lembretes no celular (`alerts`) e "Colar direto" (`autoCopy`) |
+| `chrome.storage.local` | `nt_data.settings.trayNotify` | Avisos no ícone da Ponte na bandeja (0.9.7.10): `on` e os tipos `weather`, `updates`, `reminders`, `finance`, `prices` |
 | `chrome.storage.session` | `nt_phone_notifs` | Celular (0.9.7.2): notificações abertas no celular (até 60, dos apps escolhidos no app), a ligação em curso, o celular e o resultado do último comando. Some ao fechar o navegador |
 | `chrome.storage.session` | `nt_phone_nids` | Avisos do computador → notificação do celular (para "Dispensar no celular") |
 | `chrome.storage.local` | `nt_tour` | Tour (0.9.7.9): `newtab`/`options` = `done` ou `skipped`; `auto` (instalou agora), `invite` (já usava), `invited`, `off` |
@@ -82,6 +83,7 @@ Na pasta da Ponte (`%LOCALAPPDATA%\NeuroTab`):
 | Arquivo | Conteúdo |
 |---|---|
 | `ponte-ctl.key` | Chave aleatória do controle local (127.0.0.1:41399), recriada a cada início; só o usuário lê |
+| `ponte-config.json` | Preferências da página de configurações da Ponte (0.9.7.10): `notify` (mostrar os avisos da NeuroTab no ícone) e `updates` (procurar versão nova da Ponte) |
 | `ponte-state.json` | O último "hello" da extensão (código do QR, porta, senha derivada, endereço), para abrir a página do celular ao ligar o computador. Apagado quando a pessoa desliga a página do celular ("bye") |
 
 "Iniciar com o Windows" grava `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\NeuroTab Ponte`.

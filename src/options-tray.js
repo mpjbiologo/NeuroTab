@@ -3,6 +3,8 @@
 import { h } from './lib/ui.js';
 import { t } from './lib/i18n.js';
 import { NATIVE_HOST } from './lib/clipboard-share.js';
+import { sendTrayNote } from './lib/tray-notify.js';
+import { loadData } from './lib/store.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -35,11 +37,27 @@ async function paint(msg = '') {
       st.running
         ? h('button', { type: 'button', class: 'btn', id: 'trayStop', onclick: () => act('stop') }, t('Fechar a bandeja'))
         : h('button', { type: 'button', class: 'btn primary', id: 'trayStart', onclick: () => act('start') }, t('Deixar a Ponte na bandeja')),
+      st.running && st.config ? h('a', { class: 'btn', id: 'trayConfig', href: st.config, target: '_blank', rel: 'noopener' }, t('⚙ Configurações da Ponte')) : null,
       h('label', { class: 'chk' }, h('input', { type: 'checkbox', id: 'trayAuto', checked: !!st.autostart, onchange: (e) => act('autostart', e.target.checked) }), ' ', t('Iniciar com o Windows'))),
     msg ? h('p', { class: 'hint warn' }, msg) : null);
 }
 
+const REASONS = {
+  off: 'Ligue "Mostrar avisos no ícone da Ponte" primeiro.',
+  permission: 'Falta permitir a NeuroTab Ponte (Celular → Automático, ou Widget Rede).',
+};
+
+async function testNote() {
+  if (!$('#trayTestMsg')) $('#trayTest').after(h('span', { class: 'hint', id: 'trayTestMsg', role: 'status' }));
+  const out = $('#trayTestMsg');
+  const { settings } = await loadData();
+  const cfg = { ...settings.trayNotify, updates: true };
+  const r = await sendTrayNote(cfg, 'updates', { title: 'NeuroTab', text: t('Os avisos no ícone da bandeja estão funcionando ✓') });
+  out.textContent = r.shown ? ' ✓ ' + t('Aviso enviado à bandeja.') : ' ' + t(REASONS[r.reason] || r.reason || 'A Ponte não está na bandeja.');
+}
+
 export function setupTray() {
+  $('#trayTest')?.addEventListener('click', () => testNote().catch(() => {}));
   if (!$('#ponteTray')) return;
   addEventListener('nt-page', (e) => { if (e.detail === 'apps') paint(); });
   if (location.hash === '#apps') paint();
