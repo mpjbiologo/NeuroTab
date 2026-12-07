@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"testing"
@@ -88,6 +89,15 @@ func TestTrayNotifyFromExtension(t *testing.T) {
 		t.Fatalf("balão errado: %v", got.list)
 	}
 
+	// som: ligado por padrão (também para quem já tinha o ponte-config.json da 0.9.7.10), desliga na página
+	if !loadConfig().Sound {
+		t.Fatal("o som devia vir ligado")
+	}
+	rs.doOp("sound", false)
+	if loadConfig().Sound || !loadConfig().Notify {
+		t.Fatal("som não salvo")
+	}
+
 	// a pessoa desliga os avisos na página da Ponte: não mostra mais, e isso fica salvo
 	rs.doOp("notify", false)
 	if loadConfig().Notify {
@@ -98,6 +108,16 @@ func TestTrayNotifyFromExtension(t *testing.T) {
 	}
 	if got.count() != 1 {
 		t.Fatal("balão a mais")
+	}
+}
+
+func TestOldConfigKeepsSoundOn(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("LOCALAPPDATA", t.TempDir())
+	_ = os.MkdirAll(residentDir(), 0o700)
+	_ = os.WriteFile(configPath(), []byte(`{"notify":true,"updates":false}`), 0o600)
+	if c := loadConfig(); !c.Sound || c.Updates {
+		t.Fatalf("config antiga mal lida: %+v", c)
 	}
 }
 

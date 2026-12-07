@@ -83,7 +83,7 @@ Na pasta da Ponte (`%LOCALAPPDATA%\NeuroTab`):
 | Arquivo | Conteúdo |
 |---|---|
 | `ponte-ctl.key` | Chave aleatória do controle local (127.0.0.1:41399), recriada a cada início; só o usuário lê |
-| `ponte-config.json` | Preferências da página de configurações da Ponte (0.9.7.10): `notify` (mostrar os avisos da NeuroTab no ícone) e `updates` (procurar versão nova da Ponte) |
+| `ponte-config.json` | Preferências da página de configurações da Ponte (0.9.7.10): `notify` (mostrar os avisos da NeuroTab no ícone), `updates` (procurar versão nova da Ponte) e `sound` (som com a janelinha de aviso, 0.9.7.11) |
 | `ponte-state.json` | O último "hello" da extensão (código do QR, porta, senha derivada, endereço), para abrir a página do celular ao ligar o computador. Apagado quando a pessoa desliga a página do celular ("bye") |
 
 "Iniciar com o Windows" grava `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\NeuroTab Ponte`.

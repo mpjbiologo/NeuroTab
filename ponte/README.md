@@ -32,4 +32,9 @@ pode mostrar avisos no ícone (`{type:"notify"}`, repassado à bandeja pela oper
 na bandeja procura versão nova no GitHub 2 minutos depois de abrir e a cada 12 horas (desliga nas configurações);
 o clique em "clique aqui para atualizar" baixa a versão, confere a soma em `neurotab-ponte-SHA256SUMS.txt`, troca o
 programa e reabre a bandeja. Preferências em `ponte-config.json`.
+
+**0.9.7.11:** os avisos sobem numa janelinha própria (`toast_windows.go`, GDI puro) no canto de baixo à direita,
+sem roubar o foco e sem depender das notificações do Windows; até 3 empilhadas, tema claro/escuro, som opcional
+(`sound` em `ponte-config.json`). Em tela cheia ou apresentação não aparece nada. Se a janelinha não puder ser
+criada, cai no balão do ícone.
 Sem dependências: o ícone usa chamadas diretas ao Windows (`tray_windows.go`).
