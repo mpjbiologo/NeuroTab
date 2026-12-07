@@ -29,12 +29,13 @@ import (
 type ponteConfig struct {
 	Notify  bool `json:"notify"`  // mostrar os avisos da extensão no ícone
 	Updates bool `json:"updates"` // procurar e avisar versão nova da Ponte
+	Sound   bool `json:"sound"`   // tocar o som de aviso do Windows com a janelinha (0.9.7.11)
 }
 
 func configPath() string { return filepath.Join(residentDir(), "ponte-config.json") }
 
 func loadConfig() ponteConfig {
-	c := ponteConfig{Notify: true, Updates: true}
+	c := ponteConfig{Notify: true, Updates: true, Sound: true}
 	if b, err := os.ReadFile(configPath()); err == nil {
 		_ = json.Unmarshal(b, &c)
 	}
@@ -374,6 +375,8 @@ func (rs *resident) doOp(op string, on bool) map[string]any {
 		rs.setCfg(func(c *ponteConfig) { c.Notify = on })
 	case "updates":
 		rs.setCfg(func(c *ponteConfig) { c.Updates = on })
+	case "sound":
+		rs.setCfg(func(c *ponteConfig) { c.Sound = on })
 	case "autostart":
 		if err := setAutostart(on); err != nil {
 			return map[string]any{"error": err.Error()}
@@ -458,7 +461,8 @@ code{font-size:13px}
 <section><h2>Estado</h2><div id="st" class="muted">Carregando…</div>
 <div class="row"><button id="pause"></button><button id="qr">📱 Mostrar o QR do celular</button></div></section>
 <section><h2>Avisos no ícone</h2>
-<div class="row"><label><input type="checkbox" id="notify"> Mostrar os avisos da NeuroTab perto do relógio</label><button id="test">Testar</button></div>
+<div class="row"><label><input type="checkbox" id="notify"> Mostrar os avisos da NeuroTab numa janelinha perto do relógio</label><button id="test">Testar</button></div>
+<div class="row"><label><input type="checkbox" id="sound"> Tocar o som de aviso do Windows</label></div>
 <p class="muted">Quais avisos chegam (clima, atualizações, lembretes, Finanças, preços) você escolhe na extensão: Configurações → Sistema → Apps externos.</p></section>
 <section><h2>Atualização da Ponte</h2><div id="upd" class="muted"></div>
 <div class="row"><label><input type="checkbox" id="updates"> Procurar versão nova e avisar no ícone</label></div>
@@ -475,12 +479,12 @@ async function act(op,on){const r=await fetch('/api/do?k='+encodeURIComponent(k)
 function paint(){const s=S.status;
 $('st').innerHTML=(s.paused?'⏸️ Pausada':s.lan?'🟢 Página do celular ligada (porta '+s.port+')':'⚪ Página do celular desligada')+'<br>'+(s.browser?'🧩 Navegador conectado':'🧩 Navegador fechado')+'<br><span class="muted">Versão '+s.version+'</span>';
 $('pause').textContent=s.paused?'▶️ Retomar':'⏸️ Pausar';$('qr').disabled=!s.lan;
-$('notify').checked=S.config.notify;$('updates').checked=S.config.updates;$('autostart').checked=S.autostart;$('autostart').disabled=!S.tray;$('test').disabled=!S.config.notify;
+$('notify').checked=S.config.notify;$('sound').checked=S.config.sound;$('sound').disabled=!S.config.notify;$('updates').checked=S.config.updates;$('autostart').checked=S.autostart;$('autostart').disabled=!S.tray;$('test').disabled=!S.config.notify;
 const u=S.update;$('upd').innerHTML=u.busy?'⏳ Atualizando…':u.error?'<span class="bad">'+u.error.replace(/</g,'&lt;')+'</span>':u.newer?'🆕 Versão nova: <b>'+u.latest+'</b>':u.latest?'<span class="ok">✓ Está na versão mais nova ('+u.latest+')</span>':'Ainda não procurou.';
 $('update').hidden=!u.newer||u.busy;
 $('log').innerHTML=S.log.slice().reverse().map((e)=>'<li><span class="muted">'+new Date(e.at).toLocaleString()+'</span> · '+e.text.replace(/</g,'&lt;')+'</li>').join('')||'<li class="muted">Nada ainda.</li>'}
 $('pause').onclick=()=>act('pause',!S.status.paused);$('qr').onclick=()=>open(S.qr,'_blank');
-$('notify').onchange=(e)=>act('notify',e.target.checked);$('updates').onchange=(e)=>act('updates',e.target.checked);
+$('notify').onchange=(e)=>act('notify',e.target.checked);$('sound').onchange=(e)=>act('sound',e.target.checked);$('updates').onchange=(e)=>act('updates',e.target.checked);
 $('autostart').onchange=(e)=>act('autostart',e.target.checked);$('test').onclick=()=>act('test');
 $('check').onclick=()=>act('check');$('update').onclick=()=>act('update');
 $('quit').onclick=()=>{if(confirm('Fechar a Ponte da bandeja? A página do celular só volta com o navegador aberto.'))act('quit')};

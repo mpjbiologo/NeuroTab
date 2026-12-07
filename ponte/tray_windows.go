@@ -136,9 +136,13 @@ var tray struct {
 	nid       notifyIconData
 	taskbarRe uint32 // "TaskbarCreated": o Explorer reiniciou, o ícone volta
 	mu        sync.Mutex
-	bTitle    string
-	bText     string
-	click     func() // o que o clique no último aviso faz
+	queue     []pendingNote // avisos esperando a thread da bandeja
+	click     func()        // o que o clique no último balão faz (só no plano B)
+}
+
+type pendingNote struct {
+	title, text string
+	click       func()
 }
 
 // openURL abre um endereço no navegador padrão.
@@ -260,13 +264,28 @@ func wndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 		return 0
 	case wmBalloon:
 		tray.mu.Lock()
-		copyU16(tray.nid.szInfoTitle[:], tray.bTitle)
-		copyU16(tray.nid.szInfo[:], tray.bText)
+		q := tray.queue
+		tray.queue = nil
 		tray.mu.Unlock()
-		tray.nid.uFlags |= nifInfo
-		tray.nid.dwInfoFlags = niifInfo
-		pShellNotifyIconW.Call(nimModify, uintptr(unsafe.Pointer(&tray.nid)))
-		tray.nid.uFlags &^= nifInfo
+		for _, n := range q {
+			if screenBusy() {
+				tray.rs.log.add("Aviso guardado (tela cheia ou apresentação): %s", n.title)
+				continue
+			}
+			if showToast(n.title, n.text, n.click, tray.rs.pcfg().Sound) {
+				continue
+			}
+			// plano B: o balão do Windows no ícone
+			tray.mu.Lock()
+			tray.click = n.click
+			tray.mu.Unlock()
+			copyU16(tray.nid.szInfoTitle[:], n.title)
+			copyU16(tray.nid.szInfo[:], n.text)
+			tray.nid.uFlags |= nifInfo
+			tray.nid.dwInfoFlags = niifInfo
+			pShellNotifyIconW.Call(nimModify, uintptr(unsafe.Pointer(&tray.nid)))
+			tray.nid.uFlags &^= nifInfo
+		}
 		return 0
 	case wmRefresh:
 		setTip(&tray.nid, tipText(tray.rs.status()))
@@ -286,7 +305,8 @@ func wndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 }
 
 func runTray(rs *resident) {
-	pFreeConsole.Call() // sem janela preta
+	pFreeConsole.Call()        // sem janela preta
+	pSetProcessDPIAware.Call() // janelinhas de aviso nítidas em telas com zoom
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	tray.rs = rs
@@ -317,7 +337,7 @@ func runTray(rs *resident) {
 	rs.changed = func() { pPostMessageW.Call(hwnd, wmRefresh, 0, 0) }
 	rs.balloon = func(title, text string, click func()) {
 		tray.mu.Lock()
-		tray.bTitle, tray.bText, tray.click = title, text, click
+		tray.queue = append(tray.queue, pendingNote{title, text, click})
 		tray.mu.Unlock()
 		pPostMessageW.Call(hwnd, wmBalloon, 0, 0)
 	}

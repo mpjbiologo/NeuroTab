@@ -3761,7 +3761,7 @@ export default {
     "importe um extrato": "import a statement",
     "🔒 Só neste computador.": "🔒 Only on this computer.",
     "🔔 Avisos no ícone da bandeja": "🔔 Alerts on the tray icon",
-    "Opcional. Com a Ponte na bandeja, os avisos importantes da NeuroTab também aparecem perto do relógio (além da notificação do navegador). Vai só o título e um texto curto, direto para a Ponte neste computador.": "Optional. With the Bridge in the tray, important NeuroTab alerts also appear near the clock (besides the browser notification). Only the title and a short text go, straight to the Bridge on this computer.",
+    "Opcional. Com a Ponte na bandeja, os avisos importantes da NeuroTab também sobem numa janelinha perto do relógio (além da notificação do navegador), mesmo com as notificações do Windows silenciadas. Vai só o título e um texto curto, direto para a Ponte neste computador.": "Optional. With the Bridge in the tray, important NeuroTab alerts also pop up in a small window near the clock (besides the browser notification), even with Windows notifications muted. Only the title and a short text go, straight to the Bridge on this computer.",
     "Mostrar avisos no ícone da Ponte": "Show alerts on the Bridge icon",
     "🌦️ Clima e Defesa Civil": "🌦️ Weather and Civil Defense",
     "🆕 Atualizações da NeuroTab": "🆕 NeuroTab updates",

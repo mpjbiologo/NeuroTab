@@ -89,6 +89,7 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.7.8 — Bluetooth com diagnóstico:** a Ponte conta cada passo (conectar, ler o serviço, ligar os avisos) com o último erro e prazo de 20 s por passo; o app volta a anunciar depois de uma falha e tem "Testar pelo Bluetooth agora".
 - ✅ **0.9.7.9 — Widget de Finanças com seções, senha do cofre pelo app, tour e Ponte na bandeja (fase 1):** o Bluetooth (0.9.7.3–0.9.7.8) saiu; a ligação com o celular é só pela rede de casa.
 - ✅ **0.9.7.10 — Ponte na bandeja, fases 2 e 3:** avisos da NeuroTab no ícone (opcionais, por tipo), página de configurações da Ponte com registro, e atualização da Ponte com um clique, conferida pela soma SHA-256, que reabre a bandeja sozinha.
+- ✅ **0.9.7.11 — Avisos da Ponte em janelinha própria:** sobem perto do relógio mesmo com as notificações do Windows silenciadas, com som opcional.
 
 ### [v1.0 — Estável e completa](https://github.com/mpjbiologo/NeuroTab/milestone/6) · 1 a 2 atualizações
 - ✅ Painel de privacidade, permissões e fluxo de dados (#28): *Permissões e sites* e *Apps externos* (0.7.11.1) e *Fluxo de dados* (0.9.7.6), com o que sai, para onde e quando, por recurso.

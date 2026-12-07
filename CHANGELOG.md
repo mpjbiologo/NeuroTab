@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.9.7.11
+**Os avisos da Ponte agora sobem numa janelinha.** Atualize a Ponte (pelo aviso de versão nova da bandeja ou baixando de novo); a extensão também foi atualizada.
+
+- 🪟 **Janelinha de aviso própria da Ponte:** os avisos (inclusive o **Testar aviso**) sobem no canto de baixo à direita, acima da barra de tarefas, sem tirar o foco do que você está fazendo
+  - não depende mais das notificações do Windows: antes, o balão do ícone podia ficar escondido na central de notificações ou no "Não incomodar"
+  - some sozinha depois de alguns segundos e espera enquanto o mouse estiver em cima; clique para abrir (ou atualizar a Ponte), ✕ para fechar
+  - até 3 de uma vez, empilhadas; acompanha o tema claro ou escuro do Windows e o zoom da tela
+  - em tela cheia, jogo ou apresentação, não sobe nada por cima (fica no registro da Ponte)
+- 🔔 **Som de aviso** (o do próprio Windows), que dá para desligar nas configurações da Ponte
+
 ## v0.9.7.10
 **A Ponte na bandeja ganha avisos, página de configurações e atualização com um clique.** Atualize a extensão e a Ponte.
 

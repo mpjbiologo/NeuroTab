@@ -87,7 +87,8 @@ test('celular: notificações no widget, responder, dispensar e ligação com At
     await phone({ kind: 'call', state: 'ringing', name: 'Mãe', key: 'call1' });
     await card.locator('.pn-call.ring', { hasText: 'Mãe' }).waitFor();
     await card.locator('.pn-answer').click();
-    got = await cmds();
+    got = [];
+    for (let i = 0; i < 20 && !got.length; i++) { got = await cmds(); if (!got.length) await p.waitForTimeout(150); }
     assert.equal(got[0].action, 'answer');
     await phone({ kind: 'call', state: 'active', name: 'Mãe' });
     await card.locator('.pn-hangup').waitFor();
