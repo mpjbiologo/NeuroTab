@@ -56,6 +56,13 @@ type resident struct {
 	changed func() // avisa a bandeja (ícone e dica) que o estado mudou
 	quit    chan struct{}
 	once    sync.Once
+	// 0.9.7.10 (fases 2 e 3)
+	conf       ponteConfig
+	log        ringLog
+	upd        UpdateInfo
+	announced  string                                 // versão nova já avisada
+	balloon    func(title, text string, click func()) // aviso no ícone (só com bandeja)
+	restartExe string                                 // ao fechar, reabrir este programa (atualização)
 }
 
 // ResidentStatus: o que a bandeja e a extensão mostram.
@@ -123,8 +130,10 @@ func (rs *resident) apply(cfg *Msg) (Msg, error) {
 	}
 	srv, hub, err := startServer(cfg, rs.emit, rs.online)
 	if err != nil {
+		rs.log.add("Não abriu a página do celular: %v", err)
 		return Msg{Type: "error", Message: err.Error()}, err
 	}
+	rs.log.add("Página do celular aberta (porta %d)", srv.ready.Port)
 	rs.mu.Lock()
 	rs.srv, rs.hub = srv, hub
 	rs.mu.Unlock()
@@ -143,6 +152,7 @@ func (rs *resident) stopLAN(forget bool) {
 	rs.mu.Unlock()
 	if old != nil {
 		_ = old.http.Close()
+		rs.log.add("Página do celular fechada")
 	}
 	if forget {
 		_ = os.Remove(statePath())
@@ -180,6 +190,7 @@ func (rs *resident) session(conn net.Conn, r *bufio.Reader) {
 	if prev != nil {
 		_ = prev.send(Msg{Type: "error", Message: "outra janela da NeuroTab assumiu a Ponte"})
 	}
+	rs.log.add("Navegador conectado")
 	rs.notify()
 	ready, err := rs.apply(first)
 	_ = w.send(ready)
@@ -200,6 +211,7 @@ func (rs *resident) session(conn net.Conn, r *bufio.Reader) {
 	if bye {
 		rs.stopLAN(true)
 	}
+	rs.log.add("%s", map[bool]string{true: "A NeuroTab desligou a página do celular", false: "Navegador fechado"}[bye])
 	rs.notify()
 }
 
@@ -226,11 +238,22 @@ func loadState() *Msg {
 
 // startResident abre o controle e (se houver configuração guardada) a página do celular.
 func startResident() (*resident, net.Listener, error) {
-	l, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", ctlPort))
+	var l net.Listener
+	var err error
+	for i := 0; i < 40; i++ { // depois de uma atualização, a versão antiga leva um instante para soltar a porta
+		if l, err = net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", ctlPort)); err == nil {
+			break
+		}
+		if _, alive := residentStatus(); alive {
+			break
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
 	if err != nil {
 		return nil, nil, fmt.Errorf("a NeuroTab Ponte já está na bandeja (ou a porta %d está ocupada)", ctlPort)
 	}
-	rs := &resident{key: randHex(32), qrKey: randHex(16), quit: make(chan struct{})}
+	rs := &resident{key: randHex(32), qrKey: randHex(16), quit: make(chan struct{}), conf: loadConfig()}
+	rs.log.add("NeuroTab Ponte %s na bandeja", version)
 	_ = os.MkdirAll(residentDir(), 0o700)
 	if err := os.WriteFile(ctlKeyPath(), []byte(rs.key), 0o600); err != nil {
 		l.Close()
@@ -283,6 +306,7 @@ func (rs *resident) ctl(c net.Conn) {
 		c.Close()
 		rs.stop()
 	default:
+		rs.ctlExtra(strings.TrimSpace(op), r, c)
 		c.Close()
 	}
 }
@@ -354,6 +378,7 @@ func (rs *resident) startQR() {
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 		_, _ = w.Write([]byte(strings.Replace(string(qrJS), "export default qrcode;", "", 1)))
 	})
+	rs.configRoutes(mux, ok)
 	mux.HandleFunc("/qr", func(w http.ResponseWriter, r *http.Request) {
 		if !ok(r) {
 			http.Error(w, "não", http.StatusForbidden)
@@ -396,14 +421,40 @@ func runResident(tray bool) int {
 		fmt.Fprintln(os.Stderr, "neurotab-ponte:", err)
 		return 1
 	}
-	defer l.Close()
 	if tray && traySupported {
-		runTray(rs) // volta quando a pessoa escolhe Sair
+		go rs.updateLoop()
+		runTray(rs) // volta quando a pessoa escolhe Sair (ou ao atualizar)
 		rs.stop()
-		return 0
+	} else {
+		<-rs.quit
 	}
-	<-rs.quit
+	l.Close()
+	rs.mu.Lock()
+	exe := rs.restartExe
+	rs.mu.Unlock()
+	if exe != "" { // atualizou: abre a bandeja da versão nova (ela espera esta soltar as portas)
+		if err := spawnResidentAt(exe); err != nil {
+			fmt.Fprintln(os.Stderr, "neurotab-ponte: não reabri a bandeja:", err)
+		}
+	}
 	return 0
+}
+
+// updateLoop procura versão nova da Ponte 2 minutos depois de abrir e depois a cada 12 horas.
+func (rs *resident) updateLoop() {
+	t := time.NewTimer(2 * time.Minute)
+	defer t.Stop()
+	for {
+		select {
+		case <-rs.quit:
+			return
+		case <-t.C:
+			if rs.pcfg().Updates {
+				rs.checkUpdate(true)
+			}
+			t.Reset(12 * time.Hour)
+		}
+	}
 }
 
 // handleTray: pedidos da extensão sobre a bandeja (estado, abrir, fechar, iniciar com o sistema).
@@ -412,7 +463,7 @@ func handleTray(op string, on bool) map[string]any {
 	switch op {
 	case "start":
 		if _, ok := residentStatus(); !ok && traySupported {
-			if err := spawnResident(); err != nil {
+			if err := spawnResidentAt(""); err != nil {
 				out["error"] = err.Error()
 			}
 			for i := 0; i < 30; i++ { // espera ficar de pé (até ~3 s)
@@ -437,7 +488,22 @@ func handleTray(op string, on bool) map[string]any {
 	out["running"] = ok
 	if ok {
 		out["status"] = st
+		if u := residentConfigURL(); u != "" {
+			out["config"] = u
+		}
 	}
 	out["autostart"] = autostartOn()
 	return out
+}
+
+// residentConfigURL: o endereço da página de configurações da bandeja (com a chave), para a extensão abrir.
+func residentConfigURL() string {
+	c, r, err := dialResident("config")
+	if err != nil {
+		return ""
+	}
+	defer c.Close()
+	_ = c.SetReadDeadline(time.Now().Add(3 * time.Second))
+	line, _ := r.ReadString('\n')
+	return strings.TrimSpace(line)
 }

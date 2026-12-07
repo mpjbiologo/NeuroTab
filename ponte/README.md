@@ -25,4 +25,11 @@ mesmo com o navegador fechado (o que precisa da extensão responde 503 e o celul
 navegador abre a Ponte, essa cópia só leva as mensagens até a da bandeja (controle em 127.0.0.1:41399 com a chave
 de `ponte-ctl.key`). Menu: estado, **Mostrar o QR do celular** (página só neste computador), Pausar/Retomar,
 **Iniciar com o Windows** e Sair. A extensão liga e desliga em Configurações → Sistema → Apps externos.
+
+**0.9.7.10:** o menu ganhou **Configurações da Ponte…** (página só neste computador, com a chave na URL: estado,
+pausar, avisos no ícone, iniciar com o Windows, versão nova e o registro dos últimos acontecimentos). A extensão
+pode mostrar avisos no ícone (`{type:"notify"}`, repassado à bandeja pela operação `notify` do controle). A Ponte
+na bandeja procura versão nova no GitHub 2 minutos depois de abrir e a cada 12 horas (desliga nas configurações);
+o clique em "clique aqui para atualizar" baixa a versão, confere a soma em `neurotab-ponte-SHA256SUMS.txt`, troca o
+programa e reabre a bandeja. Preferências em `ponte-config.json`.
 Sem dependências: o ícone usa chamadas diretas ao Windows (`tray_windows.go`).

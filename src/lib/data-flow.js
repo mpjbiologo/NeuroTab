@@ -140,6 +140,13 @@ export const FLOWS = [
     when: 'De tempos em tempos.', on: () => true,
   },
   {
+    id: 'ponteTray', icon: '🕒', label: 'Ponte na bandeja: versão nova e avisos', where: 'cloud', perms: [], page: 'apps',
+    dest: 'GitHub (pela própria Ponte)',
+    sends: 'Só a consulta da última versão da Ponte e, quando você clica para atualizar, o download do programa conferido pela soma SHA-256. Os avisos da NeuroTab no ícone ficam neste computador.',
+    when: 'Com a Ponte na bandeja: 2 minutos depois de abrir e a cada 12 horas. Desliga nas configurações da Ponte.',
+    on: (c) => !!c.settings?.trayNotify?.on,
+  },
+  {
     id: 'device', icon: '🧰', label: 'Favoritos, Sistema e área de transferência nos sites', where: 'local', perms: ['bookmarks', 'systemInfo', 'clipboardSites'], page: 'permissoes',
     dest: 'Nenhum: tudo é lido e fica neste computador', sends: 'Nada sai (os favoritos só vão para a IA se você escolher distribuí-los com ela).',
     when: 'Só quando você usa o recurso.', on: (c) => any(c, 'bookmarks', 'systemInfo', 'clipboardSites'),

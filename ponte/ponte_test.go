@@ -297,7 +297,10 @@ func TestInstallStopsOldPonte(t *testing.T) {
 	self := filepath.Join(t.TempDir(), "neurotab-ponte-linux-amd64")
 	_ = os.WriteFile(self, []byte("v2"), 0o755)
 	var calls []string
-	run := func(name string, args ...string) error { calls = append(calls, name+" "+strings.Join(args, " ")); return nil }
+	run := func(name string, args ...string) error {
+		calls = append(calls, name+" "+strings.Join(args, " "))
+		return nil
+	}
 	if _, err := install(home, self, nil, run); err != nil {
 		t.Fatal(err)
 	}

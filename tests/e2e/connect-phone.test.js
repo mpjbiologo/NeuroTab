@@ -91,6 +91,12 @@ test('computador → celular: enviar, lembretes e área de transferência', asyn
     // 0.9.7.9: bandeja da Ponte em Apps externos (aqui é Linux: a Ponte responde que é só do Windows)
     await p.goto(p.url().replace(/#.*$/, '#apps'));
     await p.locator('#ponteTray p', { hasText: 'só do Windows' }).waitFor({ timeout: 8000 });
+    // 0.9.7.10: avisos no ícone da bandeja (desligados por padrão); sem bandeja, o teste diz por quê
+    assert.equal(await p.locator('[data-k="trayNotify.on"]').isChecked(), false);
+    await p.locator('[data-k="trayNotify.on"]').check();
+    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data?.settings?.trayNotify?.on === true);
+    await p.locator('#trayTest').click();
+    await p.locator('#trayTestMsg', { hasText: /bandeja/i }).waitFor({ timeout: 8000 });
     await p.goto(p.url().replace(/#.*$/, '#celular-app'));
     assert.equal(await p.locator('#connectApp a[href="#celular-bluetooth"]').count(), 0);
     await p.locator('[data-k="phoneApp.alerts"]').uncheck();

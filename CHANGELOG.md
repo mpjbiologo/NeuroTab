@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.9.7.10
+**A Ponte na bandeja ganha avisos, página de configurações e atualização com um clique.** Atualize a extensão e a Ponte.
+
+- 🔔 **Avisos da NeuroTab no ícone da bandeja (opcional, desligado por padrão):** clima e Defesa Civil, atualizações da NeuroTab, lembretes e agenda, contas a pagar e alertas de cotações aparecem perto do relógio, além da notificação do navegador
+  - você escolhe quais em Sistema → Apps externos → "Avisos no ícone da bandeja", com o botão **Testar aviso**
+  - vai só o título e um texto curto, direto para a Ponte neste computador
+- ⚙ **Configurações da Ponte:** página própria (só neste computador), aberta pelo ícone ou pelo botão em Apps externos
+  - estado, pausar e retomar, QR do celular, avisos no ícone (com teste), iniciar com o Windows, fechar a bandeja
+  - **registro** dos últimos acontecimentos (navegador conectado, página do celular aberta, avisos, atualizações)
+- 🆕 **Versão nova da Ponte com "clique aqui para atualizar":** a Ponte na bandeja procura versão nova 2 minutos depois de abrir e a cada 12 horas, e avisa no ícone
+  - um clique no aviso (ou em "Atualizar para a …" no menu) baixa a versão nova do GitHub, confere a soma SHA-256 oficial, troca o programa e reabre a bandeja sozinha
+  - dá para desligar a procura nas configurações da Ponte
+- 🔁 **A bandeja reabre sozinha depois de instalar** uma Ponte nova por cima (antes ela fechava e só voltava ao reiniciar o computador)
+
 ## v0.9.7.9
 **Finanças mais completas no widget, senha do cofre pelo celular, tour para quem chega e a Ponte na bandeja do Windows. O Bluetooth saiu.** Atualize a extensão, a Ponte e o app no celular.
 

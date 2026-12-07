@@ -15,6 +15,7 @@ import { discardTempCapture } from './lib/captures.js';
 import { loadCalendar, eventsBetween, refreshFeeds, CAL_KEY, CAL_CACHE_KEY, GOOGLE_REFRESH_MIN } from './lib/calendar.js';
 import { syncNow, syncConfig, WATCHED_KEYS } from './lib/sync.js';
 import { addClip, clipConfig, loadClips, pruneClips, CLIP_CFG_KEY, CLIP_KEY } from './lib/clipboard.js';
+import { sendTrayNote } from './lib/tray-notify.js';
 import { shareConfig, canReceive, cleanPayload, lanMirrorItems, toPayload, ponteSig, NATIVE_HOST } from './lib/clipboard-share.js';
 import { checkMail, mailConfig, notificationsFor, MAIL_CFG_KEY, GMAIL_ORIGIN } from './lib/mail.js';
 import { saveMedia, summarizeMedia } from './lib/media-save.js';
@@ -391,6 +392,7 @@ async function fireCalAlarm(name) {
     contextMessage: o.calendar.name,
     priority: 2,
   });
+  toTray('reminders', { title: '📅 ' + o.ev.title, text: [o.allDay ? t('Dia todo') : `${fmt(o.start)}–${fmt(o.end)}`, o.ev.location].filter(Boolean).join(' · ') });
 }
 
 // ---------- Sincronização entre aparelhos (#27) ----------
@@ -445,6 +447,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     requireInteraction: true,
     priority: 2,
   });
+  toTray('reminders', { title: '⏰ ' + displayTitle(it), text: (it.text && it.text !== it.title ? it.text : it.summary || '') || 'NeuroTab' });
   await updateItem(id, { notifiedAt: Date.now() });
 });
 
@@ -514,6 +517,17 @@ chrome.notifications.onClicked.addListener(async (nid) => {
   await chrome.tabs.create({ url: NEWTAB + (item ? '#item=' + item : '') }); // aviso da agenda: abre a nova aba
 });
 
+// ---------- Avisos no ícone da Ponte na bandeja (0.9.7.10) ----------
+// Opcional (Configurações → Sistema → Apps externos). Vai junto com a notificação do navegador, não no lugar dela.
+async function toTray(kind, content) {
+  try {
+    const { settings } = await loadData();
+    if (!settings.trayNotify?.on) return null;
+    return await sendTrayNote(settings.trayNotify, kind, content);
+  } catch { return null; }
+}
+globalThis.__nt.toTray = toTray;
+
 // ---------- Finanças: contas a pagar (0.9.1, #66) ----------
 // Uma vez por hora, depois da hora escolhida, avisa as contas dentro da antecedência de cada uma
 // (cada ocorrência no máximo uma vez por dia). Com o cofre bloqueado, espera: não dá para ler.
@@ -532,6 +546,7 @@ async function runFinBills({ force = false } = {}) {
   for (const [k, v] of Object.entries(sent)) if (Date.parse(now) - Date.parse(v) > 40 * 864e5) delete sent[k];
   await chrome.storage.local.set({ [FIN_SENT]: sent });
   chrome.notifications.create('finbills', { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: t(n.title), message: n.message.slice(0, 250), priority: 1 });
+  toTray('finance', { title: t(n.title), text: n.message });
   return n;
 }
 globalThis.__nt.runFinBills = runFinBills;
@@ -583,6 +598,7 @@ async function runDataAlerts() {
   for (const f of r.fired) {
     const n = alertText(f, tomorrow);
     chrome.notifications.create('dhalert:' + f.alert.id + ':' + Date.now(), { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: t(n.title), message: n.message, priority: 1 });
+    toTray(isWeatherAlert(f.alert) ? 'weather' : 'prices', { title: t(n.title), text: n.message });
   }
   return r.fired.map((f) => alertText(f, tomorrow));
 }
@@ -602,6 +618,7 @@ async function runCivilAlerts() {
   for (const a of show.slice(0, 3)) {
     const n = notifyText(a);
     chrome.notifications.create(`civil:${String(a.id).slice(0, 80)}`, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: n.title, message: n.message, priority: (SEVERITY[a.severity]?.n ?? 0) >= 3 ? 2 : 1, requireInteraction: (SEVERITY[a.severity]?.n ?? 0) >= 3 });
+    toTray('weather', { title: n.title, text: n.message, url: a.url });
   }
   return show;
 }
@@ -750,6 +767,7 @@ async function runUpdateCheck() {
           message: t('Uma nova versão foi lançada. Veja as novidades e baixe.'),
           buttons: [{ title: t('⬇ Baixar') }, { title: t('📄 Ver novidades') }],
         });
+        toTray('updates', { title: t(`NeuroTab ${u.latest} disponível`), text: t('Uma nova versão foi lançada. Veja as novidades e baixe.'), url: u.url || 'https://github.com/mpjbiologo/NeuroTab/releases/latest' });
         await chrome.storage.local.set({ [UPDATE_KEY]: { ...u, notifiedVersion: u.latest } });
       }
     } else {

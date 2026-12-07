@@ -88,6 +88,7 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.7.7 — Bluetooth com página própria:** Celular → Bluetooth, com a chave, o estado ao vivo e a lista do que falta para funcionar (ligação, Ponte, sistema, adaptador, app). Conserta o aviso de versão nova com versões de 4 números.
 - ✅ **0.9.7.8 — Bluetooth com diagnóstico:** a Ponte conta cada passo (conectar, ler o serviço, ligar os avisos) com o último erro e prazo de 20 s por passo; o app volta a anunciar depois de uma falha e tem "Testar pelo Bluetooth agora".
 - ✅ **0.9.7.9 — Widget de Finanças com seções, senha do cofre pelo app, tour e Ponte na bandeja (fase 1):** o Bluetooth (0.9.7.3–0.9.7.8) saiu; a ligação com o celular é só pela rede de casa.
+- ✅ **0.9.7.10 — Ponte na bandeja, fases 2 e 3:** avisos da NeuroTab no ícone (opcionais, por tipo), página de configurações da Ponte com registro, e atualização da Ponte com um clique, conferida pela soma SHA-256, que reabre a bandeja sozinha.
 
 ### [v1.0 — Estável e completa](https://github.com/mpjbiologo/NeuroTab/milestone/6) · 1 a 2 atualizações
 - ✅ Painel de privacidade, permissões e fluxo de dados (#28): *Permissões e sites* e *Apps externos* (0.7.11.1) e *Fluxo de dados* (0.9.7.6), com o que sai, para onde e quando, por recurso.
@@ -95,7 +96,7 @@ Primeiro a base, depois os recursos.
 - Revisão geral: textos, acessibilidade, desempenho e documentação.
 
 ### [1.x — Depois da 1.0](https://github.com/mpjbiologo/NeuroTab/milestone/7)
-**NeuroTab Connect (#93):** a central de notificações e as ligações (0.9.7.2) já saíram; o Bluetooth foi testado e removido (0.9.7.9). **Ponte na bandeja:** fase 1 na 0.9.7.9; faltam a página de configurações da Ponte (fase 2) e a atualização automática do processo da bandeja (fase 3). Faltam SMS, bateria e encontrar o celular, junto com a publicação do app na Google Play (o guia já está em `docs/store/PLAY.md`). Por enquanto, o app segue pelo link direto do APK.
+**NeuroTab Connect (#93):** a central de notificações e as ligações (0.9.7.2) já saíram; o Bluetooth foi testado e removido (0.9.7.9). **Ponte na bandeja:** fase 1 na 0.9.7.9; fases 2 e 3 (configurações, avisos e atualização com um clique) na 0.9.7.10. Faltam SMS, bateria e encontrar o celular, junto com a publicação do app na Google Play (o guia já está em `docs/store/PLAY.md`). Por enquanto, o app segue pelo link direto do APK.
 
 Cadernos de pesquisa nativos, sem servidor próprio (#10, no lugar do adaptador do Open Notebook), Modo Investigação (#23), mapa de conhecimento (#22), automações visuais (#24), espaços de trabalho (#25), diálogo entre dois modelos de IA (#21), linha do tempo e métricas (#30, #31), widgets de terceiros (#32), versão desktop (#33), perfis independentes para computadores compartilhados (#47), modo múltiplos monitores com um perfil por monitor (#65, junto com #25 e #47, que pedem a mesma base de "configurações por contexto"), canais compartilhados com outras pessoas (#81), central de entretenimento por voz (#48) navegador para Android baseado em Chromium com atualizações pelo GitHub (#42) e Saúde da mulher com Modo feminino (#73, formato ainda em estudo).
 

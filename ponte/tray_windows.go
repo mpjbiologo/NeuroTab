@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"runtime"
 	"strings"
+	"sync"
 	"syscall"
 	"unsafe"
 )
@@ -48,30 +49,36 @@ var (
 )
 
 const (
-	wmDestroy    = 0x0002
-	wmCommand    = 0x0111
-	wmApp        = 0x8000
-	wmTray       = wmApp + 1
-	wmRefresh    = wmApp + 2
-	wmLButtonUp  = 0x0202
-	wmRButtonUp  = 0x0205
-	nimAdd       = 0
-	nimModify    = 1
-	nimDelete    = 2
-	nifMessage   = 0x1
-	nifIcon      = 0x2
-	nifTip       = 0x4
-	mfString     = 0x0
-	mfGrayed     = 0x1
-	mfChecked    = 0x8
-	mfSeparator  = 0x800
-	tpmReturnCmd = 0x100
-	tpmRightBtn  = 0x2
+	wmDestroy       = 0x0002
+	wmCommand       = 0x0111
+	wmApp           = 0x8000
+	wmTray          = wmApp + 1
+	wmRefresh       = wmApp + 2
+	wmBalloon       = wmApp + 3
+	nifInfo         = 0x10
+	niifInfo        = 0x1
+	ninBalloonClick = 0x405
+	wmLButtonUp     = 0x0202
+	wmRButtonUp     = 0x0205
+	nimAdd          = 0
+	nimModify       = 1
+	nimDelete       = 2
+	nifMessage      = 0x1
+	nifIcon         = 0x2
+	nifTip          = 0x4
+	mfString        = 0x0
+	mfGrayed        = 0x1
+	mfChecked       = 0x8
+	mfSeparator     = 0x800
+	tpmReturnCmd    = 0x100
+	tpmRightBtn     = 0x2
 )
 
 // ids do menu
 const (
 	cmdQR = iota + 100
+	cmdConfig
+	cmdUpdate
 	cmdPause
 	cmdAutostart
 	cmdQuit
@@ -128,6 +135,26 @@ var tray struct {
 	icon      uintptr
 	nid       notifyIconData
 	taskbarRe uint32 // "TaskbarCreated": o Explorer reiniciou, o ícone volta
+	mu        sync.Mutex
+	bTitle    string
+	bText     string
+	click     func() // o que o clique no último aviso faz
+}
+
+// openURL abre um endereço no navegador padrão.
+func openURL(u string) {
+	pShellExecuteW.Call(0, uintptr(unsafe.Pointer(u16("open"))), uintptr(unsafe.Pointer(u16(u))), 0, 0, 1)
+}
+
+func copyU16(dst []uint16, s string) {
+	for i := range dst {
+		dst[i] = 0
+	}
+	w, _ := syscall.UTF16FromString(s)
+	if len(w) > len(dst) {
+		w = append(w[:len(dst)-1], 0)
+	}
+	copy(dst, w)
 }
 
 func u16(s string) *uint16 { p, _ := syscall.UTF16PtrFromString(s); return p }
@@ -171,6 +198,13 @@ func showMenu(hwnd uintptr) {
 		qrFlags |= mfGrayed
 	}
 	add(qrFlags, cmdQR, "Mostrar o QR do celular")
+	add(mfString, cmdConfig, "Configurações da Ponte…")
+	tray.rs.mu.Lock()
+	upd := tray.rs.upd
+	tray.rs.mu.Unlock()
+	if upd.Newer && !upd.Busy {
+		add(mfString, cmdUpdate, "Atualizar para a "+upd.Latest)
+	}
 	if st.Paused {
 		add(mfString, cmdPause, "Retomar")
 	} else {
@@ -191,8 +225,14 @@ func showMenu(hwnd uintptr) {
 	switch int(cmd) {
 	case cmdQR:
 		if u := tray.rs.qrURL(); u != "" {
-			pShellExecuteW.Call(0, uintptr(unsafe.Pointer(u16("open"))), uintptr(unsafe.Pointer(u16(u))), 0, 0, 1)
+			openURL(u)
 		}
+	case cmdConfig:
+		if u := tray.rs.configURL(); u != "" {
+			openURL(u)
+		}
+	case cmdUpdate:
+		go tray.rs.selfUpdate()
 	case cmdPause:
 		go tray.rs.setPaused(!st.Paused)
 	case cmdAutostart:
@@ -205,9 +245,28 @@ func showMenu(hwnd uintptr) {
 func wndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 	switch msg {
 	case wmTray:
-		if l := uint32(lParam) & 0xffff; l == wmRButtonUp || l == wmLButtonUp {
+		switch l := uint32(lParam) & 0xffff; l {
+		case wmRButtonUp, wmLButtonUp:
 			showMenu(hwnd)
+		case ninBalloonClick:
+			tray.mu.Lock()
+			f := tray.click
+			tray.click = nil
+			tray.mu.Unlock()
+			if f != nil {
+				go f()
+			}
 		}
+		return 0
+	case wmBalloon:
+		tray.mu.Lock()
+		copyU16(tray.nid.szInfoTitle[:], tray.bTitle)
+		copyU16(tray.nid.szInfo[:], tray.bText)
+		tray.mu.Unlock()
+		tray.nid.uFlags |= nifInfo
+		tray.nid.dwInfoFlags = niifInfo
+		pShellNotifyIconW.Call(nimModify, uintptr(unsafe.Pointer(&tray.nid)))
+		tray.nid.uFlags &^= nifInfo
 		return 0
 	case wmRefresh:
 		setTip(&tray.nid, tipText(tray.rs.status()))
@@ -256,6 +315,12 @@ func runTray(rs *resident) {
 	setTip(&tray.nid, tipText(rs.status()))
 	pShellNotifyIconW.Call(nimAdd, uintptr(unsafe.Pointer(&tray.nid)))
 	rs.changed = func() { pPostMessageW.Call(hwnd, wmRefresh, 0, 0) }
+	rs.balloon = func(title, text string, click func()) {
+		tray.mu.Lock()
+		tray.bTitle, tray.bText, tray.click = title, text, click
+		tray.mu.Unlock()
+		pPostMessageW.Call(hwnd, wmBalloon, 0, 0)
+	}
 	go func() { <-rs.quit; pPostMessageW.Call(hwnd, wmDestroy, 0, 0) }() // "Fechar a bandeja" pela extensão
 	var m msgT
 	for {
@@ -268,11 +333,14 @@ func runTray(rs *resident) {
 	}
 }
 
-// spawnResident abre a Ponte na bandeja, solta (continua depois que o navegador fecha a conexão).
-func spawnResident() error {
-	exe, err := os.Executable()
-	if err != nil {
-		return err
+// spawnResidentAt abre a Ponte na bandeja, solta (continua depois que o navegador fecha a conexão).
+// exe vazio = este programa.
+func spawnResidentAt(exe string) error {
+	if exe == "" {
+		var err error
+		if exe, err = os.Executable(); err != nil {
+			return err
+		}
 	}
 	cmd := exec.Command(exe, "--bandeja")
 	// DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_BREAKAWAY_FROM_JOB: o navegador não leva junto ao fechar
