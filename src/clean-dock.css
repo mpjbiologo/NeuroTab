@@ -13,8 +13,8 @@
 .pos-top .dk-bar { align-items: flex-start; }
 .pos-left .dk-bar, .pos-right .dk-bar { flex-direction: column; align-items: flex-start; }
 .pos-right .dk-bar { align-items: flex-end; }
-.bg-glass .dk-bar { background: color-mix(in oklch, var(--dk-base, var(--surface-solid)) calc(var(--dk-alpha, .7) * 100%), transparent); backdrop-filter: blur(18px) saturate(1.4); }
-.bg-solid .dk-bar { background: color-mix(in oklch, var(--dk-base, var(--surface-solid)) calc(var(--dk-alpha, .7) * 100%), transparent); }
+.bg-glass .dk-bar { background: color-mix(in oklch, var(--dk-base, var(--surface-solid)) calc(var(--dk-alpha-auto, var(--dk-alpha, .7)) * 100%), transparent); backdrop-filter: blur(18px) saturate(1.4); }
+.bg-solid .dk-bar { background: color-mix(in oklch, var(--dk-base, var(--surface-solid)) calc(var(--dk-alpha-auto, var(--dk-alpha, .7)) * 100%), transparent); }
 .bg-none .dk-bar { background: none; }
 .bordered .dk-bar { border: 1px solid var(--border); box-shadow: var(--shadow-md, 0 8px 30px rgba(0,0,0,.25)); }
 .dk-item { position: relative; display: grid; justify-items: center; gap: 3px; border: 0; background: none; padding: 0; color: var(--text); text-decoration: none; font: inherit; cursor: pointer; transform-origin: center bottom; transform: scale(var(--dk-scale, 1)); transition: transform .12s ease; }
@@ -81,13 +81,13 @@ body.dock-top.has-sdock.sdock-top #center { padding-top: calc(52px + var(--sdock
 .autohide.vanish:hover .dk-bar, .autohide.vanish:focus-within .dk-bar, .autohide.vanish:has(.dk-folder[aria-expanded="true"]) .dk-bar { opacity: 1; }
 /* por cima dos widgets: esmaecida */
 .cl-dock.normal .dk-bar { transition: transform .25s ease, opacity .2s ease; }
-.cl-dock.normal.over-content:not(.vanish):not(:hover):not(:focus-within):not(:has(.dk-folder[aria-expanded="true"])) .dk-bar { opacity: .32; }
+.cl-dock.normal.over-content:not(.vanish):not(:hover):not(:focus-within):not(:has(.dk-folder[aria-expanded="true"])) .dk-bar { opacity: .55; }
 /* a coluna do canto e a dock embaixo nunca se encostam: a dock deixa a faixa da direita livre */
 body.has-sdock .cl-dock.normal.pos-bottom, body.has-sdock .cl-dock.normal.pos-top { padding-right: 96px; padding-left: 96px; }
 body.has-sdock .cl-dock.normal.pos-right { bottom: calc(var(--stack-top, 90px) + 10px); }
 /* a pasta aberta usa o mesmo fundo da dock (0.9.3.13) */
-.dk-pop.bg-glass { background: color-mix(in oklch, var(--dk-base, var(--surface-solid)) calc(var(--dk-alpha, .7) * 100%), transparent); backdrop-filter: blur(18px) saturate(1.4); }
-.dk-pop.bg-solid { background: color-mix(in oklch, var(--dk-base, var(--surface-solid)) calc(var(--dk-alpha, .7) * 100%), transparent); backdrop-filter: none; }
+.dk-pop.bg-glass { background: color-mix(in oklch, var(--dk-base, var(--surface-solid)) calc(var(--dk-alpha-auto, var(--dk-alpha, .7)) * 100%), transparent); backdrop-filter: blur(18px) saturate(1.4); }
+.dk-pop.bg-solid { background: color-mix(in oklch, var(--dk-base, var(--surface-solid)) calc(var(--dk-alpha-auto, var(--dk-alpha, .7)) * 100%), transparent); backdrop-filter: none; }
 .dk-pop.bg-none { background: transparent; backdrop-filter: blur(14px); }
 .dk-pop:not(.bordered) { border-color: transparent; box-shadow: none; }
 .dk-pop.bg-none .dk-pop-item, .dk-pop.bg-none .dk-pop-h { text-shadow: 0 1px 6px var(--bg); }
@@ -99,3 +99,24 @@ body.has-sdock .cl-dock.normal.pos-right { bottom: calc(var(--stack-top, 90px) +
 .dk-pop.window .dk-pop-item .dk-name { max-width: 100%; }
 /* cor própria: texto legível sobre ela (0.9.3.14) */
 .cl-dock[style*="--dk-text"] .dk-bar, .dk-pop[style*="--dk-text"] { color: var(--dk-text); --text: var(--dk-text); --text-2: var(--dk-text-2); --text-3: var(--dk-text-2); --tint-2: color-mix(in oklch, var(--dk-text) 9%, transparent); --border: color-mix(in oklch, var(--dk-text) 16%, transparent); }
+
+/* contraste automático sobre o papel de parede (0.9.7.12): uma tinta para a barra toda, pelo pior pedaço do fundo */
+.cl-dock[data-ct="dark"] .dk-bar, .cl-dock[data-ct="dark"] .dk-pop { --text: oklch(0.98 0 0); --text-2: oklch(0.9 0 0); --text-3: oklch(0.84 0 0); --muted: oklch(0.84 0 0); --tint-2: oklch(1 0 0 / .14); --border: oklch(1 0 0 / .2); color: var(--text); }
+.cl-dock[data-ct="light"] .dk-bar, .cl-dock[data-ct="light"] .dk-pop { --text: oklch(0.2 0.01 260); --text-2: oklch(0.28 0.01 260); --text-3: oklch(0.36 0.01 260); --muted: oklch(0.36 0.01 260); --tint-2: oklch(0.2 0.01 260 / .1); --border: oklch(0.2 0.01 260 / .18); color: var(--text); }
+/* contorno sutil nos ícones, para não se perderem nas partes claras ou escuras da imagem */
+.cl-dock[data-ct="dark"] .dk-bar .dk-ic > :is(svg, img, .dk-emoji, .tic) { filter: drop-shadow(0 0 1.5px oklch(0 0 0 / .55)); }
+.cl-dock[data-ct="light"] .dk-bar .dk-ic > :is(svg, img, .dk-emoji, .tic) { filter: drop-shadow(0 0 1.5px oklch(1 0 0 / .7)); }
+.cl-dock[data-ct="dark"] .dk-name { text-shadow: 0 1px 2px oklch(0 0 0 / .5); }
+.cl-dock[data-ct="light"] .dk-name { text-shadow: 0 0 4px oklch(1 0 0 / .6); }
+/* sem conseguir ler a imagem: sombra mais forte */
+.cl-dock[data-ct-safe] .dk-bar { box-shadow: var(--shadow-pop); }
+/* contador que se confundia com o fundo: pastilha sólida na cor da tinta */
+.cl-dock[data-ct-badge] .dk-count { background: var(--text); color: var(--surface-solid); box-shadow: 0 0 0 1.5px var(--surface-solid); }
+.cl-dock[data-ct-badge][data-ct="dark"] .dk-count { color: oklch(0.2 0.01 260); box-shadow: 0 0 0 1.5px oklch(0.2 0.01 260 / .6); }
+.cl-dock[data-ct-badge][data-ct="light"] .dk-count { color: oklch(0.98 0 0); box-shadow: 0 0 0 1.5px oklch(1 0 0 / .6); }
+.cl-dock[data-ct-badge] .dk-folder-ic { background: var(--tint-2); }
+/* sistema pedindo mais contraste: borda sempre visível */
+@media (prefers-contrast: more) { .cl-dock[data-ct] .dk-bar { border: 1px solid var(--border); } }
+.cl-dock[data-ct="dark"] .dk-item:hover::after { background: oklch(0.22 0.01 260 / .92); color: oklch(0.98 0 0); }
+.cl-dock[data-ct="light"] .dk-item:hover::after { background: oklch(0.98 0 0 / .94); color: oklch(0.2 0.01 260); }
+.cl-dock[data-ct-accent] .dk-bar .gicon.gi-accent { color: var(--text); }

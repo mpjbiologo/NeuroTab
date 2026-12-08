@@ -4,6 +4,7 @@
 // Configurações → Aparência → "Texto sobre o papel de parede": Automático (padrão), Claro ou Escuro.
 import { S } from './state.js';
 import { fieldTone } from '../lib/field-tone.js';
+import { surfaceTone, targetFor, badgeNeedsSolid, effLum, relLum, ratio } from '../lib/surface-contrast.js';
 
 export { fieldTone };
 
@@ -75,6 +76,21 @@ export function regionLum(gridData, rect, vw, vh) {
   return (mean + p75) / 2;
 }
 
+/** Parte mais escura (p10), mais clara (p90) e média da luminância atrás de um retângulo (0.9.7.12). */
+export function regionRange(gridData, rect, vw, vh) {
+  const { w, h, lum } = gridData;
+  const x0 = Math.max(0, Math.floor((rect.left / vw) * w));
+  const x1 = Math.min(w, Math.ceil((rect.right / vw) * w));
+  const y0 = Math.max(0, Math.floor((rect.top / vh) * h));
+  const y1 = Math.min(h, Math.ceil((rect.bottom / vh) * h));
+  const vals = [];
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) vals.push(lum[y * w + x]);
+  if (!vals.length) return null;
+  vals.sort((a, b) => a - b);
+  const at = (q) => vals[Math.min(vals.length - 1, Math.floor(vals.length * q))];
+  return { lo: at(0.1), hi: at(0.9), mid: vals.reduce((a, b) => a + b, 0) / vals.length };
+}
+
 /** Cor média [r, g, b] (0–255) da grade dentro de um retângulo da janela (null se fora). */
 export function regionColor(gridData, rect, vw, vh) {
   const { w, h, rgb } = gridData;
@@ -102,6 +118,76 @@ export function bgRGBA(el) {
   return [d[0], d[1], d[2], d[3] / 255];
 }
 
+/** Qualquer cor CSS (oklch, color-mix, var já resolvida…) como [r, g, b]. */
+function cssRGB(css) {
+  if (!css) return null;
+  const tmp = document.createElement('i');
+  tmp.style.cssText = `position:absolute;visibility:hidden;background:${css}`;
+  document.body.append(tmp);
+  const c = bgRGBA(tmp);
+  tmp.remove();
+  return c[3] ? c.slice(0, 3) : null;
+}
+
+// ---------- Dock de atalhos sobre o papel de parede (0.9.7.12) ----------
+// Uma tinta para a barra toda (clara ou escura), escolhida pelo pior pedaço do fundo atrás dela; se nenhuma
+// chegar ao mínimo (3:1 ícones, 4,5:1 com nomes), o vidro fica mais opaco só até chegar. Sem conseguir ler a
+// imagem (site sem permissão), modo seguro: vidro mais opaco e sombra.
+const DOCKS = ['#ntDock', '#clDock'];
+
+function setData(el, k, v) {
+  if (v == null || v === false) { if (k in el.dataset) delete el.dataset[k]; } else if (el.dataset[k] !== String(v)) el.dataset[k] = String(v);
+}
+function setVar(el, k, v) {
+  if (v == null) { if (el.style.getPropertyValue(k)) el.style.removeProperty(k); } else if (el.style.getPropertyValue(k) !== v) el.style.setProperty(k, v);
+}
+function clearDock(box) {
+  for (const k of ['ct', 'ctBoost', 'ctSafe', 'ctBadge', 'ctAccent']) setData(box, k, null);
+  setVar(box, '--dk-alpha-auto', null);
+}
+
+function paintDocks(dim, { mode = 'auto', wallOn = false } = {}) {
+  const more = typeof matchMedia === 'function' && matchMedia('(prefers-contrast: more)').matches;
+  for (const sel of DOCKS) {
+    const box = document.querySelector(sel);
+    if (!box) continue;
+    const bar = box.querySelector('.dk-bar');
+    if (box.hidden || !bar || !wallOn) { clearDock(box); continue; }
+    const r = bar.getBoundingClientRect();
+    if (!r.width || !r.height) { clearDock(box); continue; }
+    const cs = getComputedStyle(box);
+    const base = cssRGB(cs.getPropertyValue('--dk-base').trim() || 'var(--surface-solid)') || [27, 29, 36];
+    const none = box.classList.contains('bg-none');
+    const a0 = none ? 0 : Number(box.style.getPropertyValue('--dk-alpha')) || 0.7;
+    const custom = box.style.getPropertyValue('--dk-text').trim();
+    // tinta fixa: cor própria da pessoa, ou "Texto sobre o papel de parede" = Claro/Escuro
+    const ink = custom ? (relLum(cssRGB(custom) || [0, 0, 0]) > 0.4 ? 'dark' : 'light') : mode === 'light' ? 'dark' : mode === 'dark' ? 'light' : null;
+    const k = 1 - Math.min(0.9, Math.max(0, dim));
+    const range = grid ? regionRange(grid, r, innerWidth, innerHeight) : null;
+    let res;
+    if (range) {
+      const wall = { lo: range.lo * k, hi: range.hi * k, mid: range.mid * k };
+      res = surfaceTone(base, a0, wall, { target: targetFor({ labels: box.classList.contains('labels'), more }), ink, canBoost: !none });
+      res.mid = wall.mid;
+      res.safe = false;
+    } else {
+      // não deu para ler a imagem: modo seguro
+      const tone = ink || (relLum(base) > 0.4 ? 'light' : 'dark');
+      const alpha = none ? 0 : Math.max(a0, 0.82);
+      res = { tone, alpha, boosted: alpha > a0, safe: true, mid: tone === 'light' ? 0.6 : 0.05 };
+    }
+    setData(box, 'ct', custom ? null : res.tone);
+    setData(box, 'ctBoost', res.boosted ? '1' : null);
+    setData(box, 'ctSafe', res.safe ? '1' : null);
+    setVar(box, '--dk-alpha-auto', res.boosted ? String(res.alpha) : null);
+    const accent = cssRGB(getComputedStyle(document.body).getPropertyValue('--accent').trim());
+    const eff = effLum(base, res.alpha, res.mid);
+    setData(box, 'ctBadge', accent && badgeNeedsSolid(accent, eff) ? '1' : null);
+    // ícones "na cor de destaque" que se confundem com o fundo passam a usar a tinta
+    setData(box, 'ctAccent', accent && ratio(relLum(accent), eff) < 3 ? '1' : null);
+  }
+}
+
 /** Decide o tom do texto: 'light' (letra escura sobre fundo claro) ou 'dark' (letra clara). */
 export function toneFor(lum, dim = 0) {
   if (lum == null) return null;
@@ -119,7 +205,10 @@ function clear() {
   for (const el of document.querySelectorAll('.wall-light, .wall-dark')) el.classList.remove('wall-light', 'wall-dark');
   document.body.dataset.wallTone = '';
   clearFields();
+  for (const sel of DOCKS) { const b = document.querySelector(sel); if (b) clearDock(b); }
 }
+
+let unreadable = false; // há papel de parede, mas não deu para ler os pixels
 
 // ---------- Caixas de texto que reagem ao papel de parede (0.9.4.1) ----------
 // Em caixas translúcidas (widgets de vidro, sem fundo, a barra de busca), os campos de texto pegam um
@@ -155,18 +244,25 @@ function paintFields(dim) {
 function paint() {
   const mode = S.data?.settings?.wallText || 'auto';
   const els = TARGETS.flatMap((sel) => [...document.querySelectorAll(sel)]);
+  const wallOn = !!(S.data?.settings?.bgEnabled && lastUrl);
   if (mode === 'light' || mode === 'dark') {
     paintFields(dimNow());
+    paintDocks(dimNow(), { mode, wallOn });
     // forçado: "Claro" = letra clara, "Escuro" = letra escura (vale com ou sem papel de parede)
     for (const el of els) { el.classList.toggle('wall-dark', mode === 'light'); el.classList.toggle('wall-light', mode === 'dark'); }
     document.body.dataset.wallTone = mode === 'light' ? 'dark' : 'light';
     return;
   }
-  if (!grid) { clear(); return; }
+  if (!grid) {
+    clear();
+    if (wallOn && unreadable) paintDocks(dimNow(), { mode, wallOn });
+    return;
+  }
   const vw = innerWidth;
   const vh = innerHeight;
   const dim = dimNow();
   paintFields(dim);
+  paintDocks(dim, { mode, wallOn });
   const tones = [];
   for (const el of els) {
     const r = el.getBoundingClientRect();
@@ -187,13 +283,14 @@ export async function updateWallContrast() {
   if (url !== lastUrl) {
     lastUrl = url;
     grid = null;
+    unreadable = false;
     if (url) {
       try {
         const img = await loadBitmap(url);
         if (my !== busy) return;
         grid = coverGrid(img, innerWidth, innerHeight);
         img.close?.();
-      } catch { grid = null; }
+      } catch { grid = null; unreadable = true; }
     }
   } else if (grid && (grid.vw !== innerWidth || grid.vh !== innerHeight) && url) {
     try { const img = await loadBitmap(url); grid = coverGrid(img, innerWidth, innerHeight); img.close?.(); } catch { /* fica a grade antiga */ }
@@ -214,6 +311,12 @@ export function setupWallContrast() {
   const area = document.getElementById('widgets') || document.querySelector('main');
   if (area) new MutationObserver(() => later(200)).observe(area, { childList: true, subtree: false });
   addEventListener('nt-layout', () => later(200));
+  // a dock de atalhos (normal e Modo Clean) redesenhada, mostrada, escondida ou trocando de lugar
+  for (const sel of DOCKS) {
+    const box = document.querySelector(sel);
+    if (box) new MutationObserver(() => later(80)).observe(box, { childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  }
+  if (typeof matchMedia === 'function') matchMedia('(prefers-contrast: more)').addEventListener?.('change', () => later(0));
   addEventListener('scroll', () => later(150), { passive: true, capture: true });
   later(0);
   return { refresh: () => later(0) };
