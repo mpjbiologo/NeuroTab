@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.9.7.12
+**A dock de atalhos agora se adapta ao papel de parede.** Os ícones não somem mais sobre fotos claras (como o céu da foto do dia do Bing).
+
+- 🎨 **Contraste automático na dock** (normal e do Modo Clean): mede a imagem atrás da barra, soma o vidro da própria dock e escolhe **uma** cor de ícone para a barra toda, clara ou escura, pelo pedaço mais difícil do fundo
+  - mínimo de contraste de 3:1 para ícones e 4,5:1 com os nomes à mostra (com "mais contraste" ligado no sistema, 4,5:1 e 7:1)
+- 🪟 **Reforço só quando precisa:** em fundos misturados (nuvem branca com prédio escuro), o vidro fica mais opaco só até chegar ao mínimo e volta ao normal quando a imagem muda
+- ✏️ **Contorno sutil nos ícones** e **contadores sólidos** quando a cor de destaque se confunde com o fundo; ícones "na cor de destaque" passam a usar a tinta legível nesses casos
+- 🌫️ Por cima dos widgets, a dock esmaece menos (55% em vez de 32%)
+- 🛟 Se a imagem não puder ser lida (site sem permissão), modo seguro: vidro mais opaco e sombra
+- Continua valendo "Texto sobre o papel de parede" (Automático, Claro, Escuro) e a cor própria da dock (aí só a opacidade se ajusta, se precisar)
+
 ## v0.9.7.11
 **Os avisos da Ponte agora sobem numa janelinha.** Atualize a Ponte (pelo aviso de versão nova da bandeja ou baixando de novo); a extensão também foi atualizada.
 
