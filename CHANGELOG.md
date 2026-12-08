@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.9.7.13
+**Correções para o Firefox, vindas da matriz de testes nos navegadores (#13).**
+
+- 🔔 **Firefox: lembretes, despertador, timer, alertas da Defesa Civil, aviso de atualização e notificações do celular voltam a aparecer.** O Firefox recusava a notificação inteira quando ela tinha botões ou a opção de ficar na tela
+  - agora essas opções saem só no Firefox e **o clique na notificação faz a ação principal**: abre a nota do lembrete, para o som do despertador e do timer, abre as novidades da atualização e abre a nova aba para as notificações do celular
+  - a notificação diz o que o clique faz; no Chrome e no Edge, nada muda (os botões continuam)
+- 🧮 **Firefox 140 a 144 (ESR):** as Configurações davam erro ao abrir, porque a medição do espaço usado só existe a partir do Firefox 145; agora a NeuroTab estima o espaço nessas versões
+- 🧪 **Mais testes no Firefox de verdade**, que agora rodam no Firefox atual **e no 140 ESR** a cada mudança:
+  - todas as páginas e as 44 páginas das Configurações abrem sem erro;
+  - os três idiomas;
+  - todos os widgets juntos nos três temas;
+  - a busca (Ctrl+K);
+  - todos os tipos de notificação;
+  - o banco de dados local, o uso do armazenamento e o contraste da dock
+- 📋 A matriz de navegadores (`docs/dev/NAVEGADORES.md`) foi atualizada com o que agora é automático e as limitações conhecidas de cada navegador
+
 ## v0.9.7.12
 **A dock de atalhos agora se adapta ao papel de parede.** Os ícones não somem mais sobre fotos claras (como o céu da foto do dia do Bing).
 

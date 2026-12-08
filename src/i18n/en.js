@@ -3779,6 +3779,9 @@ export default {
     "GitHub (pela própria Ponte)": "GitHub (by the Bridge itself)",
     "Só a consulta da última versão da Ponte e, quando você clica para atualizar, o download do programa conferido pela soma SHA-256. Os avisos da NeuroTab no ícone ficam neste computador.": "Only the check for the Bridge's latest version and, when you click to update, the program download verified by its SHA-256 sum. NeuroTab alerts on the icon stay on this computer.",
     "Com a Ponte na bandeja: 2 minutos depois de abrir e a cada 12 horas. Desliga nas configurações da Ponte.": "With the Bridge in the tray: 2 minutes after it opens and every 12 hours. Turn it off in the Bridge settings.",
+    "Clique para parar o som.": "Click to stop the sound.",
+    "Clique para ver as novidades.": "Click to see what's new.",
+    "Clique para abrir.": "Click to open.",
   },
   html: {
     "Uma tela limpa: data, relógio grande, a barra do dia, a pesquisa e os atalhos. Widgets e barras ficam escondidos (nada se perde: desligue para voltar como estava). Atalho na nova aba: <kbd>Alt+Z</kbd>.": "A clean screen: date, big clock, day bar, search and shortcuts. Widgets and bars are hidden (nothing is lost: turn it off to go back). Shortcut on the new tab: <kbd>Alt+Z</kbd>.",

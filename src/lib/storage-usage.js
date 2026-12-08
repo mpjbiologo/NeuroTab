@@ -89,6 +89,15 @@ export async function localUsage() {
   return out;
 }
 
+/** Total de bytes do storage.local: exato no Chrome e no Firefox 145+, estimado no Firefox 140–144 (0.9.7.13). */
+export async function localBytes() {
+  if (typeof chrome.storage.local.getBytesInUse === 'function') {
+    try { return await chrome.storage.local.getBytesInUse(null); } catch { /* cai na estimativa */ }
+  }
+  const all = await chrome.storage.local.get(null);
+  return Object.values(all).reduce((n, v) => n + sizeOf(v), 0);
+}
+
 /** Bytes de cada store do IndexedDB. */
 export async function idbUsage() {
   const d = await openDB();

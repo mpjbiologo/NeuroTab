@@ -16,6 +16,7 @@ import { loadCalendar, eventsBetween, refreshFeeds, CAL_KEY, CAL_CACHE_KEY, GOOG
 import { syncNow, syncConfig, WATCHED_KEYS } from './lib/sync.js';
 import { addClip, clipConfig, loadClips, pruneClips, CLIP_CFG_KEY, CLIP_KEY } from './lib/clipboard.js';
 import { sendTrayNote } from './lib/tray-notify.js';
+import { notify } from './lib/notify.js';
 import { shareConfig, canReceive, cleanPayload, lanMirrorItems, toPayload, ponteSig, NATIVE_HOST } from './lib/clipboard-share.js';
 import { checkMail, mailConfig, notificationsFor, MAIL_CFG_KEY, GMAIL_ORIGIN } from './lib/mail.js';
 import { saveMedia, summarizeMedia } from './lib/media-save.js';
@@ -205,7 +206,7 @@ async function flashBadge(tabId, ok, detail = '') {
 const DL_PAGES = sitePatterns(); // 0.9.3.1: Instagram, TikTok, X e os outros sites compatíveis (media-sites.js)
 
 function notifyDownloaded(item) {
-  chrome.notifications.create('media-dl:' + item.id, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: t('⬇ Vídeo baixado'), message: (item.title || item.url || '').slice(0, 200) });
+  notify('media-dl:' + item.id, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: t('⬇ Vídeo baixado'), message: (item.title || item.url || '').slice(0, 200) });
 }
 
 /** "Baixar junto ao salvar" (Configurações → Mídia): sem perguntar nada; só com as permissões já dadas. */
@@ -223,7 +224,7 @@ async function mediaSaved({ item, existed, pending }) {
   const m = item.media || {};
   const title = m.status === 'processado' ? t('🎬 Salvo no cérebro') + (m.category ? ` · ${m.category}` : '') : existed ? t('🎬 Já estava salvo — atualizado') : t('🎬 Salvo no cérebro (resumo pendente)');
   const why = m.error === 'cloud' ? t('Para resumir, abra o item no cérebro e clique em Resumir (a IA configurada é na internet).') : m.error || '';
-  chrome.notifications.create('media:' + item.id, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title, message: (m.status === 'processado' ? item.summary || item.title : why || item.title || item.url).slice(0, 250) });
+  notify('media:' + item.id, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title, message: (m.status === 'processado' ? item.summary || item.title : why || item.title || item.url).slice(0, 250) });
   if (pending) console.info('NeuroTab: mídia pendente', m.error);
 }
 
@@ -384,7 +385,7 @@ async function fireCalAlarm(name) {
   await chrome.storage.local.set({ [CAL_SENT]: store });
   const fmt = (ts) => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const mins = Math.round((o.start - now) / 60e3);
-  chrome.notifications.create(name, {
+  notify(name, {
     type: 'basic',
     iconUrl: chrome.runtime.getURL('icons/icon128.png'),
     title: '📅 ' + o.ev.title,
@@ -437,7 +438,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   const it = (await loadItems()).find((x) => x.id === id);
   if (!it || it.done) return;
   const late = Date.now() - it.remindAt > 5 * 60e3;
-  chrome.notifications.create(alarm.name, {
+  notify(alarm.name, {
     type: 'basic',
     iconUrl: chrome.runtime.getURL('icons/icon128.png'),
     title: (late ? t('⏰ Lembrete atrasado —') + ' ' : '⏰ ') + displayTitle(it),
@@ -454,7 +455,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 chrome.notifications.onButtonClicked.addListener(async (nid, btn) => {
   if (nid === 'nt-call') { // 📞 Atender / ✕ Recusar no celular
     chrome.notifications.clear(nid);
-    await sendPhoneCmd(btn === 0 ? 'answer' : 'decline').catch((e) => chrome.notifications.create('nt-pn-err', { type: 'basic', iconUrl: ICON(), title: t('📱 Celular'), message: e.message }));
+    await sendPhoneCmd(btn === 0 ? 'answer' : 'decline').catch((e) => notify('nt-pn-err', { type: 'basic', iconUrl: ICON(), title: t('📱 Celular'), message: e.message }));
     return;
   }
   if (nid.startsWith('nt-pn:')) { // Dispensar no celular
@@ -513,6 +514,11 @@ chrome.notifications.onClicked.addListener(async (nid) => {
   if (nid.startsWith('civil:')) { await chrome.tabs.create({ url: chrome.runtime.getURL('src/weather.html#alertas') }); return; }
   if (nid === 'pilot') { await chrome.tabs.create({ url: NEWTAB }); return; }
   if (nid === 'finbills') { await chrome.tabs.create({ url: chrome.runtime.getURL('src/finance.html#pagar') }); return; }
+  if (nid === 'update') { // no Firefox (sem botões) o clique leva às novidades
+    const u = (await chrome.storage.local.get(UPDATE_KEY))[UPDATE_KEY];
+    await chrome.tabs.create({ url: u?.url || NEWTAB });
+    return;
+  }
   const item = nid.startsWith('rem-') ? nid.slice(4) : nid.startsWith('media:') ? nid.slice(6) : '';
   await chrome.tabs.create({ url: NEWTAB + (item ? '#item=' + item : '') }); // aviso da agenda: abre a nova aba
 });
@@ -545,7 +551,7 @@ async function runFinBills({ force = false } = {}) {
   for (const k of n.keys) sent[k] = now;
   for (const [k, v] of Object.entries(sent)) if (Date.parse(now) - Date.parse(v) > 40 * 864e5) delete sent[k];
   await chrome.storage.local.set({ [FIN_SENT]: sent });
-  chrome.notifications.create('finbills', { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: t(n.title), message: n.message.slice(0, 250), priority: 1 });
+  notify('finbills', { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: t(n.title), message: n.message.slice(0, 250), priority: 1 });
   toTray('finance', { title: t(n.title), text: n.message });
   return n;
 }
@@ -566,7 +572,7 @@ async function runPilot({ force = false, now = Date.now() } = {}) {
   if (!urgent.length) return null;
   await savePilotState({ ...state, notified: day });
   const n = urgent.length;
-  chrome.notifications.create('pilot', {
+  notify('pilot', {
     type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'),
     title: `🧭 NeuroPilot: ${n} ${t(n === 1 ? 'coisa pede atenção' : 'coisas pedem atenção')}`,
     message: urgent.slice(0, 3).map((s) => `${s.icon} ${s.title}`).join('\n').slice(0, 250),
@@ -597,7 +603,7 @@ async function runDataAlerts() {
   }
   for (const f of r.fired) {
     const n = alertText(f, tomorrow);
-    chrome.notifications.create('dhalert:' + f.alert.id + ':' + Date.now(), { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: t(n.title), message: n.message, priority: 1 });
+    notify('dhalert:' + f.alert.id + ':' + Date.now(), { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: t(n.title), message: n.message, priority: 1 });
     toTray(isWeatherAlert(f.alert) ? 'weather' : 'prices', { title: t(n.title), text: n.message });
   }
   return r.fired.map((f) => alertText(f, tomorrow));
@@ -617,7 +623,7 @@ async function runCivilAlerts() {
   const show = cfg.notify ? r.fresh.filter((a) => (SEVERITY[a.severity]?.n ?? 0) >= min) : [];
   for (const a of show.slice(0, 3)) {
     const n = notifyText(a);
-    chrome.notifications.create(`civil:${String(a.id).slice(0, 80)}`, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: n.title, message: n.message, priority: (SEVERITY[a.severity]?.n ?? 0) >= 3 ? 2 : 1, requireInteraction: (SEVERITY[a.severity]?.n ?? 0) >= 3 });
+    notify(`civil:${String(a.id).slice(0, 80)}`, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: n.title, message: n.message, priority: (SEVERITY[a.severity]?.n ?? 0) >= 3 ? 2 : 1, requireInteraction: (SEVERITY[a.severity]?.n ?? 0) >= 3 });
     toTray('weather', { title: n.title, text: n.message, url: a.url });
   }
   return show;
@@ -707,7 +713,7 @@ async function fireClockAlarm(id) {
   al.snoozeUntil = null;
   if (!al.days?.length) al.enabled = false;
   await saveAlarms(a);
-  chrome.notifications.create('clock-' + id, {
+  notify('clock-' + id, {
     type: 'basic',
     iconUrl: chrome.runtime.getURL('icons/icon128.png'),
     title: '⏰ ' + (al.label || t('Despertador')),
@@ -723,7 +729,7 @@ async function fireTimer() {
   const tm = await getTimer();
   if (!tm.endAt) return;
   await chrome.storage.local.set({ [CK.timer]: { ...tm, endAt: null, pausedLeft: null, finishedAt: Date.now() } });
-  chrome.notifications.create('timer', {
+  notify('timer', {
     type: 'basic',
     iconUrl: chrome.runtime.getURL('icons/icon128.png'),
     title: '⏱ ' + (tm.label || t('Timer concluído')),
@@ -745,7 +751,7 @@ async function firePomo() {
   const msg = n.phase === 'focus'
     ? { t: t(`🍅 Foco ${n.cycle}`), m: t(`Pausa terminou. Hora de focar por ${n.focusMin} min.`) }
     : { t: t(n.phase === 'long' ? '🌿 Pausa longa' : '☕ Pausa'), m: t(`Bom trabalho! Descanse ${phaseMinutes(n)} min.`) };
-  chrome.notifications.create('pomo', { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: msg.t, message: msg.m, priority: 1 });
+  notify('pomo', { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: msg.t, message: msg.m, priority: 1 });
   playSound(n.phase === 'focus' ? 'digital' : 'suave', { loop: false });
 }
 
@@ -760,7 +766,7 @@ async function runUpdateCheck() {
       await chrome.action.setBadgeBackgroundColor({ color: '#7c5cff' });
       await chrome.action.setBadgeText({ text: 'NEW' });
       if (u.notifiedVersion !== u.latest) {
-        chrome.notifications.create('update', {
+        notify('update', {
           type: 'basic',
           iconUrl: chrome.runtime.getURL('icons/icon128.png'),
           title: t(`NeuroTab ${u.latest} disponível`),
@@ -901,14 +907,14 @@ async function handlePhone(msg) {
   if (!effect) return;
   const where = state.device?.name ? ` · ${state.device.name}` : '';
   if (effect.type === 'ring') {
-    chrome.notifications.create('nt-call', {
+    notify('nt-call', {
       type: 'basic', iconUrl: ICON(), title: `📞 ${effect.call.name}`, message: t('Ligando no seu celular') + where,
       contextMessage: t('A voz fica no celular.'), buttons: effect.call.canAnswer ? [{ title: t('📞 Atender') }, { title: t('✕ Recusar') }] : [],
       requireInteraction: true, priority: 2,
     });
   } else if (effect.type === 'unring') chrome.notifications.clear('nt-call');
   else if (effect.type === 'removed') chrome.notifications.clear(nidOf(effect.key));
-  else if (effect.type === 'error') chrome.notifications.create('nt-pn-err', { type: 'basic', iconUrl: ICON(), title: t('📱 O celular não conseguiu'), message: effect.error || t('Tente de novo no celular.') });
+  else if (effect.type === 'error') notify('nt-pn-err', { type: 'basic', iconUrl: ICON(), title: t('📱 O celular não conseguiu'), message: effect.error || t('Tente de novo no celular.') });
   else if (effect.type === 'notif') {
     const { settings } = await loadData();
     if (!sanitizePhoneApp(settings.phoneApp).desk) return;
@@ -917,7 +923,7 @@ async function handlePhone(msg) {
     const map = (await chrome.storage.session.get('nt_phone_nids')).nt_phone_nids || {};
     map[nid] = n.key;
     await chrome.storage.session.set({ nt_phone_nids: Object.fromEntries(Object.entries(map).slice(-80)) });
-    chrome.notifications.create(nid, {
+    notify(nid, {
       type: 'basic', iconUrl: n.icon || ICON(), title: n.title || n.app, message: n.text.slice(0, 300), contextMessage: `📱 ${n.app}${where}`,
       buttons: [{ title: t('Dispensar no celular') }], priority: 0, silent: false,
     });
@@ -1135,7 +1141,7 @@ async function runMailCheck(opts = {}) {
   const links = (await chrome.storage.session.get('nt_mail_links')).nt_mail_links || {};
   for (const n of notes) {
     links[n.id] = n.url;
-    chrome.notifications.create(n.id, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: t(n.title), message: n.message, contextMessage: n.context || '', priority: 0 });
+    notify(n.id, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: t(n.title), message: n.message, contextMessage: n.context || '', priority: 0 });
   }
   await chrome.storage.session.set({ nt_mail_links: Object.fromEntries(Object.entries(links).slice(-50)) });
   return fresh.length;
@@ -1209,7 +1215,7 @@ async function runNetMonitor() {
   const { nt_net_notified: last = 0 } = await chrome.storage.session.get('nt_net_notified');
   if (Date.now() - last < 10 * 60e3) return;
   await chrome.storage.session.set({ nt_net_notified: Date.now() });
-  chrome.notifications.create('net:lag', {
+  notify('net:lag', {
     type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'),
     title: t('Sua internet travou'),
     message: Number.isFinite(s.ms) ? `${t('Latência de')} ${Math.round(s.ms)} ms (${t('limite')}: ${n.monitor.lagMs} ms).` : t('Sem resposta do servidor de teste.'),

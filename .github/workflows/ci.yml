@@ -84,3 +84,35 @@ jobs:
 
       - name: Testes no Firefox (extensão temporária)
         run: npm run test:firefox
+
+  # Firefox 140 ESR: a versão mínima (strict_min_version) e a que empresas costumam usar (#13).
+  firefox-esr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Firefox 140 ESR
+        id: ff
+        uses: browser-actions/setup-firefox@v1
+        with:
+          firefox-version: '140.17.0esr'
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Empacotar
+        run: ./scripts/build.sh
+
+      - name: Versão do Firefox
+        run: ${{ steps.ff.outputs.firefox-path }} --version && (geckodriver --version | head -1 || true)
+
+      - name: Testes no Firefox 140 ESR
+        env:
+          FIREFOX_BIN: ${{ steps.ff.outputs.firefox-path }}
+        run: npm run test:firefox
