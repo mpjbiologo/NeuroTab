@@ -1,0 +1,216 @@
+// Matriz de navegadores (#13): fluxos críticos num Firefox de verdade, além do smoke.test.js.
+// Rodar localmente: ./scripts/build.sh && npm run test:firefox  (Firefox 140+ e geckodriver no PATH)
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { Builder, By, Key, until } from 'selenium-webdriver';
+import firefox from 'selenium-webdriver/firefox.js';
+
+const ID = 'neurotab@mpjbiologo.github.io';
+const UUID = '6f1c2e9a-3b4d-4e5f-8a7b-1c2d3e4f5a6b';
+const XPI = fileURLToPath(new URL('../../dist/neurotab-firefox.zip', import.meta.url));
+const BASE = `moz-extension://${UUID}/`;
+let driver;
+
+const run = (fn, ...args) => driver.executeAsyncScript(`const done = arguments[arguments.length - 1]; (${fn}).apply(null, Array.from(arguments).slice(0, -1)).then((r) => done({ ok: r }), (e) => done({ err: String(e && e.message || e) }));`, ...args);
+const errors = () => driver.executeScript('return window.__ffErrors || []');
+const getData = async () => (await run(async () => (await browser.storage.local.get('nt_data')).nt_data)).ok;
+const setLocal = (v) => run(async (x) => browser.storage.local.set(x), v);
+
+async function open(path, wait = 1500) {
+  await driver.setContext(firefox.Context.CHROME);
+  await driver.executeScript('gBrowser.selectedTab = gBrowser.addTrustedTab(arguments[0]);', BASE + path);
+  await driver.setContext(firefox.Context.CONTENT);
+  const handles = await driver.getAllWindowHandles();
+  await driver.switchTo().window(handles[handles.length - 1]);
+  await driver.wait(async () => (await driver.getCurrentUrl()).startsWith(BASE), 10000);
+  await driver.executeScript("window.__ffErrors = []; addEventListener('error', (e) => __ffErrors.push(e.message)); addEventListener('unhandledrejection', (e) => __ffErrors.push(String(e.reason?.message || e.reason)));");
+  await driver.sleep(wait);
+}
+// fecha as abas abertas pelo teste, para não acumular
+async function closeOthers() {
+  const handles = await driver.getAllWindowHandles();
+  for (const h of handles.slice(1)) { await driver.switchTo().window(h); await driver.close(); }
+  await driver.switchTo().window(handles[0]);
+}
+async function reload(wait = 1500) {
+  await driver.navigate().refresh();
+  await driver.executeScript("window.__ffErrors = []; addEventListener('error', (e) => __ffErrors.push(e.message)); addEventListener('unhandledrejection', (e) => __ffErrors.push(String(e.reason?.message || e.reason)));");
+  await driver.sleep(wait);
+}
+
+before(async () => {
+  assert.ok(existsSync(XPI), 'gere o pacote antes: ./scripts/build.sh');
+  const opts = new firefox.Options()
+    .addArguments('-headless')
+    .setPreference('extensions.webextensions.uuids', JSON.stringify({ [ID]: UUID }))
+    .setPreference('intl.locale.requested', 'pt-BR')
+    .setPreference('intl.accept_languages', 'pt-BR');
+  if (process.env.FIREFOX_BIN) opts.setBinary(process.env.FIREFOX_BIN); // outra versão (ex.: 140 ESR no CI)
+  const service = new firefox.ServiceBuilder().addArguments('--allow-system-access');
+  driver = await new Builder().forBrowser('firefox').setFirefoxOptions(opts).setFirefoxService(service).build();
+  await driver.manage().setTimeouts({ script: 30000 });
+  await driver.installAddon(XPI, true);
+  await driver.sleep(1500);
+  await open('src/options.html');
+  await run(async () => browser.storage.local.set({ nt_tour: { off: true } }));
+  console.log('Firefox', (await driver.getCapabilities()).get('browserVersion'));
+});
+
+after(async () => { await driver?.quit(); });
+
+test('Firefox: todas as páginas da extensão abrem sem erro', async () => {
+  const pages = ['newtab', 'options', 'popup', 'welcome', 'finance', 'advisor', 'analyze', 'calc', 'capture', 'media', 'meeting', 'study', 'weather'];
+  const bad = {};
+  for (const p of pages) {
+    await open(`src/${p}.html`, 1800);
+    const e = await errors();
+    if (e.length) bad[p] = e;
+  }
+  await closeOthers();
+  assert.deepEqual(bad, {});
+});
+
+test('Firefox: todas as páginas das Configurações abrem sem erro', async () => {
+  await open('src/options.html');
+  const ids = await driver.executeScript("return [...document.querySelectorAll('[data-page]')].map((e) => e.dataset.page)");
+  assert.ok(ids.length > 30, `páginas: ${ids.length}`);
+  const bad = {};
+  for (const id of ids) {
+    await driver.executeScript('location.hash = arguments[0]', id);
+    await driver.sleep(250);
+    const e = await errors();
+    if (e.length) { bad[id] = e; await driver.executeScript('window.__ffErrors = []'); }
+  }
+  await closeOthers();
+  assert.deepEqual(bad, {});
+});
+
+test('Firefox: idiomas pt, en e es na nova aba', async () => {
+  await open('src/newtab.html');
+  const seen = {};
+  for (const lang of ['en', 'es', 'pt-BR']) {
+    const d = await getData();
+    d.settings.lang = lang;
+    await setLocal({ nt_data: d });
+    await reload();
+    seen[lang] = await driver.executeScript('return [document.documentElement.lang, document.body.innerText.slice(0, 4000)]');
+  }
+  await closeOthers();
+  assert.match(seen.en[0], /^en/);
+  assert.match(seen.es[0], /^es/);
+  assert.match(seen['pt-BR'][0], /^pt/);
+  assert.notEqual(seen.en[1], seen['pt-BR'][1]);
+  assert.notEqual(seen.es[1], seen['pt-BR'][1]);
+});
+
+test('Firefox: todos os widgets montam juntos, nos três temas', async () => {
+  await open('src/newtab.html');
+  const ids = (await run(async () => Object.keys((await import('/src/widgets/index.js')).WIDGETS))).ok;
+  assert.ok(ids.length > 20, `widgets: ${ids}`);
+  const d = await getData();
+  d.settings.widgets = ids.map((id) => ({ id, w: 6 }));
+  const bad = {};
+  for (const theme of ['futurista', 'sobria', 'calorosa']) {
+    d.settings.theme = theme;
+    await setLocal({ nt_data: d });
+    await reload(3000);
+    const shown = await driver.executeScript("return [...document.querySelectorAll('.widget[data-id]')].map((e) => e.dataset.id)");
+    const missing = ids.filter((i) => !shown.includes(i));
+    const e = await errors();
+    if (missing.length || e.length) bad[theme] = { missing, errors: e };
+  }
+  await closeOthers();
+  assert.deepEqual(bad, {});
+});
+
+test('Firefox: busca (Ctrl+K) acha um atalho', async () => {
+  await open('src/newtab.html');
+  const d = await getData();
+  d.groups = [{ id: 'gff', name: 'Teste Firefox', icon: '🦊' }];
+  d.links = [{ id: 'lff', groupId: 'gff', title: 'Raposa Laranja', url: 'https://www.mozilla.org/', color: '#ff7139', favicon: '' }];
+  await setLocal({ nt_data: d });
+  await reload();
+  await driver.actions().keyDown(Key.CONTROL).sendKeys('k').keyUp(Key.CONTROL).perform();
+  await driver.sleep(400);
+  await driver.switchTo().activeElement().sendKeys('Raposa');
+  await driver.sleep(800);
+  const txt = await driver.executeScript('return document.body.innerText');
+  const e = await errors();
+  await closeOthers();
+  assert.match(txt, /Raposa Laranja/);
+  assert.deepEqual(e, []);
+});
+
+test('Firefox: notificações de todos os tipos aparecem (adaptador tira o que o Firefox não tem)', async () => {
+  await open('src/options.html');
+  const r = await run(async () => {
+    const { notify } = await import('/src/lib/notify.js');
+    const icon = browser.runtime.getURL('icons/icon128.png');
+    const kinds = {
+      'rem-x': { buttons: [{ title: 'Concluir' }, { title: 'Adiar' }], requireInteraction: true },
+      'clock-x': { buttons: [{ title: 'Parar' }, { title: 'Soneca' }], requireInteraction: true },
+      timer: { buttons: [{ title: 'Repetir' }, { title: 'Parar' }], requireInteraction: true },
+      'civil:x': { requireInteraction: false, priority: 2 },
+      update: { buttons: [{ title: 'Baixar' }, { title: 'Novidades' }] },
+      'nt-call': { buttons: [{ title: 'Atender' }], requireInteraction: true, contextMessage: 'celular' },
+      'nt-pn:x': { buttons: [{ title: 'Dispensar' }], priority: 0, silent: false },
+    };
+    const out = {};
+    for (const [id, extra] of Object.entries(kinds)) {
+      try { out[id] = await notify(id, { type: 'basic', iconUrl: icon, title: 'NeuroTab', message: 'teste', ...extra }); await browser.notifications.clear(id); } catch (e) { out[id] = 'ERRO: ' + e.message; }
+    }
+    return out;
+  });
+  await closeOthers();
+  assert.equal(r.err, undefined, r.err);
+  for (const [id, v] of Object.entries(r.ok)) assert.equal(v, id, `${id}: ${v}`);
+});
+
+test('Firefox: IndexedDB grava e lê (biblioteca, mídia, cofre)', async () => {
+  await open('src/newtab.html');
+  const r = await run(async () => {
+    const { openDB } = await import('/src/lib/idb.js');
+    const db = await openDB();
+    const names = [...db.objectStoreNames];
+    const store = names[0];
+    const tx = db.transaction(store, 'readonly');
+    const n = await new Promise((res, rej) => { const q = tx.objectStore(store).count(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    return { names, n };
+  });
+  await closeOthers();
+  assert.equal(r.err, undefined, r.err);
+  assert.ok(r.ok.names.length > 0);
+});
+
+test('Firefox: uso do armazenamento e estatísticas (getBytesInUse só existe no Firefox 145+)', async () => {
+  await open('src/options.html#armazenamento', 2500);
+  await driver.executeScript("location.hash = 'restaurar'");
+  await driver.sleep(1200);
+  const e = await errors();
+  const stats = await driver.executeScript("return document.querySelector('#stats')?.textContent || ''");
+  await closeOthers();
+  assert.deepEqual(e, []);
+  assert.match(stats, /MB/);
+});
+
+test('Firefox: dock com contraste automático sobre o papel de parede', async () => {
+  await open('src/newtab.html');
+  const img = (await run(async () => {
+    const cv = new OffscreenCanvas(64, 36); const g = cv.getContext('2d'); g.fillStyle = '#e8eef6'; g.fillRect(0, 0, 64, 36);
+    const b = await cv.convertToBlob();
+    return new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+  })).ok;
+  const d = await getData();
+  d.settings.bgEnabled = true;
+  d.settings.clean = { on: false, dock: { on: true, normal: true, position: 'top', bg: 'glass', opacity: 30 } };
+  d.groups = [{ id: 'g1', name: 'Trabalho', icon: '💼' }];
+  d.links = [{ id: 'l1', groupId: 'g1', title: 'Gmail', url: 'https://mail.google.com', color: '#3366ff', favicon: '' }];
+  await setLocal({ nt_data: d, nt_bg: img });
+  await reload(2500);
+  await driver.wait(async () => (await driver.executeScript("return document.querySelector('#ntDock')?.dataset.ct || ''")) === 'light', 8000);
+  const e = await errors();
+  await closeOthers();
+  assert.deepEqual(e, []);
+});

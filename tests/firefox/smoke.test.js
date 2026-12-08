@@ -38,6 +38,7 @@ before(async () => {
     .setPreference('extensions.webextensions.uuids', JSON.stringify({ [ID]: UUID }))
     .setPreference('intl.locale.requested', 'pt-BR')
     .setPreference('intl.accept_languages', 'pt-BR');
+  if (process.env.FIREFOX_BIN) opts.setBinary(process.env.FIREFOX_BIN); // outra versão (ex.: 140 ESR no CI)
   // --allow-system-access: permite usar o contexto privilegiado para abrir as páginas da extensão.
   const service = new firefox.ServiceBuilder().addArguments('--allow-system-access');
   driver = await new Builder().forBrowser('firefox').setFirefoxOptions(opts).setFirefoxService(service).build();

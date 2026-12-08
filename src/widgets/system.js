@@ -4,6 +4,7 @@
 import { h } from '../lib/ui.js';
 import { t } from '../lib/i18n.js';
 import { requestAccess } from '../lib/permissions.js';
+import { notify as showNotification } from '../lib/notify.js';
 import { sanitizeSys, mergeSys, evalAlerts, readBrowser, readLhm, fmtBytes, fmtTemp, fmtPct, fmtUptime, memUsedPct, diskFreePct, validLhmUrl } from '../lib/sysinfo.js';
 import { openSysStream } from '../lib/sys-ponte.js';
 import { PonteError, ponteAllowed, askPonte } from '../lib/net-ponte.js';
@@ -267,7 +268,7 @@ export default {
         if (now - (st[a.id] || 0) < 15 * 60e3) continue; // no máximo um aviso de cada tipo a cada 15 min
         st[a.id] = now;
         changed = true;
-        chrome.notifications.create('sys:' + a.id, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: t(a.title), message: t(a.body) });
+        showNotification('sys:' + a.id, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: t(a.title), message: t(a.body) });
       }
       if (changed) chrome.storage.session.set({ [ALERT_KEY]: st }).catch(() => {});
     }

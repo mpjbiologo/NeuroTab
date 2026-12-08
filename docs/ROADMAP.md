@@ -91,6 +91,7 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.7.10 — Ponte na bandeja, fases 2 e 3:** avisos da NeuroTab no ícone (opcionais, por tipo), página de configurações da Ponte com registro, e atualização da Ponte com um clique, conferida pela soma SHA-256, que reabre a bandeja sozinha.
 - ✅ **0.9.7.11 — Avisos da Ponte em janelinha própria:** sobem perto do relógio mesmo com as notificações do Windows silenciadas, com som opcional.
 - ✅ **0.9.7.12 — Dock de atalhos com contraste automático:** uma cor de ícone para a barra toda pelo pior pedaço do papel de parede, reforço do vidro só quando precisa e contadores sempre legíveis.
+- ✅ **0.9.7.13 — Matriz de navegadores (#13), primeira rodada:** notificações voltam a aparecer no Firefox, Configurações sem erro no Firefox 140 ESR e testes no Firefox atual e no 140 ESR a cada mudança. Falta o roteiro manual no Edge.
 
 ### [v1.0 — Estável e completa](https://github.com/mpjbiologo/NeuroTab/milestone/6) · 1 a 2 atualizações
 - ✅ Painel de privacidade, permissões e fluxo de dados (#28): *Permissões e sites* e *Apps externos* (0.7.11.1) e *Fluxo de dados* (0.9.7.6), com o que sai, para onde e quando, por recurso.

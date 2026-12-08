@@ -1,5 +1,6 @@
 // NeuroTab — página de configurações.
 import { setupAccounts } from './options-accounts.js';
+import { localBytes } from './lib/storage-usage.js';
 import { setupNav } from './options-nav.js';
 import { setupPrivacy } from './options-privacy.js';
 import { setupFinWidget } from './options-finwidget.js';
@@ -623,7 +624,7 @@ async function readSecrets(box) {
 }
 
 async function showStats() {
-  const bytes = await chrome.storage.local.getBytesInUse(null);
+  const bytes = await localBytes();
   const n = (await loadItems()).length;
   $('#stats').textContent = `${data.groups.length} grupos · ${data.links.length} atalhos · ${n} notas · ${(bytes / 1024 / 1024).toFixed(2)} MB usados`;
 }

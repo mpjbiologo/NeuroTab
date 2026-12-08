@@ -133,7 +133,8 @@ export async function launch({ locale = 'pt-BR', viewport = { width: 1366, heigh
   const dir = mkdtempSync(join(tmpdir(), 'neurotab-e2e-'));
   const ctx = await chromium.launchPersistentContext(dir, {
     headless: true,
-    channel: 'chromium',
+    // NT_CHROME=/caminho/do/chrome roda a suíte noutra versão do Chromium (ex.: a mínima, 116) — matriz da #13
+    ...(process.env.NT_CHROME ? { executablePath: process.env.NT_CHROME } : { channel: 'chromium' }),
     locale,
     viewport,
     acceptDownloads: true,
