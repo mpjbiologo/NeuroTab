@@ -47,6 +47,8 @@ import { pruneLinksTrash } from './lib/links-trash.js';
 import { lanMediaMessages, shareMedia, receiveMedia, removeInbox } from './lib/media-share-run.js';
 import { ponteDl } from './lib/media-dl-run.js';
 import { sitePatterns } from './lib/media-sites.js';
+import { parcelService, loadParcels } from './lib/parcels/service.js';
+import { trackUrl } from './lib/parcels/detect.js';
 
 // Janela de análise aberta com uma imagem temporária: quando ela fecha (a conexão cai), o fundo apaga a
 // imagem se ninguém a guardou. Mais confiável que apagar de dentro da janela, que pode fechar antes de terminar.
@@ -309,6 +311,7 @@ async function onMenuClick(info, tab) {
         case 'phone-page': await sendToPhone({ title: tab?.title || '', url: info.pageUrl || tab?.url || '' }); break;
         case 'phone-link': await sendToPhone({ title: info.selectionText || info.linkText || '', url: info.linkUrl }); break;
         case 'phone-sel': await sendToPhone({ text: sel }); break;
+        case 'sel-parcel': await parcelFromSelection(sel); break;
         case 'snip': await startSnip(tab, { full: false }); break;
         case 'snip-full': await startSnip(tab, { full: true }); break;
         default: return;
@@ -433,6 +436,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === 'dhalerts') return runDataAlerts().catch((e) => console.warn('NeuroTab: alertas de cotações e clima', e));
   if (alarm.name === 'pilot') return runPilot().catch((e) => console.warn('NeuroTab: NeuroPilot', e));
   if (alarm.name === 'finbills') return runFinBills().catch((e) => console.warn('NeuroTab: contas a pagar', e));
+  if (alarm.name === 'parcels') return parcels.run().catch((e) => console.warn('NeuroTab: encomendas', e));
   if (!alarm.name.startsWith('rem-')) return;
   const id = alarm.name.slice(4);
   const it = (await loadItems()).find((x) => x.id === id);
@@ -514,6 +518,12 @@ chrome.notifications.onClicked.addListener(async (nid) => {
   if (nid.startsWith('civil:')) { await chrome.tabs.create({ url: chrome.runtime.getURL('src/weather.html#alertas') }); return; }
   if (nid === 'pilot') { await chrome.tabs.create({ url: NEWTAB }); return; }
   if (nid === 'finbills') { await chrome.tabs.create({ url: chrome.runtime.getURL('src/finance.html#pagar') }); return; }
+  if (nid.startsWith('nt-parcel:')) { // encomenda: abre o andamento no 17TRACK
+    const p = (await parcels.load()).list.find((x) => x.id === nid.slice(10));
+    const { settings } = await loadData();
+    await chrome.tabs.create({ url: p ? trackUrl(p.code, settings.lang === 'auto' ? chrome.i18n?.getUILanguage?.() : settings.lang) : NEWTAB });
+    return;
+  }
   if (nid === 'update') { // no Firefox (sem botões) o clique leva às novidades
     const u = (await chrome.storage.local.get(UPDATE_KEY))[UPDATE_KEY];
     await chrome.tabs.create({ url: u?.url || NEWTAB });
@@ -533,6 +543,40 @@ async function toTray(kind, content) {
   } catch { return null; }
 }
 globalThis.__nt.toTray = toTray;
+
+// ---------- Encomendas (0.9.8.1) ----------
+// A lista fica em nt_parcels (só neste computador). A consulta automática é opcional e usa a chave da pessoa.
+const parcels = parcelService({
+  settings: async () => (await loadData()).settings,
+  notify: (id, o) => notify(id, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), ...o }),
+  tray: toTray,
+  phone: (what) => sendToPhone(what).catch(() => null), // sem o app ou sem a Ponte: fica só no computador
+  t,
+});
+parcels.load = loadParcels;
+async function parcelFromSelection(sel) {
+  const r = await parcels.add({ text: sel });
+  const n = r.added.length;
+  notify('nt-parcel-add', {
+    type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'),
+    title: n ? `📦 ${n === 1 ? t('Encomenda adicionada') : t('Encomendas adicionadas') + ': ' + n}` : r.dup.length ? t('📦 Essa encomenda já estava na lista') : t('📦 Nenhum código de rastreio no texto'),
+    message: n ? r.added.map((p) => p.nick || p.code).join(', ').slice(0, 200) : t('Selecione o código (ex.: NB123456789BR) e tente de novo.'),
+  });
+}
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!String(msg?.type || '').startsWith('parcels:') || sender.id !== chrome.runtime.id) return false;
+  const job = {
+    'parcels:add': () => parcels.add({ text: msg.text || '', items: Array.isArray(msg.items) ? msg.items : null }),
+    'parcels:edit': () => parcels.edit(String(msg.id || ''), msg.patch || {}),
+    'parcels:remove': () => parcels.remove(String(msg.id || '')),
+    'parcels:refresh': () => parcels.run({ force: true, ids: Array.isArray(msg.ids) ? msg.ids : null }),
+    'parcels:test': () => parcels.test(msg.svc, msg.key),
+    'parcels:key': () => parcels.setKey(msg.svc, msg.key),
+  }[msg.type];
+  if (!job) return false;
+  job().then(reply, (e) => reply({ ok: false, error: String(e?.message || e) }));
+  return true;
+});
 
 // ---------- Finanças: contas a pagar (0.9.1, #66) ----------
 // Uma vez por hora, depois da hora escolhida, avisa as contas dentro da antecedência de cada uma
@@ -1316,6 +1360,7 @@ function setupPeriodic() {
   chrome.alarms.create('clipprune', { delayInMinutes: 10, periodInMinutes: 30 }); // prazo dos itens copiados
   chrome.alarms.create('pilot', { delayInMinutes: 4, periodInMinutes: 60 }); // NeuroPilot: urgente, no máximo 1 aviso por dia (só se ligado)
   chrome.alarms.create('finbills', { delayInMinutes: 2, periodInMinutes: 60 }); // contas a pagar (finanças, #66)
+  chrome.alarms.create('parcels', { delayInMinutes: 3, periodInMinutes: 30 }); // encomendas (0.9.8.1): cada uma no máximo a cada X horas
   chrome.alarms.create('dhalerts', { delayInMinutes: 3, periodInMinutes: 30 }); // alertas de cotações e clima (#71); o hub respeita a cota
   chrome.alarms.create('civilalerts', { delayInMinutes: 2, periodInMinutes: 15 }); // Defesa Civil e INMET (só faz algo se ligado)
 }

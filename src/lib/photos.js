@@ -43,14 +43,14 @@ export async function getLocalBlob(id) {
 export const deleteLocal = (id) => tx('readwrite', (s) => s.delete(id));
 export const clearLocal = () => tx('readwrite', (s) => s.clear());
 
-/** Reduz para no máx. 2560 px e grava em JPEG. onProgress(feitas, total) */
+/** Reduz para no máx. 3840 px (4K, 0.9.8.1) e grava em JPEG. onProgress(feitas, total) */
 export async function addFiles(files, onProgress) {
   const imgs = [...files].filter((f) => /^image\//.test(f.type));
   let done = 0;
   for (const f of imgs) {
     try {
       const bmp = await createImageBitmap(f);
-      const scale = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
+      const scale = Math.min(1, 3840 / Math.max(bmp.width, bmp.height));
       const c = new OffscreenCanvas(Math.round(bmp.width * scale), Math.round(bmp.height * scale));
       c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
       const blob = await c.convertToBlob({ type: 'image/jpeg', quality: 0.86 });

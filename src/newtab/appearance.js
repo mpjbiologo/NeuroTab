@@ -13,6 +13,8 @@ import { dockPos, openPanel } from './rail.js';
 import { applyDockMode } from './dock-hide.js';
 import { applyCorner } from './corner.js';
 import { paintTiles } from '../lib/tiles.js';
+import { panoramaSlice } from '../lib/monitors.js';
+import { currentMonitorId } from '../lib/monitor-view.js';
 
 // ---------- Aparência ----------
 export function applySettings() {
@@ -52,7 +54,21 @@ export function applySettings() {
   $('#addGroup').hidden = !s.showAddButtons;
   $('#panelAdd').hidden = !s.showAddButtons;
   if (lateral && s.dockPinned && s.dockMode === 'always') openPanel(S.activeId, true);
+  applyZoom(s.uiZoom);
   applyBackground();
+}
+
+// Tamanho da nova aba (0.9.8.1): o zoom desta aba (como Ctrl +/−), só nela; pode ser próprio de cada monitor.
+let zoomNow = 100;
+async function applyZoom(z = 100) {
+  if (z === zoomNow) return;
+  zoomNow = z;
+  try {
+    const tab = await chrome.tabs.getCurrent();
+    if (!tab?.id) return;
+    await chrome.tabs.setZoomSettings?.(tab.id, { mode: 'automatic', scope: 'per-tab' }).catch(() => {});
+    await chrome.tabs.setZoom(tab.id, z / 100);
+  } catch (e) { console.warn('NeuroTab: zoom da aba', e?.message || e); }
 }
 
 export function applyBackground() {
@@ -68,6 +84,7 @@ export function applyBackground() {
     applyBackground.last = want;
     $('#bg').style.backgroundImage = want ? `url("${want}")` : 'none';
   }
+  applyPanorama(want && !themeWall ? want : null);
   const key = slides ? `${s.slideSource}|${s.slideInterval}` : '';
   if (key === slideshow.key) return;
   slideshow.key = key;
@@ -79,6 +96,27 @@ export function applyBackground() {
   }
   startSlideshow();
 }
+
+// Panorâmica (0.9.8.1): uma imagem só, esticada entre os monitores; cada tela mostra o seu pedaço.
+const imgDims = { url: '', w: 0, h: 0 };
+async function applyPanorama(url) {
+  const el = $('#bg');
+  const s = S.data.settings;
+  const reset = () => { el.style.backgroundSize = ''; el.style.backgroundPosition = ''; document.body.classList.remove('bg-panorama'); };
+  if (!url || !s.monitors?.panorama || !s.monitors?.on) return reset();
+  if (imgDims.url !== url) {
+    const img = new Image();
+    img.src = url;
+    try { await img.decode(); } catch { return reset(); }
+    Object.assign(imgDims, { url, w: img.naturalWidth, h: img.naturalHeight });
+  }
+  const sl = panoramaSlice(s.monitors, currentMonitorId(), imgDims, { w: innerWidth, h: innerHeight });
+  if (!sl) return reset();
+  el.style.backgroundSize = `${sl.size[0]}px ${sl.size[1]}px`;
+  el.style.backgroundPosition = `${sl.pos[0]}px ${sl.pos[1]}px`;
+  document.body.classList.add('bg-panorama');
+}
+addEventListener('resize', () => { if (document.body.classList.contains('bg-panorama')) applyPanorama(applyBackground.last); });
 
 const slideshow = { key: '', list: [], i: 0, timer: null, front: null };
 async function startSlideshow() {

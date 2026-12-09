@@ -12,6 +12,7 @@ export const ACTIONS = [
   { id: 'ai-translate', icon: '🌐', label: 'Traduzir', contexts: ['selection'], group: 'ai', ai: 'translate' },
   { id: 'sel-extract', icon: '🧾', label: 'Extrair dados (telefone, e-mail, datas, preços)', contexts: ['selection'], group: 'ai', review: 'extract' },
   { id: 'sel-search', icon: '🔎', label: 'Pesquisar "%s"', contexts: ['selection'], group: 'send', fav: true },
+  { id: 'sel-parcel', icon: '📦', label: 'Rastrear encomenda na NeuroTab', contexts: ['selection'], group: 'organize' },
   { id: 'sel-route', icon: '🧭', label: 'Traçar rota até "%s"', contexts: ['selection'], group: 'send' },
   { id: 'link-save', icon: '🔗', label: 'Salvar link no cérebro', contexts: ['link'], group: 'save', fav: true },
   { id: 'link-media', icon: '🎬', label: 'Salvar link no cérebro com resumo', contexts: ['link'], group: 'save' },

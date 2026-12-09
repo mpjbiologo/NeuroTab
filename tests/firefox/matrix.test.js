@@ -241,3 +241,30 @@ test('Firefox: fundo animado (todos os estilos e a fórmula) e galeria das Confi
   assert.equal(thumbs, 31);
   assert.deepEqual(e2, []);
 });
+
+test('Firefox: encomendas (colar, reconhecer, marcar entregue) e vários monitores', async () => {
+  await closeOthers();
+  await open('src/newtab.html');
+  const d = await getData();
+  d.settings.widgets = [{ id: 'parcels', w: 6 }];
+  d.settings.monitors = { on: true, autoArrange: true, list: {} };
+  d.settings.uiZoom = 110;
+  await setLocal({ nt_data: d });
+  await reload(2500);
+  // o monitor foi reconhecido e registrado (sem a API de monitores do Chrome)
+  const mons = Object.values((await getData()).settings.monitors.list);
+  assert.equal(mons.length, 1, JSON.stringify(mons));
+  assert.ok(mons[0].w > 0 && mons[0].dpr > 0);
+  // colar códigos no widget
+  const r = await run(async () => browser.runtime.sendMessage({ type: 'parcels:add', text: 'Tênis NB123456785BR\nFone LZ112233447CN' }));
+  assert.equal(r.ok?.added?.length, 2, JSON.stringify(r));
+  // o widget redesenha a cada mudança: lê o texto direto da página (sem guardar referência ao elemento)
+  await driver.wait(async () => /Tênis/.test(await driver.executeScript('return document.querySelector(\'.pk-card[data-code="NB123456785BR"] .pk-name\')?.textContent || ""')), 8000);
+  const id = (await run(async () => (await browser.storage.local.get('nt_parcels')).nt_parcels.list.find((p) => p.code === 'NB123456785BR').id)).ok;
+  await run(async (pid) => browser.runtime.sendMessage({ type: 'parcels:edit', id: pid, patch: { delivered: true } }), id);
+  await driver.wait(async () => (await run(async () => (await browser.storage.local.get('nt_parcels')).nt_parcels.list.find((p) => p.code === 'NB123456785BR').status)).ok === 'delivered', 8000);
+  // o zoom da aba seguiu o tamanho escolhido
+  const z = (await run(async () => browser.tabs.getZoom((await browser.tabs.getCurrent()).id))).ok;
+  assert.equal(Math.round(z * 100), 110);
+  assert.deepEqual(await errors(), []);
+});

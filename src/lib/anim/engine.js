@@ -1,11 +1,13 @@
 // NeuroTab — motor do fundo animado (0.9.8.0). Usado na nova aba e na prévia das Configurações.
 //
-// Cuidados para não pesar: desenha em resolução reduzida (o navegador amplia), limita os quadros por segundo,
-// para quando a aba não está visível (requestAnimationFrame já para), respeita "reduzir movimento" (um quadro
-// parado), pode pausar na bateria e tem um freio automático: se o computador sofrer, reduz a resolução, depois
-// os quadros e, no limite, fica parado com um quadro novo a cada poucos segundos.
+// Cuidados para não pesar: a resolução segue a opção "Qualidade" (0.9.8.1; ver quality.js), limita os quadros por
+// segundo, para quando a aba não está visível (requestAnimationFrame já para), respeita "reduzir movimento" (um
+// quadro parado), pode pausar na bateria e tem um freio automático: na Automática, se o computador sofrer, reduz a
+// resolução, depois os quadros e, no limite, fica parado com um quadro novo a cada poucos segundos. Nas opções
+// fixas, a resolução fica como a pessoa pediu: o freio reduz os quadros e avisa (onHeavy).
 import { STYLE_INFO, GLSL_LIB, initState, hexRgb, palAt } from './styles.js';
 import { parseFormula, toJS, toGLSL } from './formula.js';
+import { renderPlan, AUTO_FLOOR } from './quality.js';
 
 const SILENT = Object.freeze({ level: 0, bass: 0, mid: 0, treble: 0 });
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -128,7 +130,7 @@ export function renderStill(canvas, id, { colors, formula = '', t = 6, frames = 
  * formula }. `audio()` devolve { level, bass, mid, treble } (0–1) a cada quadro. onError(msg) para avisar a
  * pessoa (ex.: fórmula que a placa de vídeo recusou — cai para o processador).
  */
-export function createAnim(host, { audio = () => SILENT, onError = () => {} } = {}) {
+export function createAnim(host, { audio = () => SILENT, onError = () => {}, onHeavy = () => {} } = {}) {
   const mk = (cls) => Object.assign(document.createElement('canvas'), { className: cls });
   const c2 = mk('anim-2d'); const cg = mk('anim-gl');
   for (const cv of [c2, cg]) Object.assign(cv.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', display: 'none' });
@@ -137,25 +139,30 @@ export function createAnim(host, { audio = () => SILENT, onError = () => {} } = 
   let gl; let glTried = false;
   let cfg = null; let info = null; let state = null; let pix = null; let formulaFn = null;
   let t = 6; let last = 0; let acc = 0; let raf = 0; let running = false;
-  let scale = 0.5; let fps = 30; let staticMode = false; let staticTimer = 0;
+  let autoRatio = null; let plan = null; let heavyTold = false; let fps = 30; let staticMode = false; let staticTimer = 0;
   const perf = { n: 0, sum: 0, steps: 0 };
   let batteryPaused = false; let battery = null;
   let mx = -1; let my = -1;
   let destroyed = false;
 
   const visible = () => (info?.kind === 'pixel' && pix === 'gl' ? cg : c2);
+  /** Ajusta os canvas ao plano e devolve o tamanho LÓGICO [LW, LH] (o 2D desenha nele, com transformação). */
   function size() {
     const r = host.getBoundingClientRect();
-    const W = Math.max(64, Math.round((r.width || innerWidth) * scale));
-    const H = Math.max(36, Math.round((r.height || innerHeight) * scale));
+    plan = renderPlan({
+      cssW: r.width || innerWidth, cssH: r.height || innerHeight, dpr: globalThis.devicePixelRatio || 1,
+      quality: cfg?.quality || 'auto', autoRatio, cpuPixel: info?.kind === 'pixel' && pix !== 'gl',
+    });
+    const { W, H } = plan;
     for (const cv of [c2, cg]) if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    return [W, H];
+    g.setTransform(plan.k, 0, 0, plan.ky, 0, 0);
+    return [plan.LW, plan.LH];
   }
   function onMove(e) {
     if (!cfg?.mouse || !info?.mouse) { mx = my = -1; return; }
     const r = host.getBoundingClientRect();
-    mx = (e.clientX - r.left) * (c2.width / Math.max(1, r.width));
-    my = (e.clientY - r.top) * (c2.height / Math.max(1, r.height));
+    mx = (e.clientX - r.left) * ((plan?.LW || c2.width) / Math.max(1, r.width));
+    my = (e.clientY - r.top) * ((plan?.LH || c2.height) / Math.max(1, r.height));
   }
   const onLeave = () => { mx = my = -1; };
   addEventListener('pointermove', onMove, { passive: true });
@@ -216,9 +223,12 @@ export function createAnim(host, { audio = () => SILENT, onError = () => {} } = 
     const budget = 1000 / fps;
     if (avg <= budget * 0.6) return;
     perf.steps++;
-    if (scale > 0.3) { scale = Math.max(0.28, scale * 0.75); state = initState(...size()); }
+    const auto = !cfg?.quality || cfg.quality === 'auto';
+    if (auto && plan && plan.ratio > AUTO_FLOOR + 0.01) { autoRatio = Math.max(AUTO_FLOOR, plan.ratio * 0.75); state = initState(...size()); }
+    else if (fps > 30) fps = 30;
     else if (fps > 20) fps = 20;
     else if (avg > 40) { staticMode = true; }
+    if (!auto && !heavyTold && (fps <= 20 || staticMode)) { heavyTold = true; onHeavy({ quality: cfg.quality, avg }); }
   }
 
   function loop(now) {
@@ -266,19 +276,20 @@ export function createAnim(host, { audio = () => SILENT, onError = () => {} } = 
   return {
     /** Liga ou atualiza (estilo, cores, velocidade…). */
     set(next) {
-      const prevKey = cfg && `${cfg.style}|${cfg.formula}|${cfg.colors.join()}`;
+      const prevKey = cfg && `${cfg.style}|${cfg.formula}|${cfg.colors.join()}|${cfg.quality}`;
+      const prevQuality = cfg?.quality;
       cfg = { ...next };
       fps = cfg.fps === 60 ? 60 : 30;
-      if (!perf.steps) scale = info?.kind === 'pixel' ? 0.6 : 0.5;
+      if (prevQuality !== cfg.quality) { autoRatio = null; perf.steps = 0; heavyTold = false; } // qualidade nova: começa do zero
       staticMode = false;
       if (cfg.battery) watchBattery(); else batteryPaused = false;
-      if (prevKey !== `${cfg.style}|${cfg.formula}|${cfg.colors.join()}` || !running) restart();
+      if (prevKey !== `${cfg.style}|${cfg.formula}|${cfg.colors.join()}|${cfg.quality}` || !running) restart();
       else { c2.style.display = visible() === c2 ? 'block' : 'none'; }
     },
     /** O canvas que está à mostra (para o contraste automático medir as cores). */
     snapshot: () => visible(),
     get running() { return running; },
-    get mode() { return { pix, scale, fps, staticMode, batteryPaused }; },
+    get mode() { return { pix, fps, staticMode, batteryPaused, quality: cfg?.quality || 'auto', ratio: plan?.ratio, W: plan?.W, H: plan?.H, capped: !!plan?.capped, physH: plan?.physH }; },
     destroy() {
       destroyed = true; running = false; stopLoop();
       removeEventListener('pointermove', onMove); removeEventListener('resize', onResize);

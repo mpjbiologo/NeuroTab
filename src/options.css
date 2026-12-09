@@ -608,3 +608,17 @@ dialog.gi-dlg input[type=search] { padding: 8px 10px; border-radius: 8px; border
 .anim-fx-preview { height: 160px; }
 .anim-fx-name { font: inherit; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--tint-1); color: var(--text); min-width: 180px; }
 .anim-fx-ex .btn, .anim-fx-list .btn { padding: 4px 10px; font-size: var(--fs-sm); }
+
+/* vários monitores (0.9.8.1) */
+.mon-banner { margin: 0; padding: 6px 12px; border-radius: var(--radius-md); background: var(--accent-soft); color: var(--text); font-size: var(--fs-sm); }
+.mon-list { display: grid; gap: 10px; margin-top: 10px; }
+.mon-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 14px; display: grid; gap: 8px; }
+.mon-card.here { border-color: var(--accent); }
+.mon-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mon-name { flex: 1; min-width: 160px; }
+.mon-ic { font-size: var(--fs-lg, 18px); }
+.mon-here { font-size: var(--fs-xs); padding: 1px 8px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-text); }
+.mon-own { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.mon-map { position: relative; margin-top: 10px; max-width: 240px; }
+.mon-box { position: absolute; border: 1px solid var(--border); border-radius: 3px; background: var(--tint-2); display: grid; place-items: center; font-size: var(--fs-xs); color: var(--accent-text); }
+.mon-box.here { border-color: var(--accent); background: var(--accent-soft); }

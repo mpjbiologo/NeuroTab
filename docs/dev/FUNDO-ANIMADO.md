@@ -27,3 +27,11 @@ A fórmula é texto de outra pessoa (exportar/importar). Por isso:
 - o GLSL é gerado só a partir da árvore validada; divisão e `mod` por zero dão 0.
 
 Testes: `tests/unit/anim-formula.test.js`, `anim-settings.test.js`, `tests/e2e/anim-bg.test.js`, `anim-options.test.js`, `tests/firefox/matrix.test.js` e `ponte/audio_test.go`.
+
+## Qualidade (0.9.8.1)
+
+`lib/anim/quality.js` (`renderPlan`): o tamanho do canvas segue a opção **Qualidade** (`auto`, `low` 540p, `sd` 720p,
+`hd` 1080p, `qhd` 1440p, `uhd` 2160p, `native`) sobre os pixels reais (página × `devicePixelRatio`), nunca acima do monitor.
+Os desenhos 2D continuam num tamanho lógico (metade da página) e o motor aplica `setTransform` para ampliar: o visual
+não muda com a resolução, só fica mais nítido. Na Automática, o freio reduz a resolução (até 25%); nas opções fixas,
+reduz os quadros por segundo e chama `onHeavy` (a nova aba avisa uma vez). Sem WebGL, os estilos de ponto ficam em até 1080p.

@@ -1,4 +1,6 @@
 // NeuroTab — Assistente de voz: ouvir um comando, executar e responder (falando e na tela).
+import { codesFromSpeech } from '../lib/parcels/detect.js';
+import { parcelsText, PARCELS_KEY } from '../lib/parcels/model.js';
 import { reapplyLayout, undoLayout } from '../lib/layout-apply.js';
 import { hostOf } from '../lib/store.js';
 import { registerHotkey } from './keys.js';
@@ -143,6 +145,16 @@ export function voiceApi(o = {}) {
       if (r.ok) toast(t(r.reply), t('Desfazer'), () => undoAdd(r.ids));
       return { reply: r.reply };
     },
+    // Encomendas (0.9.8.1): "rastrear NB123456789BR fone" acrescenta; "onde está minha encomenda?" responde
+    parcelAdd: async (text) => {
+      const body = text.replace(/^\s*\S+\s*/, ''); // tira o "rastrear"
+      const items = codesFromSpeech(body);
+      if (!items.length) return { reply: 'Não achei um código de rastreio. Diga, por exemplo: rastrear NB123456789BR.' };
+      const r = await chrome.runtime.sendMessage({ type: 'parcels:add', items }).catch(() => null);
+      if (!r?.added?.length) return { reply: r?.dup?.length ? 'Essa encomenda já estava na lista.' : 'Não deu para adicionar a encomenda.' };
+      return { reply: `${t('Encomenda adicionada:')} ${r.added.map((p) => p.nick || p.code).join(', ')}.`, translated: true };
+    },
+    parcelsText: async () => parcelsText((await chrome.storage.local.get(PARCELS_KEY))[PARCELS_KEY], t),
     financeText: () => financeText({ currency: S.data.settings.finance.currency, discreet: S.data.settings.finance.discreet }),
     items: () => S.items,
     routeTo: (name) => {

@@ -3,8 +3,8 @@
 // Nada sai do computador: a conversa é com a Ponte local (native messaging).
 import { NATIVE_HOST } from './clipboard-share.js';
 
-export const TRAY_KINDS = ['weather', 'updates', 'reminders', 'finance', 'prices'];
-export const TRAY_NOTIFY_DEFAULT = { on: false, weather: true, updates: true, reminders: true, finance: true, prices: false };
+export const TRAY_KINDS = ['weather', 'updates', 'reminders', 'finance', 'prices', 'parcels'];
+export const TRAY_NOTIFY_DEFAULT = { on: false, weather: true, updates: true, reminders: true, finance: true, prices: false, parcels: true };
 
 export function sanitizeTrayNotify(x) {
   const o = x && typeof x === 'object' ? x : {};

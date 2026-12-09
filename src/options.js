@@ -1,5 +1,8 @@
 // NeuroTab — página de configurações.
 import { setupAccounts } from './options-accounts.js';
+import { setupMonitors } from './options-monitors.js';
+import { installMonitorView } from './lib/monitor-view.js';
+import { setupParcels } from './options-parcels.js';
 import { setupAnim } from './options-anim.js';
 import { localBytes } from './lib/storage-usage.js';
 import { setupNav } from './options-nav.js';
@@ -57,6 +60,7 @@ let linksManager = null;
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 let data;
+let monitorsUi = null;
 
 init();
 
@@ -72,6 +76,8 @@ async function init() {
     e.target.dispatchEvent(new Event('change'));
   });
 
+  // vários monitores (0.9.8.1): estas Configurações seguem o monitor em que estão abertas
+  await installMonitorView({ onChange: async () => { data = await loadData(); fillSettings(); monitorsUi?.paint(); toast(t('Outro monitor: mostrando as configurações dele.')); } }).catch((e) => console.warn('NeuroTab: monitores', e));
   data = await loadData();
   initI18n(data.settings.lang);
   applyLook(data.settings);
@@ -80,6 +86,8 @@ async function init() {
   bindSettings();
   setupDock({ getData: () => data, save: () => saveData(data), toast }); // dock do Modo Clean (0.9.3.9)
   setupAnim({ getData: () => data, save: () => saveData(data), toast, refill: fillSettings }); // fundo animado e vídeo (0.9.8.0)
+  setupParcels({ getData: () => data, toast }); // encomendas (0.9.8.1)
+  monitorsUi = setupMonitors({ getData: () => data, reload: async () => { data = await loadData(); fillSettings(); monitorsUi?.paint(); }, toast }); // vários monitores (0.9.8.1)
   document.addEventListener('nt-refill', () => fillSettings());
   setupBackground();
   setupAi();
@@ -114,7 +122,7 @@ async function init() {
   startIconizer();
 
   chrome.storage.onChanged.addListener(async (c, area) => {
-    if (area === 'local' && c[DATA_KEY]) { data = await loadData(); applyLook(data.settings); paintThemePicker(); fillSettings(); showStats(); renderPlaces(); refreshLook(); repaintAi(); linksManager?.paint(); paintGroupIcons(); layoutQuiz?.paint(); }
+    if (area === 'local' && c[DATA_KEY]) { data = await loadData(); monitorsUi?.paint(); applyLook(data.settings); paintThemePicker(); fillSettings(); showStats(); renderPlaces(); refreshLook(); repaintAi(); linksManager?.paint(); paintGroupIcons(); layoutQuiz?.paint(); }
   });
 }
 
@@ -256,7 +264,7 @@ function fileToDataUrl(file) {
   });
 }
 
-async function optimizeImage(dataUrl, max = 2560, quality = 0.86) {
+async function optimizeImage(dataUrl, max = 3840, quality = 0.86) { // até 4K (0.9.8.1)
   const img = new Image();
   img.src = dataUrl;
   await img.decode();

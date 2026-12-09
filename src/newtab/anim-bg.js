@@ -2,6 +2,7 @@
 import { createAnim } from '../lib/anim/engine.js';
 import { createAudioInput } from '../lib/anim/audio.js';
 import { paletteFor, sanitizeAnim } from '../lib/anim/settings.js';
+import { QUALITY_LABEL } from '../lib/anim/quality.js';
 import { loadVideo } from '../lib/anim/video-store.js';
 import { setLiveWall } from './wall-contrast.js';
 import { themeOf } from '../lib/theme.js';
@@ -90,6 +91,8 @@ export function applyLiveBackground(s) {
     anim = createAnim(document.getElementById('bg'), {
       audio: () => audio?.levels(),
       onError: (m) => { if (m !== lastErr) { lastErr = m; toast(t(m)); } },
+      // opção fixa pesada demais neste computador: avisa uma vez e sugere uma menor (a resolução fica como pedida)
+      onHeavy: ({ quality }) => toast(`${t(QUALITY_LABEL[quality] || quality)}: ${t('está pesado neste computador. Sugestão: HD ou Automática.')}`),
     });
     startLive(() => anim?.snapshot());
   }

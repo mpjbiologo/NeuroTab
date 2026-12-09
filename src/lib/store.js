@@ -10,6 +10,8 @@ import { PHONE_FIN_DEFAULT, sanitizePhoneFin } from './finance/bank-notif.js';
 import { sanitizePhoneApp, PHONE_APP_DEFAULT } from './phone-push.js';
 import { sanitizeTrayNotify, TRAY_NOTIFY_DEFAULT } from './tray-notify.js';
 import { sanitizeAnim, sanitizeVideo, ANIM_DEFAULT, VIDEO_DEFAULT } from './anim/settings.js';
+import { sanitizeParcelsCfg, PARCELS_DEFAULT } from './parcels/model.js';
+import { sanitizeMonitors, MONITORS_DEFAULT, ZOOMS } from './monitors.js';
 import { sanitizeAnswers } from './onboarding.js';
 import { DEFAULT_FINANCE, sanitizeFinancePrefs } from './finance/prefs.js';
 import { DEFAULT_DATAHUB, DEFAULT_WATCH, sanitizeDatahub, sanitizeWatch } from './datahub/prefs.js';
@@ -185,6 +187,9 @@ DEFAULT_SETTINGS.phoneApp = sanitizePhoneApp(PHONE_APP_DEFAULT); // lembretes no
 DEFAULT_SETTINGS.trayNotify = sanitizeTrayNotify(TRAY_NOTIFY_DEFAULT); // avisos no ícone da Ponte (0.9.7.10)
 DEFAULT_SETTINGS.anim = sanitizeAnim(ANIM_DEFAULT); // fundo animado (0.9.8.0)
 DEFAULT_SETTINGS.video = sanitizeVideo(VIDEO_DEFAULT); // vídeo de fundo (0.9.8.0)
+DEFAULT_SETTINGS.monitors = sanitizeMonitors(MONITORS_DEFAULT); // vários monitores (0.9.8.1)
+DEFAULT_SETTINGS.uiZoom = 100; // tamanho da nova aba (zoom da aba), pode ser próprio de cada monitor (0.9.8.1)
+DEFAULT_SETTINGS.parcels = sanitizeParcelsCfg(PARCELS_DEFAULT); // encomendas (0.9.8.1): preferências; a lista fica em nt_parcels
 
 export const DEFAULT_MEDIA = {
   save: 'ask', // ao analisar uma imagem do botão direito: 'auto' guarda na biblioteca, 'ask' pergunta, 'never' só guarda se pedir
@@ -211,6 +216,9 @@ export function mergeSettings(s = {}) {
     trayNotify: sanitizeTrayNotify(s.trayNotify),
     anim: sanitizeAnim(s.anim),
     video: sanitizeVideo(s.video),
+    parcels: sanitizeParcelsCfg(s.parcels),
+    monitors: sanitizeMonitors(s.monitors),
+    uiZoom: ZOOMS.includes(Number(s.uiZoom)) ? Number(s.uiZoom) : 100,
     bgMode: ['image', 'slides', 'anim', 'video'].includes(s.bgMode) ? s.bgMode : 'image',
     layoutPrefs: s.layoutPrefs?.answers ? { answers: sanitizeAnswers(s.layoutPrefs.answers), at: Number(s.layoutPrefs.at) || 0 } : null,
     themeWall: s.themeWall === true,
@@ -284,26 +292,42 @@ export function normalize(d) {
   };
 }
 
+// Vários monitores (0.9.8.1): a nova aba e as Configurações registram uma "visão" (lib/monitor-view.js).
+// loadData devolve os dados como o monitor atual os vê; saveData devolve ao perfil do monitor o que é próprio dele.
+// Sem visão (service worker, popup…), tudo continua igual: os dados guardados, sem mudança.
+let VIEW = null;
+export function setDataView(v) { VIEW = v || null; }
+export const dataView = () => VIEW;
+/** Chave do papel de parede e do grupo aberto (podem ser próprias do monitor). */
+export const bgKey = () => VIEW?.bgKey?.() || BG_KEY;
+export const activeKey = () => VIEW?.activeKey?.() || ACTIVE_KEY;
+
 export async function loadData() {
   await migrateIfNeeded();
   const r = await chrome.storage.local.get(DATA_KEY);
   const data = normalize(r[DATA_KEY]);
-  if (!r[DATA_KEY]) await saveData(data);
-  return data;
+  if (!r[DATA_KEY]) await chrome.storage.local.set({ [DATA_KEY]: data });
+  return VIEW ? VIEW.load(data) : data;
 }
 
 export async function saveData(data) {
+  if (VIEW && data?.settings?.monitors?.on) { // monitores desligados: salva direto, como sempre
+    const r = await chrome.storage.local.get(DATA_KEY);
+    data = VIEW.save(data, r[DATA_KEY] ? normalize(r[DATA_KEY]) : null);
+  }
   await chrome.storage.local.set({ [DATA_KEY]: data });
 }
 
 export async function loadBg() {
-  const r = await chrome.storage.local.get(BG_KEY);
-  return r[BG_KEY] || null;
+  const k = bgKey();
+  const r = await chrome.storage.local.get(k);
+  return r[k] || null;
 }
 
 export async function saveBg(dataUrl) {
-  if (dataUrl) await chrome.storage.local.set({ [BG_KEY]: dataUrl });
-  else await chrome.storage.local.remove(BG_KEY);
+  const k = bgKey();
+  if (dataUrl) await chrome.storage.local.set({ [k]: dataUrl });
+  else await chrome.storage.local.remove(k);
 }
 
 export function hostOf(url) {

@@ -1,4 +1,5 @@
 // Widget: captura rápida — nota, tarefa ou ideia, por texto ou voz.
+import { findCodes } from '../lib/parcels/detect.js';
 import { h, micButton, toLocalInput, fromLocalInput } from '../lib/ui.js';
 import { parseReminder, fmtDateTime } from '../lib/brain.js';
 import { saveCapture, validateImage } from '../lib/captures.js';
@@ -53,14 +54,28 @@ export default {
       updateHint();
       ctx.toast('💰 ' + t(r.reply), t('Desfazer'), () => undoAdd(r.ids));
     } }, '💰 ', t('Lançar nas finanças'));
+    // códigos de rastreio no texto: oferece acompanhar no widget Encomendas (0.9.8.1)
+    const parcelCodes = () => findCodes(ta.value);
+    const parcelBtn = h('button', { class: 'chip parcel-offer', type: 'button', hidden: true, onclick: async () => {
+      parcelBtn.disabled = true;
+      const r = await chrome.runtime.sendMessage({ type: 'parcels:add', text: ta.value }).catch(() => null);
+      parcelBtn.disabled = false;
+      if (!r?.added) { ctx.toast(t('Não deu para adicionar.')); return; }
+      ta.value = '';
+      updateHint();
+      ctx.toast(r.added.length ? `📦 ${r.added.length} ${t(r.added.length === 1 ? 'encomenda adicionada' : 'encomendas adicionadas')}` : t('📦 Essa encomenda já estava na lista'));
+    } }, '📦 ', t('Rastrear'));
     const updateHint = () => {
       const ts = detected();
       const mu = mediaUrl();
+      const pc = !mu && parcelCodes();
+      parcelBtn.hidden = !pc?.length;
       mediaBtn.hidden = !mu;
       const fp = !mu && parseMoneyPhrase(ta.value.trim());
       finBtn.hidden = !fp;
       if (fp) { hint.textContent = `💰 ${fp.kind === 'entrada' ? t('Entrada') : t('Saída')} ${fmtMoney(fp.amount, { currency: ctx.settings.finance.currency })}${fp.installments > 1 ? ` (${fp.installments}x)` : ''}${fp.desc ? ' · ' + fp.desc : ''}`; return; }
       if (mu) { hint.textContent = `🎬 ${PLATFORMS[platformOf(mu)].label}: ${t('salve com título, resumo, pontos-chave e categoria.')}`; return; }
+      if (pc?.length) { hint.textContent = `📦 ${pc.length} ${t(pc.length === 1 ? 'código de rastreio' : 'códigos de rastreio')}: ${pc.map((x) => x.code).slice(0, 3).join(', ')}`; return; }
       hint.textContent = ts ? `⏰ Lembrete: ${fmtDateTime(ts)}` : ctx.aiReady() ? '✨ A IA vai dar título, tags e detectar lembretes.' : '';
     };
     ta.addEventListener('input', updateHint);
@@ -126,7 +141,7 @@ export default {
       pasteBox.hidden = false;
     });
 
-    el.append(ta, pasteBox, h('div', { class: 'toolbar' }, ...chips, clockBtn, when, h('span', { class: 'grow' }), mediaBtn, finBtn, mic, save), hint);
+    el.append(ta, pasteBox, h('div', { class: 'toolbar' }, ...chips, clockBtn, when, h('span', { class: 'grow' }), mediaBtn, finBtn, parcelBtn, mic, save), hint);
     updateHint();
     return { destroy: clearPaste };
   },

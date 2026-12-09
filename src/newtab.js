@@ -1,5 +1,6 @@
 // NeuroTab — nova aba: inicialização. Cada parte da tela fica em src/newtab/*.js (ver docs/dev/ARQUITETURA.md).
-import { DATA_KEY, BG_KEY, ACTIVE_KEY, BRAIN_KEY, loadData, saveData, loadBg } from './lib/store.js';
+import { DATA_KEY, ACTIVE_KEY, BRAIN_KEY, loadData, saveData, loadBg, bgKey, activeKey } from './lib/store.js';
+import { installMonitorView } from './lib/monitor-view.js';
 import * as Brain from './lib/brain.js';
 import { $ } from './lib/ui.js';
 import { semanticOn, indexItems, embedConfig } from './lib/semantic.js';
@@ -54,14 +55,35 @@ function routeFromUrl() {
   showRoute({ from: null, to: { name: to, query: to }, mode: 'driving' });
 }
 
+/** Grupo de atalhos aberto: o próprio do monitor (0.9.8.1), senão o geral, senão o primeiro. */
+async function readActive() {
+  const ak = activeKey();
+  const r = await chrome.storage.local.get([ak, ACTIVE_KEY]);
+  const ok = (id) => S.data.groups.some((g) => g.id === id);
+  return ok(r[ak]) ? r[ak] : ok(r[ACTIVE_KEY]) ? r[ACTIVE_KEY] : S.data.groups[0].id;
+}
+
+/** A janela foi para outro monitor (0.9.8.1): recarrega os dados como esse monitor os vê. */
+async function onMonitorChange() {
+  S.data = await loadData();
+  S.bgKey = bgKey();
+  S.bgCache = await loadBg();
+  S.activeId = await readActive();
+  applySettings();
+  renderDock();
+  renderWidgets();
+  bus.emit('data.changed', S.data);
+}
+
 async function init() {
   initWindowManager();
+  await installMonitorView({ onChange: () => onMonitorChange().catch((e) => console.warn('NeuroTab: troca de monitor', e)) }).catch((e) => console.warn('NeuroTab: monitores', e));
   S.data = await loadData();
   initI18n(S.data.settings.lang);
   const speechReady = configureSpeech(S.data.settings, S.data.settings.voiceLang || LOCALE);
   S.items = await Brain.loadItems();
-  const r = await chrome.storage.local.get(ACTIVE_KEY);
-  S.activeId = S.data.groups.some((g) => g.id === r[ACTIVE_KEY]) ? r[ACTIVE_KEY] : S.data.groups[0].id;
+  S.activeId = await readActive();
+  S.bgKey = bgKey();
   S.bgCache = await loadBg();
   applySettings();
   renderDock();
@@ -96,7 +118,9 @@ async function init() {
       for (const [evt, it] of brainEvents(prev, S.items)) bus.emit(evt, it);
       scheduleIndex();
     }
-    if (changes[BG_KEY]) { S.bgCache = changes[BG_KEY].newValue || null; applyBackground(); }
+    const bk = bgKey();
+    if (changes[bk]) { S.bgCache = changes[bk].newValue || null; applyBackground(); }
+    else if (changes[DATA_KEY] && bk !== S.bgKey) { S.bgKey = bk; S.bgCache = await loadBg(); applyBackground(); } // o monitor passou a ter (ou deixou de ter) fundo próprio
   });
 
   $('#addGroup').addEventListener('click', () => editGroup());

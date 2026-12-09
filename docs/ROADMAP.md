@@ -92,6 +92,7 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.7.11 — Avisos da Ponte em janelinha própria:** sobem perto do relógio mesmo com as notificações do Windows silenciadas, com som opcional.
 - ✅ **0.9.7.12 — Dock de atalhos com contraste automático:** uma cor de ícone para a barra toda pelo pior pedaço do papel de parede, reforço do vidro só quando precisa e contadores sempre legíveis.
 - ✅ **0.9.7.13 — Matriz de navegadores (#13), primeira rodada:** notificações voltam a aparecer no Firefox, Configurações sem erro no Firefox 140 ESR e testes no Firefox atual e no 140 ESR a cada mudança. Falta o roteiro manual no Edge.
+- ✅ **0.9.8.1 — Encomendas, qualidade e monitores:** widget Encomendas com vários rastreios (17TRACK e Ship24 com a chave da pessoa, avisos no navegador, na Ponte e no celular), fundo animado até 4K com a opção Qualidade e configurações por monitor (com panorâmica).
 - ✅ **0.9.8.0 — Fundo animado:** 30 estilos (com 5 fractais), fórmulas seguras no estilo Winamp, vídeo de fundo e o fundo reagindo ao som (microfone, aba do navegador ou som do computador pela Ponte).
 
 ### [v1.0 — Estável e completa](https://github.com/mpjbiologo/NeuroTab/milestone/6) · 1 a 2 atualizações
