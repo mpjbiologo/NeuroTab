@@ -53,6 +53,7 @@ export function setupReset({ data, save, toast }) {
     try { localStorage.clear(); } catch { /* sem localStorage */ }
     try { for (const db of (await indexedDB.databases?.()) || []) if (db.name) indexedDB.deleteDatabase(db.name); } catch { /* navegador sem databases() */ }
     try { for (const k of await caches.keys()) await caches.delete(k); } catch { /* sem cache */ }
+    try { const d = await navigator.storage?.getDirectory?.(); if (d) for await (const name of d.keys()) await d.removeEntry(name, { recursive: true }); } catch { /* sem OPFS (vídeo de fundo) */ }
     toast(t('Tudo apagado. Reiniciando a NeuroTab…'));
     setTimeout(() => chrome.runtime.reload(), 800);
   });

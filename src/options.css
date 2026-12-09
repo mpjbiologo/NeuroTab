@@ -585,3 +585,26 @@ dialog.gi-dlg input[type=search] { padding: 8px 10px; border-radius: 8px; border
 .tray-notify { display: grid; gap: 6px; }
 .tray-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 12px; padding-left: 22px; }
 .tray-notify:has([data-k="trayNotify.on"]:not(:checked)) .tray-kinds { opacity: .5; }
+
+/* Fundo animado (0.9.8.0) */
+.anim-preview { position: relative; height: 200px; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); margin: 8px 0 12px; background: var(--surface-solid); }
+.anim-clock { position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; font-weight: 300; color: oklch(0.98 0 0); text-shadow: 0 1px 8px oklch(0 0 0 / .45); pointer-events: none; z-index: 1; }
+.anim-cat { margin: 14px 0 6px; font-size: var(--fs-sm); color: var(--text-2); font-weight: 500; }
+.anim-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.anim-thumb { display: grid; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-solid); color: var(--text); cursor: pointer; text-align: left; }
+.anim-thumb canvas { width: 100%; height: 64px; display: block; }
+.anim-thumb span { font-size: var(--fs-xs); padding: 5px 7px; }
+.anim-thumb[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.anim-thumb:focus-visible { outline: 2px solid var(--accent); }
+.anim-fx { width: 100%; box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fs-sm); padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--tint-1); color: var(--text); }
+.anim-fx-err { min-height: 1.2em; margin: 4px 0; font-size: var(--fs-sm); }
+.anim-fx-err.bad { color: var(--bad); }
+.anim-fx-ex, .anim-fx-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.anim-saved { display: inline-flex; gap: 6px; align-items: center; }
+.anim-fx-help { font-size: var(--fs-sm); color: var(--text-2); margin: 8px 0; }
+.anim-fx-help code { font-size: var(--fs-xs); }
+.au-meter { display: inline-flex; gap: 3px; align-items: flex-end; height: 22px; }
+.au-meter i { width: 8px; height: 22px; border-radius: 2px; background: linear-gradient(to top, var(--accent) calc(var(--v, 0) * 100%), var(--tint-2) 0); }
+.anim-fx-preview { height: 160px; }
+.anim-fx-name { font: inherit; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--tint-1); color: var(--text); min-width: 180px; }
+.anim-fx-ex .btn, .anim-fx-list .btn { padding: 4px 10px; font-size: var(--fs-sm); }

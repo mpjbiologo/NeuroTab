@@ -9,6 +9,7 @@ import { PILOT_DEFAULT, sanitizePilot } from './pilot.js';
 import { PHONE_FIN_DEFAULT, sanitizePhoneFin } from './finance/bank-notif.js';
 import { sanitizePhoneApp, PHONE_APP_DEFAULT } from './phone-push.js';
 import { sanitizeTrayNotify, TRAY_NOTIFY_DEFAULT } from './tray-notify.js';
+import { sanitizeAnim, sanitizeVideo, ANIM_DEFAULT, VIDEO_DEFAULT } from './anim/settings.js';
 import { sanitizeAnswers } from './onboarding.js';
 import { DEFAULT_FINANCE, sanitizeFinancePrefs } from './finance/prefs.js';
 import { DEFAULT_DATAHUB, DEFAULT_WATCH, sanitizeDatahub, sanitizeWatch } from './datahub/prefs.js';
@@ -90,7 +91,7 @@ export const DEFAULT_SETTINGS = {
   fieldsAdapt: true, // caixas de texto translúcidas pegam a cor e o tom do papel de parede (0.9.4.1)
   layoutPrefs: null, // respostas do "Montar meu layout" (0.9.4.3): { answers, at }
   themeWall: false, // usar o papel de parede que vem com o tema (0.9.4.3); vale no lugar da imagem própria
-  bgMode: 'image', // image | slides
+  bgMode: 'image', // image | slides | anim (fundo animado) | video (0.9.8.0)
   slideSource: 'local', // local | bing | nasa | all
   slideInterval: 5, // minutos
   tileRadius: 4,
@@ -182,6 +183,8 @@ DEFAULT_SETTINGS.pilot = sanitizePilot(PILOT_DEFAULT); // NeuroPilot (0.9.4, #8)
 DEFAULT_SETTINGS.phoneFin = sanitizePhoneFin(PHONE_FIN_DEFAULT); // NeuroTab Connect (0.9.6, #93)
 DEFAULT_SETTINGS.phoneApp = sanitizePhoneApp(PHONE_APP_DEFAULT); // lembretes no celular e cópia automática (0.9.7.1)
 DEFAULT_SETTINGS.trayNotify = sanitizeTrayNotify(TRAY_NOTIFY_DEFAULT); // avisos no ícone da Ponte (0.9.7.10)
+DEFAULT_SETTINGS.anim = sanitizeAnim(ANIM_DEFAULT); // fundo animado (0.9.8.0)
+DEFAULT_SETTINGS.video = sanitizeVideo(VIDEO_DEFAULT); // vídeo de fundo (0.9.8.0)
 
 export const DEFAULT_MEDIA = {
   save: 'ask', // ao analisar uma imagem do botão direito: 'auto' guarda na biblioteca, 'ask' pergunta, 'never' só guarda se pedir
@@ -206,6 +209,9 @@ export function mergeSettings(s = {}) {
     phoneFin: sanitizePhoneFin(s.phoneFin),
     phoneApp: sanitizePhoneApp(s.phoneApp),
     trayNotify: sanitizeTrayNotify(s.trayNotify),
+    anim: sanitizeAnim(s.anim),
+    video: sanitizeVideo(s.video),
+    bgMode: ['image', 'slides', 'anim', 'video'].includes(s.bgMode) ? s.bgMode : 'image',
     layoutPrefs: s.layoutPrefs?.answers ? { answers: sanitizeAnswers(s.layoutPrefs.answers), at: Number(s.layoutPrefs.at) || 0 } : null,
     themeWall: s.themeWall === true,
     groupIconStyle: ['emoji', 'line', 'accent', 'mono'].includes(s.groupIconStyle) ? s.groupIconStyle : 'emoji',

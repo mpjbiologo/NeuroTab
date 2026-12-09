@@ -37,4 +37,9 @@ programa e reabre a bandeja. Preferências em `ponte-config.json`.
 sem roubar o foco e sem depender das notificações do Windows; até 3 empilhadas, tema claro/escuro, som opcional
 (`sound` em `ponte-config.json`). Em tela cheia ou apresentação não aparece nada. Se a janelinha não puder ser
 criada, cai no balão do ícone.
+**0.9.8.0:** conexão `{type:"audio"}`: a Ponte ouve o som do computador (WASAPI em modo loopback, `audio_windows.go`,
+só syscall) e manda cerca de 30 vezes por segundo só quatro números (`{type:"audio", payload:{b:[volume, graves,
+médios, agudos]}}`), calculados com FFT de 1024 pontos como o AnalyserNode do navegador (`audio.go`). Nada é gravado.
+Termina quando a extensão fecha a porta. Fora do Windows, responde um erro explicando.
+
 Sem dependências: o ícone usa chamadas diretas ao Windows (`tray_windows.go`).

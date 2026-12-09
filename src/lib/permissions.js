@@ -110,6 +110,13 @@ export const FEATURES = {
     permissions: ['bookmarks'],
     managed: true, // pedido em Configurações → Atalhos
   },
+  tabAudio: {
+    label: 'Fundo animado ouvindo uma aba (Chrome e Edge)',
+    why: 'Quando você clica em "Animar o fundo com o som desta aba" no ícone da NeuroTab, o fundo animado reage ao som daquela aba. Só o volume, os graves, os médios e os agudos são medidos, neste computador; nada é gravado nem enviado. A aba continua tocando normalmente.',
+    origins: [],
+    permissions: ['tabCapture'],
+    managed: true, // pedido no ícone da NeuroTab, na aba que está tocando
+  },
   network: {
     label: 'Widget Rede (velocidade e DNS)',
     why: 'Mede a velocidade da internet e a latência baixando e enviando dados de teste para o servidor da Cloudflare, e compara a rapidez dos DNS seguros (Cloudflare, Google, Quad9, AdGuard, OpenDNS e NextDNS) com consultas a nomes comuns. Só quando você pede um teste ou liga o monitor; nenhum dado seu é enviado.',

@@ -147,6 +147,12 @@ export const FLOWS = [
     on: (c) => !!c.settings?.trayNotify?.on,
   },
   {
+    id: 'animAudio', icon: '🎵', label: 'Fundo animado reagindo ao som', where: 'local', perms: ['tabAudio'], page: 'fundo-animado',
+    dest: 'Nenhum: o som é medido neste computador',
+    sends: 'Nada sai. Do microfone, da aba escolhida ou do som do computador (pela Ponte) só são medidos o volume, os graves, os médios e os agudos; nada é gravado.',
+    when: 'Só com o fundo animado e uma fonte de som escolhida por você.', on: (c) => c.settings?.bgMode === 'anim' && c.settings?.anim?.audio?.source !== 'off',
+  },
+  {
     id: 'device', icon: '🧰', label: 'Favoritos, Sistema e área de transferência nos sites', where: 'local', perms: ['bookmarks', 'systemInfo', 'clipboardSites'], page: 'permissoes',
     dest: 'Nenhum: tudo é lido e fica neste computador', sends: 'Nada sai (os favoritos só vão para a IA se você escolher distribuí-los com ela).',
     when: 'Só quando você usa o recurso.', on: (c) => any(c, 'bookmarks', 'systemInfo', 'clipboardSites'),
@@ -158,6 +164,7 @@ export const LOCAL_ONLY = [
   { icon: '🧠', label: 'Meu cérebro: notas, tarefas, lembretes e fontes', note: 'só vai para a nuvem se você ligar a sincronização' },
   { icon: '💰', label: 'Finanças', note: 'nunca sincroniza nem entra no backup comum; com o cofre, fica cifrado' },
   { icon: '📋', label: 'Área de transferência', note: 'só vai ao celular se você ligar o compartilhamento' },
+  { icon: '🎞️', label: 'Vídeo de fundo e fórmulas do fundo animado', note: 'o vídeo fica só neste computador e não entra no backup; as fórmulas vão no backup' },
   { icon: '🖼️', label: 'Recortes, biblioteca de imagens e leitura de texto em imagens' },
   { icon: '🎓', label: 'Modo Estudante: projetos, cards e resultados' },
   { icon: '🔑', label: 'Chaves de API e senhas dos cofres', note: 'só entram num backup exportado se você marcar essa opção' },

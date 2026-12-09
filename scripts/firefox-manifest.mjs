@@ -12,7 +12,7 @@ m.background = { scripts: ['src/background.js'], type: 'module' };
 m.permissions = m.permissions.filter((p) => !['favicon', 'offscreen'].includes(p));
 
 // system.* (widget Sistema pelo navegador) só existe no Chromium; no Firefox o widget usa a NeuroTab Ponte.
-m.optional_permissions = (m.optional_permissions || []).filter((p) => !p.startsWith('system.'));
+m.optional_permissions = (m.optional_permissions || []).filter((p) => !p.startsWith('system.') && p !== 'tabCapture'); // tabCapture: só Chrome/Edge (fundo animado ouvindo uma aba)
 
 // Ícones dos sites vêm do DuckDuckGo no Firefox.
 m.host_permissions = [...new Set([...(m.host_permissions || []), 'https://icons.duckduckgo.com/*'])];

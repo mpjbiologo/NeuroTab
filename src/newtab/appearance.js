@@ -1,5 +1,6 @@
 // NeuroTab — Aparência da nova aba: tema, barra lateral, plano de fundo e slides de fotos (Bing/NASA/pasta).
 import { withKey } from './keys.js';
+import { applyLiveBackground } from './anim-bg.js';
 import { $, $$, h } from '../lib/ui.js';
 import { photoList, photoUrl, preload } from '../lib/photos.js';
 import { t } from '../lib/i18n.js';
@@ -57,9 +58,11 @@ export function applySettings() {
 export function applyBackground() {
   const s = S.data.settings;
   const slides = s.bgEnabled && s.bgMode === 'slides';
+  const live = s.bgEnabled && (s.bgMode === 'anim' || s.bgMode === 'video'); // 0.9.8.0: fundo animado ou vídeo
+  applyLiveBackground(s);
   // fundo do tema (0.9.4.3): vem com a extensão e vale no lugar da imagem própria
-  const themeWall = !slides && s.bgEnabled && s.themeWall ? chrome.runtime.getURL(themeWallPath(themeOf(s))) : null;
-  const want = themeWall || (!slides && S.bgCache && s.bgEnabled ? S.bgCache : null);
+  const themeWall = !slides && !live && s.bgEnabled && s.themeWall ? chrome.runtime.getURL(themeWallPath(themeOf(s))) : null;
+  const want = themeWall || (!slides && !live && S.bgCache && s.bgEnabled ? S.bgCache : null);
   document.body.classList.toggle('theme-wall', !!themeWall);
   if (want !== applyBackground.last) {
     applyBackground.last = want;

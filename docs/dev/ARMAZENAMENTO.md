@@ -20,6 +20,10 @@
 | | `nt_update`, `nt_whatsnew`, `nt_cache_*`, `nt_wx_*` | Avisos e caches (podem ser apagados sem perda) |
 | `chrome.storage.local` | `nt_phone_out` | Do computador para o celular (0.9.7.1): o que foi mandado com "📱 Enviar para o celular" nos últimos 3 dias (até 30), para mandar de novo quando a Ponte reabrir |
 | `chrome.storage.local` | `nt_data.settings.phoneApp` | Lembretes no celular (`alerts`) e "Colar direto" (`autoCopy`) |
+| `chrome.storage.local` | `nt_data.settings.anim` | Fundo animado (0.9.8.0): `style`, `palette`, `colors`, `speed`, `intensity`, `fps`, `battery`, `mouse`, `formula`, `formulas` (até 30, com nome) e `audio` (`source`: off, mic, tab, ponte; `sens`; `react`) |
+| `chrome.storage.local` | `nt_data.settings.video` | Vídeo de fundo (0.9.8.0): `rate`, `name`, `size` (o arquivo em si fica no OPFS) |
+| OPFS (`navigator.storage.getDirectory()`) | `wallpaper-video` | O vídeo de fundo escolhido (até 300 MB). Fora do backup; apagado em "Apagar tudo" |
+| `chrome.storage.session` | `nt_au_tab`, `nt_offscreen_media` | Aba sendo ouvida pelo fundo animado (id e título) e se o documento invisível foi criado com o motivo USER_MEDIA |
 | `chrome.storage.local` | `nt_data.settings.trayNotify` | Avisos no ícone da Ponte na bandeja (0.9.7.10): `on` e os tipos `weather`, `updates`, `reminders`, `finance`, `prices` |
 | `chrome.storage.session` | `nt_phone_notifs` | Celular (0.9.7.2): notificações abertas no celular (até 60, dos apps escolhidos no app), a ligação em curso, o celular e o resultado do último comando. Some ao fechar o navegador |
 | `chrome.storage.session` | `nt_phone_nids` | Avisos do computador → notificação do celular (para "Dispensar no celular") |

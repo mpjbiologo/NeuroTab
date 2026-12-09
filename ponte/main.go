@@ -77,6 +77,9 @@ func runNative(in io.Reader, out io.Writer) error {
 		b, _ := json.Marshal(res)
 		return w.send(Msg{Type: "tray", Op: first.Op, Payload: b, Version: version})
 	}
+	if first.Type == "audio" { // 0.9.8.0: fundo animado reagindo ao som do computador (só os níveis)
+		return runAudio(r, w)
+	}
 	if first.Type == "notify" { // 0.9.7.10: aviso da extensão para o ícone da bandeja
 		b, _ := json.Marshal(notifyResident(first.Payload))
 		return w.send(Msg{Type: "notify", Payload: b, Version: version})

@@ -16,6 +16,11 @@ No CI (`.github/workflows/ci.yml`):
 | Captura rápida com lembrete (alarme criado) | ✅ | ✅ | 🖐 | 🖐 | |
 | Todos os widgets juntos, nos três temas | ✅ | ✅ | 🖐 | 🖐 | |
 | Dock com contraste automático sobre o papel de parede | ✅ | ✅ | 🖐 | 🖐 | |
+| Fundo animado (30 estilos + fórmula) e vídeo de fundo | ✅ | ✅ (estilos) | 🖐 | 🖐 | Estilos de ponto (fractais, plasma, fórmula) usam WebGL; sem ele, o processador |
+| Fundo animado com o som: microfone | ✅ (microfone simulado) | 🖐 | 🖐 | 🖐 | |
+| Fundo animado com o som: aba do navegador | ➖ | ➖ | 🖐 | 🖐 | `tabCapture` + offscreen: só Chrome/Edge; o clique no ícone da NeuroTab não é automatizável |
+| Fundo animado com o som: computador (Ponte) | ➖ | ➖ | 🖐 | 🖐 | WASAPI loopback: só Windows; as contas (FFT, faixas) têm teste em Go |
+| Pausar o fundo animado na bateria | ➖ | ➖ | 🖐 | 🖐 | `navigator.getBattery` não existe no Firefox |
 | Consentimento de dados (localização, conteúdo para IA) | ➖ | 🖐 | ➖ | ➖ | Só no Firefox: pedido ao adicionar cidade, buscar endereço ou salvar a IA |
 | Backup e restauração (com e sem chaves) | ✅ | 🖐 | 🖐 | 🖐 | |
 | Migração de dados antigos e IndexedDB | ✅ | ✅ | 🖐 | 🖐 | |

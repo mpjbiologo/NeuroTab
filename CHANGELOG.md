@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.9.8.0
+**Fundo animado: 30 estilos, fórmulas no estilo Winamp, vídeo de fundo e o fundo dançando com o som.** Atualize a extensão (e a Ponte, para ouvir o som do computador).
+
+- 🌌 **Fundo animado** (Configurações → Aparência → Fundo animado), com **30 estilos** em uma galeria com miniaturas:
+  - **Suaves:** Aurora, Malha de cores, Lava suave, Nebulosa, Céu do dia (acompanha a hora), Fitas de seda e Raios de luz
+  - **Natureza:** Ondas, Chuva, Neve, Bolhas, Vaga-lumes e Estrelas
+  - **Geométricos:** Hexágonos, Grade retrô, Túnel, Gotas na água, Pontos em onda, Formas flutuantes e Galáxia
+  - **Tecnologia:** Partículas, Chuva de código, Linhas de fluxo, Plasma e Circuito
+  - **Fractais:** Mandelbrot (mergulho contínuo), Julia, Árvore fractal, Samambaia de Barnsley e Triângulo de Sierpinski
+  - cores do tema, da cor de destaque ou três suas; velocidade, intensidade e fluidez (30 ou 60 quadros por segundo); alguns estilos reagem ao mouse
+- 🧮 **Minha fórmula**, como nos visualizadores do Winamp: escreva uma conta com posição, distância, ângulo, tempo e som, e ela vira desenho, com prévia enquanto você digita
+  - 10 exemplos prontos; salve até 30 fórmulas com nome; exporte e importe para trocar com outras pessoas
+  - **segura:** só matemática é aceita (números, as variáveis e as funções da lista); qualquer outra coisa é recusada com uma explicação, então uma fórmula recebida de alguém não faz nada além de desenhar
+- 🎵 **O fundo dança com o som** (desligado por padrão): pelo **microfone**, pelo som de **uma aba** (clique no ícone da NeuroTab na aba do YouTube ou do Spotify Web, no Chrome e no Edge) ou pelo **som do computador** com a NeuroTab Ponte (Windows)
+  - só o volume, os graves, os médios e os agudos são medidos, neste computador; nada é gravado nem enviado
+  - as fórmulas também podem usar `som`, `graves`, `medios` e `agudos`
+- 🎞️ **Vídeo de fundo:** um vídeo seu, em loop e sem som, guardado só neste computador (fora do backup)
+- 🪶 **Leve de verdade:** desenha na placa de vídeo quando dá, para com a aba escondida, respeita "reduzir movimento" do sistema, pode pausar com o notebook na bateria (Chrome e Edge) e se alivia sozinho se o computador sofrer
+- O contraste automático do relógio, da saudação e da dock passa a medir também o fundo animado e o vídeo
+
 ## v0.9.7.13
 **Correções para o Firefox, vindas da matriz de testes nos navegadores (#13).**
 
