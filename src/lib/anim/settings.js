@@ -2,6 +2,7 @@
 import { HEX } from '../look.js';
 import { STYLE_IDS } from './styles.js';
 import { parseFormula, EXAMPLES } from './formula.js';
+import { QUALITY_IDS } from './quality.js';
 
 export const AUDIO_SOURCES = ['off', 'mic', 'tab', 'ponte'];
 export const PALETTES = ['theme', 'accent', 'custom'];
@@ -13,6 +14,7 @@ export const ANIM_DEFAULT = {
   speed: 40, // 10–100
   intensity: 70, // 20–100
   fps: 30, // 30 (econômico) | 60 (fluido)
+  quality: 'auto', // auto | low | sd | hd | qhd | uhd | native (0.9.8.1)
   battery: true, // pausar com o notebook na bateria (Chrome/Edge)
   mouse: true, // alguns estilos reagem ao mouse
   formula: EXAMPLES[0][1],
@@ -48,6 +50,7 @@ export function sanitizeAnim(x) {
     speed: clamp(o.speed, 10, 100, D.speed),
     intensity: clamp(o.intensity, 20, 100, D.intensity),
     fps: Number(o.fps) === 60 ? 60 : 30,
+    quality: QUALITY_IDS.includes(o.quality) ? o.quality : D.quality,
     battery: typeof o.battery === 'boolean' ? o.battery : D.battery,
     mouse: typeof o.mouse === 'boolean' ? o.mouse : D.mouse,
     formula: typeof o.formula === 'string' && okFormula(o.formula) ? o.formula.trim() : D.formula,

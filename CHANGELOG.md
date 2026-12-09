@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.9.8.1
+**Rastreador de encomendas, fundo animado mais nítido (até 4K) e vários monitores.**
+
+- 📦 **Widget Encomendas:** acompanhe várias encomendas de uma vez
+  - cole uma lista de códigos ou **o texto inteiro do e-mail da loja**: a NeuroTab acha os códigos, reconhece a transportadora (Correios, correios de outros países, Shopee, AliExpress/Cainiao, YunExpress, J&T, Jadlog e Mercado Envios) e usa o resto da linha como apelido
+  - abas **A caminho**, **Entregues** e **Todas**; barra de etapas (postado → em trânsito → saiu para entrega → entregue), histórico completo e destaque para o que pede ação (**taxa a pagar**, **retirada**, **problema na entrega**)
+  - as entregues vão para o arquivo depois de **7 dias** (dá para mudar)
+  - **sem chave já funciona:** o botão 🔗 abre todas de uma vez no site do 17TRACK
+  - **atualização automática opcional** com a **sua** chave do **17TRACK** ou do **Ship24**, ou dos dois: se o principal não reconhecer o código ou a cota acabar, a NeuroTab usa o outro; a tela mostra quanto da cota foi usado
+  - avisos quando o andamento muda: notificação, **janelinha da Ponte** (novo tipo "Encomendas") e **celular** pelo NeuroTab Connect; dá para avisar de tudo ou só do importante
+  - **botão direito** num código em qualquer site → "Rastrear encomenda na NeuroTab"; a **captura rápida** oferece 📦 Rastrear; e por **voz**: "rastrear NB123456789BR fone", "onde está minha encomenda?"
+  - privacidade: só os códigos vão ao serviço escolhido (os apelidos ficam aqui), as chaves ficam só neste computador e fora do backup comum, e o acesso ao serviço é pedido só quando você liga a atualização
+- 🖼️ **Fundo animado mais nítido**, com a nova opção **Qualidade**: Automática, Econômica (540p), Normal (720p), HD (1080p), QHD (1440p), 4K UHD (2160p) e Nativa
+  - a conta agora usa os pixels reais do monitor: uma tela 4K com escala de 150% deixa de parecer 1080p
+  - nenhuma opção passa da resolução do monitor (a tela avisa); se uma opção alta pesar, os quadros por segundo caem primeiro e um aviso sugere uma menor
+  - sem placa de vídeo, os fractais e as fórmulas ficam no máximo em HD
+  - suas fotos e a imagem de fundo agora são guardadas em até 4K (antes, 2560 px)
+- 🖥️ **Vários monitores** (Configurações → Aparência → Vários monitores):
+  - cada monitor pode ter os seus itens: **fundo**, **qualidade do fundo animado**, **widgets e posições**, **tamanho (zoom)**, **dock** e **grupo de atalhos inicial**; o que você não marcar vem do padrão
+  - a NeuroTab reconhece o monitor pelo tamanho, pela escala e pela posição; ao arrastar a janela para outro monitor, a nova aba troca sozinha
+  - no Chrome e no Edge, "Detectar monitores" mostra o nome real de cada um (o navegador pede a permissão)
+  - monitor **vertical** ou **ultrawide** ganha uma arrumação própria dos widgets na primeira vez (dá para desligar)
+  - **panorâmica** (opcional): uma imagem de fundo esticada entre os monitores, cada um mostrando o seu pedaço
+  - as Configurações também seguem o monitor em que estão abertas, com um aviso no topo quando você está mudando os itens próprios dele
+  - novo **Tamanho da nova aba** (zoom da aba), que também pode ser próprio de cada monitor
+
 ## v0.9.8.0
 **Fundo animado: 30 estilos, fórmulas no estilo Winamp, vídeo de fundo e o fundo dançando com o som.** Atualize a extensão (e a Ponte, para ouvir o som do computador).
 

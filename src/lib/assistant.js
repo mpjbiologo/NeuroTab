@@ -11,6 +11,9 @@ import { tIn } from './i18n.js';
 import { parseMoneyPhrase } from './finance/phrases.js';
 
 // Finanças (#66): "quanto gastei este mês?", "minhas finanças".
+// Encomendas (0.9.8.1): "rastrear NB123456789BR fone", "onde está minha encomenda?"
+export const PARCEL_ADD = /^(rastre(ar|ie|a)|acompanh(ar|e)( a)? encomenda|adicion(ar|e)( a)? encomenda|track( (the|my|this))? (package|parcel)|track\b|rastrea(r)?\b|segui(r)? (el |mi )?(paquete|envio))/;
+export const PARCEL_ASK = /\b(onde (esta|estao)|cade|como (esta|estao)|chegou) (a |as |minha |minhas |o |meu |meus )?(encomenda|encomendas|pacote|pacotes)\b|^(minhas|as) encomendas\b|where('?s| is| are) my (package|parcel)s?|(donde|como) (esta|estan) (mi|mis) (paquete|paquetes|envio|envios)/;
 const FIN_ASK = /^(quanto (eu )?(ja )?(gastei|recebi)|meus gastos|minhas financas|como (estao|andam) (minhas|as) financas|resumo (das|de) financas|how much (did|have) i (spend|spent)|my (spending|finances)|cuanto (he )?gaste|mis (gastos|finanzas))\b/;
 
 // "Montar meu layout" (0.9.4.3): "atualize meu layout", "refaça o layout com minhas preferências"
@@ -225,6 +228,10 @@ export async function runCommand(raw, api, lang = 'pt', opts = {}) {
     await stopSound();
     return { reply: 'Som parado.' };
   }
+
+  // Encomendas (0.9.8.1)
+  if (api.parcelAdd && PARCEL_ADD.test(t)) return api.parcelAdd(text);
+  if (api.parcelsText && PARCEL_ASK.test(t)) return { reply: await api.parcelsText(), translated: true };
 
   // Lembretes, tarefas e notas
   if (L.remind.test(t)) {

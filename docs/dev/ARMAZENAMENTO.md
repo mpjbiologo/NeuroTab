@@ -22,6 +22,14 @@
 | `chrome.storage.local` | `nt_data.settings.phoneApp` | Lembretes no celular (`alerts`) e "Colar direto" (`autoCopy`) |
 | `chrome.storage.local` | `nt_data.settings.anim` | Fundo animado (0.9.8.0): `style`, `palette`, `colors`, `speed`, `intensity`, `fps`, `battery`, `mouse`, `formula`, `formulas` (até 30, com nome) e `audio` (`source`: off, mic, tab, ponte; `sens`; `react`) |
 | `chrome.storage.local` | `nt_data.settings.video` | Vídeo de fundo (0.9.8.0): `rate`, `name`, `size` (o arquivo em si fica no OPFS) |
+| `chrome.storage.local` | `nt_parcels` | Encomendas (0.9.8.1): `list` (código, transportadora, apelido, situação, histórico de até 60 andamentos, entrega, arquivo, `ext` com o registro no 17TRACK e o trackerId do Ship24), `usage` (cota do 17TRACK e envios do mês no Ship24), `err`, `lastRun`. Só neste computador; não sincroniza nem entra no backup |
+| `chrome.storage.local` | `nt_data.settings.parcels` | Preferências das encomendas: `auto`, `service`, `primary`, `every`, `archiveDays`, `notify` |
+| `chrome.storage.local` | `nt_datahub_keys` → `17track`, `ship24` | Chaves dos serviços de rastreio (só no backup com "incluir chaves") |
+| `chrome.storage.local` | `nt_data.settings.anim.quality` | Qualidade do fundo animado (0.9.8.1): `auto`, `low`, `sd`, `hd`, `qhd`, `uhd`, `native` |
+| `chrome.storage.local` | `nt_data.settings.monitors` | Vários monitores (0.9.8.1): `on`, `autoArrange`, `panorama`, `list` (até 12: tamanho, escala, posição, nome, `own` = itens próprios, `over` = valores próprios) |
+| `chrome.storage.local` | `nt_data.settings.uiZoom` | Tamanho da nova aba (zoom da aba, 67–175%) |
+| `chrome.storage.local` | `nt_bg@<monitor>`, `nt_active_group@<monitor>` | Papel de parede e grupo aberto de um monitor com fundo ou grupo próprio |
+| OPFS | `wallpaper-video@<monitor>` | Vídeo de fundo próprio de um monitor (sem ele, vale o vídeo do padrão) |
 | OPFS (`navigator.storage.getDirectory()`) | `wallpaper-video` | O vídeo de fundo escolhido (até 300 MB). Fora do backup; apagado em "Apagar tudo" |
 | `chrome.storage.session` | `nt_au_tab`, `nt_offscreen_media` | Aba sendo ouvida pelo fundo animado (id e título) e se o documento invisível foi criado com o motivo USER_MEDIA |
 | `chrome.storage.local` | `nt_data.settings.trayNotify` | Avisos no ícone da Ponte na bandeja (0.9.7.10): `on` e os tipos `weather`, `updates`, `reminders`, `finance`, `prices` |

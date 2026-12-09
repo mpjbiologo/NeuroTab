@@ -1,5 +1,5 @@
 // NeuroTab — Barra de atalhos: grupos, painel de links, arrastar e soltar, edição de grupos e links.
-import { ACTIVE_KEY, saveData, uid, hostOf, normalizeUrl, faviconUrl, inspectFavicon, cssColorToHex } from '../lib/store.js';
+import { activeKey, saveData, uid, hostOf, normalizeUrl, faviconUrl, inspectFavicon, cssColorToHex } from '../lib/store.js';
 import { $, $$, h, toast, showCtx } from '../lib/ui.js';
 import { S, EMOJIS } from './state.js';
 import { groupIconEl, suggestIconLocal } from '../lib/group-icons.js';
@@ -89,7 +89,7 @@ export function openPanel(groupId, quiet) {
   panelGroup = groupId;
   if (S.activeId !== groupId) {
     S.activeId = groupId;
-    if (!quiet) chrome.storage.local.set({ [ACTIVE_KEY]: groupId });
+    if (!quiet) chrome.storage.local.set({ [activeKey()]: groupId }); // pode ser o grupo próprio do monitor (0.9.8.1)
   }
   $('#panel').hidden = false;
   $$('#railGroups .rail-btn').forEach((b, i) => b.classList.toggle('active', S.data.groups[i]?.id === groupId));

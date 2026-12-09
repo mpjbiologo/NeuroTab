@@ -24,6 +24,8 @@ export const CATALOG = {
     needs: [{ icon: '👤', text: 'Sua conta Google (Gmail), só leitura' }] },
   phone: { cat: 'dia', keys: 'celular android notificações whatsapp telegram ligações atender recusar responder mensagens connect', preview: ['📞 Mãe · Atender · Recusar', '💬 WhatsApp · Ana: oi! ↩️'],
     needs: [{ icon: '📲', text: 'O app NeuroTab Connect no Android e a NeuroTab Ponte, no mesmo Wi-Fi' }] },
+  parcels: { cat: 'dia', keys: 'encomendas rastreio rastrear correios pacote entrega compras shopee aliexpress mercado livre 17track ship24', preview: ['🚚 Tênis · Em trânsito', '🛵 Fone · Saiu para entrega'],
+    needs: [{ icon: '🔑', text: 'Opcional: a sua chave do 17TRACK ou do Ship24 para atualizar sozinho' }] },
   clipboard: { cat: 'dia', keys: 'área de transferência copiar colar histórico clipboard celular', preview: ['📋 o que você copiou', '⭐ fixados · 📤 celular'],
     needs: [{ icon: '🔐', text: 'Opcional: ler a área de transferência e acompanhar o que você copia em sites (o navegador pergunta)' }] },
   brain: { cat: 'cerebro', keys: 'cérebro notas trechos páginas ideias fontes busca lixeira', preview: ['🧠 notas, trechos e fontes', '🔎 busca e filtros'] },

@@ -110,6 +110,18 @@ export const FEATURES = {
     permissions: ['bookmarks'],
     managed: true, // pedido em Configurações → Atalhos
   },
+  parcels17: {
+    label: 'Encomendas: atualização pelo 17TRACK',
+    why: 'Com a sua chave do 17TRACK, consulta de tempos em tempos o andamento das encomendas que estão a caminho. Só os códigos de rastreio são enviados; os apelidos ficam aqui.',
+    origins: ['https://api.17track.net/*'],
+    managed: true, // pedido em Configurações → Encomendas
+  },
+  parcelsShip24: {
+    label: 'Encomendas: atualização pelo Ship24',
+    why: 'Com a sua chave do Ship24, consulta de tempos em tempos o andamento das encomendas que estão a caminho. Só os códigos de rastreio são enviados; os apelidos ficam aqui.',
+    origins: ['https://api.ship24.com/*'],
+    managed: true, // pedido em Configurações → Encomendas
+  },
   tabAudio: {
     label: 'Fundo animado ouvindo uma aba (Chrome e Edge)',
     why: 'Quando você clica em "Animar o fundo com o som desta aba" no ícone da NeuroTab, o fundo animado reage ao som daquela aba. Só o volume, os graves, os médios e os agudos são medidos, neste computador; nada é gravado nem enviado. A aba continua tocando normalmente.',

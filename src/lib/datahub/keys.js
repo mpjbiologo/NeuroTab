@@ -4,7 +4,7 @@
 // use chaves criadas só para isto.
 
 export const KEYS_KEY = 'nt_datahub_keys';
-export const KEY_SOURCES = ['brapi', 'hg'];
+export const KEY_SOURCES = ['brapi', 'hg', '17track', 'ship24']; // 17track e ship24: encomendas (0.9.8.1)
 
 const area = () => chrome.storage.local;
 

@@ -1,4 +1,5 @@
 // NeuroTab — Configurações do fundo animado, da fórmula, do som e do vídeo de fundo (0.9.8.0).
+import { renderPlan, planLabel } from './lib/anim/quality.js';
 import { h } from './lib/ui.js';
 import { t } from './lib/i18n.js';
 import { DATA_KEY } from './lib/store.js';
@@ -43,6 +44,19 @@ export function setupAnim({ getData, save, toast, refill }) {
     if (box.dataset.vis !== '1') return; // fora da tela: nem desenha
     preview.set({ ...a, colors: colors(), audioOn: a.audio.source !== 'off' && a.audio.react });
   }
+
+  // ---------- qualidade (0.9.8.1): o que cada opção dá neste monitor ----------
+  const qInfo = $('#animQualityInfo');
+  const paintQuality = () => {
+    if (!qInfo) return;
+    const q = anim().quality;
+    const dpr = globalThis.devicePixelRatio || 1;
+    const p = renderPlan({ cssW: screen.width, cssH: screen.height, dpr, quality: q });
+    const mon = `${p.physW}×${p.physH}${dpr !== 1 ? ` (${t('escala')} ${Math.round(dpr * 100)}%)` : ''}`;
+    qInfo.textContent = `${t('Este monitor')}: ${mon}. ${q === 'auto' ? `${t('A Automática começa em')} ${planLabel(p)} ${t('e baixa sozinha se precisar.')}` : `${t('O desenho fica em')} ${planLabel(p)}.`}${p.capped ? ` ${t('Seu monitor não chega a essa resolução: fica na dele.')}` : ''}`;
+  };
+  $('#animQuality')?.addEventListener('change', () => setTimeout(paintQuality, 50));
+  paintQuality();
 
   // ---------- galeria ----------
   const gal = $('#animGallery');

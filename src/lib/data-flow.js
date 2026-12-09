@@ -153,6 +153,13 @@ export const FLOWS = [
     when: 'Só com o fundo animado e uma fonte de som escolhida por você.', on: (c) => c.settings?.bgMode === 'anim' && c.settings?.anim?.audio?.source !== 'off',
   },
   {
+    id: 'parcels', icon: '📦', label: 'Encomendas: atualização automática', where: 'cloud', perms: ['parcels17', 'parcelsShip24'], page: 'encomendas',
+    dest: (c) => ({ '17track': '17TRACK', ship24: 'Ship24', both: '17TRACK e Ship24' }[c.settings?.parcels?.service] || '17TRACK e Ship24') + ' (com a sua chave)',
+    sends: 'Só os códigos de rastreio das encomendas a caminho. Os apelidos e a lista ficam neste computador.',
+    when: (c) => `Com a atualização automática ligada: no máximo a cada ${c.settings?.parcels?.every || 3} horas por encomenda, e quando você clica em atualizar. O botão "Abrir rastreio" abre o site do 17TRACK só quando você clica.`,
+    on: (c) => !!c.settings?.parcels?.auto && any(c, 'parcels17', 'parcelsShip24'),
+  },
+  {
     id: 'device', icon: '🧰', label: 'Favoritos, Sistema e área de transferência nos sites', where: 'local', perms: ['bookmarks', 'systemInfo', 'clipboardSites'], page: 'permissoes',
     dest: 'Nenhum: tudo é lido e fica neste computador', sends: 'Nada sai (os favoritos só vão para a IA se você escolher distribuí-los com ela).',
     when: 'Só quando você usa o recurso.', on: (c) => any(c, 'bookmarks', 'systemInfo', 'clipboardSites'),
@@ -167,6 +174,7 @@ export const LOCAL_ONLY = [
   { icon: '🎞️', label: 'Vídeo de fundo e fórmulas do fundo animado', note: 'o vídeo fica só neste computador e não entra no backup; as fórmulas vão no backup' },
   { icon: '🖼️', label: 'Recortes, biblioteca de imagens e leitura de texto em imagens' },
   { icon: '🎓', label: 'Modo Estudante: projetos, cards e resultados' },
+  { icon: '📦', label: 'Lista de encomendas, apelidos e histórico', note: 'só os códigos vão ao serviço de rastreio, se você ligar a atualização automática' },
   { icon: '🔑', label: 'Chaves de API e senhas dos cofres', note: 'só entram num backup exportado se você marcar essa opção' },
 ];
 
