@@ -44,8 +44,8 @@ export function coverGrid(img, vw, vh, gw = GRID_W) {
   const gh = Math.max(1, Math.round((gw * vh) / vw));
   const c = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(gw, gh) : Object.assign(document.createElement('canvas'), { width: gw, height: gh });
   const g = c.getContext('2d', { willReadFrequently: true });
-  const iw = img.width || img.naturalWidth;
-  const ih = img.height || img.naturalHeight;
+  const iw = img.videoWidth || img.width || img.naturalWidth;
+  const ih = img.videoHeight || img.height || img.naturalHeight;
   const s = Math.max(gw / iw, gh / ih);
   const dw = iw * s;
   const dh = ih * s;
@@ -210,6 +210,16 @@ function clear() {
 
 let unreadable = false; // há papel de parede, mas não deu para ler os pixels
 
+// 0.9.8.0: fundo animado ou vídeo — a grade vem de um quadro do próprio desenho (canvas ou <video>), medido
+// de novo a cada poucos segundos (o anim-bg.js chama de novo com refresh = true).
+let live = null;
+export function setLiveWall(getSource, refresh = false) {
+  live = getSource || null;
+  if (!live) { if (lastUrl === 'live') { lastUrl = ''; grid = null; } }
+  if (live || refresh) laterRef?.(refresh ? 0 : 60);
+}
+let laterRef = null;
+
 // ---------- Caixas de texto que reagem ao papel de parede (0.9.4.1) ----------
 // Em caixas translúcidas (widgets de vidro, sem fundo, a barra de busca), os campos de texto pegam um
 // pouco da cor do fundo atrás deles e escolhem letra clara ou escura pelo que realmente aparece ali.
@@ -279,6 +289,14 @@ function paint() {
 export async function updateWallContrast() {
   const my = ++busy;
   const s = S.data?.settings || {};
+  if (live && s.bgEnabled) {
+    try {
+      const src = live();
+      if (src && (src.videoWidth || src.width)) { grid = coverGrid(src, innerWidth, innerHeight); grid.vw = innerWidth; grid.vh = innerHeight; lastUrl = 'live'; unreadable = false; }
+    } catch { /* quadro ainda não pronto */ }
+    if (my === busy) paint();
+    return;
+  }
   const url = s.bgEnabled ? currentWallUrl() : '';
   if (url !== lastUrl) {
     lastUrl = url;
@@ -302,6 +320,7 @@ export async function updateWallContrast() {
 export function setupWallContrast() {
   let tm;
   const later = (ms = 120) => { clearTimeout(tm); tm = setTimeout(updateWallContrast, ms); };
+  laterRef = later;
   const mo = new MutationObserver(() => later());
   const bg = document.getElementById('bg');
   if (bg) mo.observe(bg, { attributes: true, subtree: true, attributeFilter: ['style', 'class'] });

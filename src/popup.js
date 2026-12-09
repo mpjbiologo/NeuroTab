@@ -6,7 +6,7 @@ import { configureSpeech } from './lib/speech-engine.js';
 import { applyLook } from './lib/theme.js';
 import { startIconizer } from './lib/icons.js';
 import { micButton, toLocalInput, fromLocalInput, h } from './lib/ui.js';
-import { initI18n } from './lib/i18n.js';
+import { initI18n, t as tr } from './lib/i18n.js';
 
 const $ = (s) => document.querySelector(s);
 let tab;
@@ -26,6 +26,7 @@ async function init() {
   $('#phost').textContent = web ? hostOf(url) : 'Página interna do navegador';
   $('#fav').src = tab?.favIconUrl || (web ? faviconUrl(url) : '../icons/icon32.png');
   $('#micSlot').append(micButton($('#note'), { lang: data.settings.voiceLang }));
+  setupTabAudio(web);
   startIconizer();
 
   // Grupos
@@ -133,5 +134,37 @@ for (const [id, full] of [['snip', false], ['snipFull', true]]) {
   document.getElementById(id)?.addEventListener('click', () => {
     chrome.runtime.sendMessage({ type: 'snip', full }).catch(() => {});
     setTimeout(() => window.close(), 150);
+  });
+}
+
+// ---------- Fundo animado com o som desta aba (0.9.8.0, Chrome/Edge) ----------
+async function setupTabAudio(web) {
+  if (!globalThis.chrome?.offscreen || !web || data.settings.bgMode !== 'anim') return;
+  const btn = $('#auTab');
+  const msg = $('#auMsg');
+  $('#auBar').hidden = false;
+  const paint = async () => {
+    const st = await chrome.runtime.sendMessage({ type: 'au:tab-status' }).catch(() => null);
+    const here = st?.on && st.tabId === tab.id;
+    btn.textContent = here ? tr('⏹ Parar de ouvir esta aba') : tr('🎵 Animar o fundo com o som desta aba');
+    btn.dataset.on = here ? '1' : '';
+    msg.textContent = st?.on && !here ? tr(`Ouvindo outra aba: ${st.title}`) : '';
+  };
+  await paint();
+  btn.addEventListener('click', async () => {
+    msg.textContent = '';
+    try {
+      if (btn.dataset.on) { await chrome.runtime.sendMessage({ type: 'au:tab-stop' }); await paint(); return; }
+      if (!(await chrome.permissions.request({ permissions: ['tabCapture'] }))) { msg.textContent = tr('Sem a permissão, o fundo não ouve a aba.'); return; }
+      const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
+      const r = await chrome.runtime.sendMessage({ type: 'au:tab-start', streamId, tabId: tab.id, title: tab.title });
+      if (!r?.ok) throw new Error(r?.error || tr('Não deu para ouvir esta aba.'));
+      const d = await loadData();
+      if (d.settings.anim.audio.source !== 'tab') { d.settings.anim.audio.source = 'tab'; await saveData(d); }
+      await paint();
+      msg.textContent = tr('Pronto: abra uma nova aba para ver o fundo dançar.');
+    } catch (e) {
+      msg.textContent = e.message;
+    }
   });
 }

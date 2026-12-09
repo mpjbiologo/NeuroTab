@@ -806,6 +806,8 @@
         <select data-k="bgMode">
           <option value="image">Imagem fixa</option>
           <option value="slides">Slides de fotos</option>
+          <option value="anim">Fundo animado</option>
+          <option value="video">Vídeo</option>
         </select>
       </div>
       <div class="opt">
@@ -850,6 +852,112 @@
       <div class="opt">
         <div><b>Caixas de texto que combinam com o fundo</b><small>Em widgets e barras translúcidas, os campos de texto pegam um pouco da cor do papel de parede e escolhem letra clara ou escura pelo que aparece atrás deles.</small></div>
         <label class="sw"><input type="checkbox" data-k="fieldsAdapt"><span></span></label>
+      </div>
+
+      <h2 data-page="fundo-animado">Fundo animado</h2>
+      <p class="hint">30 estilos que se mexem por trás da nova aba, nas cores do tema. Clique num estilo para usar (o tipo de fundo muda para "Fundo animado"). Feito para não pesar: para com a aba escondida, respeita "reduzir movimento" do sistema e se alivia sozinho se o computador sofrer.</p>
+      <div class="anim-preview" id="animPreview"><div class="anim-clock" aria-hidden="true">12:00</div></div>
+      <div id="animGallery" class="anim-gallery"></div>
+      <div class="opt">
+        <div><b>Cores</b><small>As do tema, a partir da cor de destaque, ou três suas.</small></div>
+        <div class="keybox">
+          <select data-k="anim.palette" id="animPalette">
+            <option value="theme">Do tema</option>
+            <option value="accent">Da cor de destaque</option>
+            <option value="custom">Minhas cores</option>
+          </select>
+          <span id="animColors" class="keybox"><input type="color" data-k="anim.colors.0" aria-label="Cor 1"><input type="color" data-k="anim.colors.1" aria-label="Cor 2"><input type="color" data-k="anim.colors.2" aria-label="Cor 3"></span>
+        </div>
+      </div>
+      <div class="opt">
+        <div><b>Velocidade</b></div>
+        <input type="range" min="10" max="100" step="1" data-k="anim.speed" data-num>
+      </div>
+      <div class="opt">
+        <div><b>Intensidade</b><small>Brilho e quantidade do desenho. O "Escurecer imagem" acima também vale.</small></div>
+        <input type="range" min="20" max="100" step="1" data-k="anim.intensity" data-num>
+      </div>
+      <div class="opt">
+        <div><b>Fluidez</b><small>Econômico gasta menos bateria.</small></div>
+        <select data-k="anim.fps" data-num>
+          <option value="30">Econômico (30 quadros por segundo)</option>
+          <option value="60">Fluido (60 quadros por segundo)</option>
+        </select>
+      </div>
+      <div class="opt">
+        <div><b>Pausar na bateria</b><small>Com o notebook fora da tomada, o fundo fica parado. Chrome e Edge (o Firefox não informa a bateria).</small></div>
+        <label class="sw"><input type="checkbox" data-k="anim.battery"><span></span></label>
+      </div>
+      <div class="opt">
+        <div><b>Reagir ao mouse</b><small>Em Partículas, Ondas e Gotas na água.</small></div>
+        <label class="sw"><input type="checkbox" data-k="anim.mouse"><span></span></label>
+      </div>
+
+      <h2 data-page="fundo-formula">Minha fórmula</h2>
+      <p class="hint">Como nos visualizadores do Winamp: escreva uma conta e ela vira desenho. Só matemática é aceita (números, as variáveis e as funções abaixo); qualquer outra coisa é recusada com uma explicação, então uma fórmula recebida de outra pessoa não consegue fazer nada além de desenhar.</p>
+      <div class="anim-preview anim-fx-preview" id="animFxPreview" aria-label="Prévia da fórmula"></div>
+      <textarea id="animFx" class="anim-fx" rows="3" spellcheck="false" aria-label="Fórmula"></textarea>
+      <p class="anim-fx-err" id="animFxErr" role="status"></p>
+      <div class="toolbar">
+        <button type="button" class="btn primary" id="animFxApply">▶ Aplicar</button>
+        <input type="text" id="animFxName" class="anim-fx-name" placeholder="Nome para salvar" maxlength="40" aria-label="Nome da fórmula">
+        <button type="button" class="btn" id="animFxSave">💾 Salvar</button>
+        <button type="button" class="btn" id="animFxExport">⬇ Exportar</button>
+        <label class="btn">⬆ Importar<input type="file" id="animFxImport" accept=".json,.txt,application/json,text/plain" hidden></label>
+      </div>
+      <div class="anim-fx-ex" id="animFxEx"></div>
+      <div class="anim-fx-list" id="animFxList"></div>
+      <details class="anim-fx-help">
+        <summary>Variáveis e funções</summary>
+        <p><b>Variáveis:</b> <code>x</code> e <code>y</code> (posição; −1 a 1, <code>y</code> sobe), <code>r</code> (distância do centro), <code>a</code> (ângulo), <code>t</code> (tempo), <code>pi</code>, e do som: <code>som</code>, <code>graves</code>, <code>medios</code>, <code>agudos</code> (0 a 1).</p>
+        <p><b>Funções:</b> <code>sin cos tan asin acos atan atan2 abs sign sqrt pow exp log min max floor ceil round fract mod clamp mix step smoothstep noise</code>. Contas: <code>+ - * / ^ %</code> e parênteses.</p>
+        <p><b>Resultado:</b> a última conta vai de 0 a 1 e vira cor da paleta. Para cor livre, use <code>r =</code>, <code>g =</code> e <code>b =</code> (ou <code>vermelho</code>, <code>verde</code>, <code>azul</code>). Separe passos com <code>;</code> e crie variáveis suas: <code>k = r*2; sin(k - t)</code>.</p>
+      </details>
+
+      <h2 data-page="fundo-som">Fundo animado e som</h2>
+      <p class="hint">O fundo pode dançar com o som. Só o volume, os graves, os médios e os agudos são medidos, neste computador; nada é gravado nem enviado. A fórmula também pode usar <code>som</code>, <code>graves</code>, <code>medios</code> e <code>agudos</code>.</p>
+      <div class="opt">
+        <div><b>Ouvir</b><small id="auHelp"></small></div>
+        <select data-k="anim.audio.source" id="auSource">
+          <option value="off">Nada (desligado)</option>
+          <option value="mic">Microfone</option>
+          <option value="tab">Uma aba do navegador</option>
+          <option value="ponte">Som do computador (NeuroTab Ponte)</option>
+        </select>
+      </div>
+      <div class="opt">
+        <div><b>Sensibilidade</b></div>
+        <input type="range" min="10" max="100" step="1" data-k="anim.audio.sens" data-num>
+      </div>
+      <div class="opt">
+        <div><b>Mexer o desenho com o som</b><small>Acelera e dá brilho quando o som sobe. Desligado, o som só chega às fórmulas.</small></div>
+        <label class="sw"><input type="checkbox" data-k="anim.audio.react"><span></span></label>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn" id="auAllow">Permitir</button>
+        <span class="au-meter" id="auMeter" aria-label="Níveis do som"><i></i><i></i><i></i><i></i></span>
+        <small class="muted" id="auStatus" role="status"></small>
+      </div>
+
+      <h2 data-page="fundo-video">Vídeo de fundo</h2>
+      <p class="hint">Um vídeo seu, em loop e sem som (por exemplo, um fundo exportado do Background Studio do React Bits). Fica só neste computador e não entra no backup. Para com a aba escondida e com "reduzir movimento".</p>
+      <div class="bg-box">
+        <video id="videoPreview" class="bg-preview" muted loop playsinline hidden></video>
+        <div class="bg-actions">
+          <label class="btn primary">Escolher vídeo…<input type="file" id="videoFile" accept="video/*" hidden></label>
+          <button class="btn" id="videoRemove">Remover vídeo</button>
+          <small id="videoInfo">Nenhum vídeo.</small>
+        </div>
+      </div>
+      <div class="opt">
+        <div><b>Velocidade do vídeo</b></div>
+        <select data-k="video.rate" data-num>
+          <option value="0.5">0,5×</option>
+          <option value="0.75">0,75×</option>
+          <option value="1">Normal</option>
+          <option value="1.25">1,25×</option>
+          <option value="1.5">1,5×</option>
+        </select>
       </div>
     </section>
 

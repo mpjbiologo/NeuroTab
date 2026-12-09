@@ -214,3 +214,30 @@ test('Firefox: dock com contraste automático sobre o papel de parede', async ()
   await closeOthers();
   assert.deepEqual(e, []);
 });
+
+test('Firefox: fundo animado (todos os estilos e a fórmula) e galeria das Configurações', async () => {
+  await open('src/newtab.html');
+  const ids = (await run(async () => Object.keys((await import('/src/lib/anim/styles.js')).STYLE_INFO))).ok;
+  assert.equal(ids.length, 31);
+  const d = await getData();
+  d.settings.bgEnabled = true;
+  d.settings.bgMode = 'anim';
+  const bad = {};
+  for (const id of ids) {
+    d.settings.anim = { style: id, formula: 'r = sin(x*5 + t)*0.5 + 0.5; g = fract(r*3); b = noise(x*3, y*3)' };
+    await setLocal({ nt_data: d });
+    await driver.sleep(700);
+    const v = await driver.executeScript("const c = [...document.querySelectorAll('#bg canvas')].find((x) => x.style.display !== 'none'); if (!c) return 0; const g = document.createElement('canvas'); g.width = c.width; g.height = c.height; const kk = g.getContext('2d'); kk.drawImage(c, 0, 0); const p = kk.getImageData(0, 0, g.width, g.height).data; const s = new Set(); for (let i = 0; i < p.length; i += 4) s.add(p[i] + ',' + p[i + 1] + ',' + p[i + 2]); return s.size;");
+    if (v < 2) bad[id] = v;
+  }
+  const e = await errors();
+  await closeOthers();
+  assert.deepEqual(bad, {});
+  assert.deepEqual(e, []);
+  await open('src/options.html#fundo-animado', 3000);
+  const thumbs = await driver.executeScript("return document.querySelectorAll('.anim-thumb').length");
+  const e2 = await errors();
+  await closeOthers();
+  assert.equal(thumbs, 31);
+  assert.deepEqual(e2, []);
+});

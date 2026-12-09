@@ -639,7 +639,7 @@ async function offscreenExists() {
     ? offscreen.hasDocument()
     : (await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] })).length > 0;
 }
-async function ensureOffscreen({ clipboard = false } = {}) {
+async function ensureOffscreen({ clipboard = false, media = false } = {}) {
   // Só existe no Chrome/Edge (no Firefox o som toca direto aqui, ver directPlayer).
   // Um documento só: com a área de transferência ligada, ele é criado com o motivo CLIPBOARD (e não fecha
   // sozinho depois de 30 s sem som, como acontece com AUDIO_PLAYBACK).
@@ -647,23 +647,98 @@ async function ensureOffscreen({ clipboard = false } = {}) {
   if (!offscreen) return;
   if (!clipboard) { const c = await clipConfig(); clipboard = !!(c.monitor && !c.paused && (await hasClipRead())); }
   const KEY = 'nt_offscreen_clip';
-  const hadClip = !!(await chrome.storage.session.get(KEY))[KEY];
+  const MKEY = 'nt_offscreen_media';
+  const st = await chrome.storage.session.get([KEY, MKEY]);
+  const hadClip = !!st[KEY];
+  const hadMedia = !!st[MKEY];
+  if (hadClip) clipboard = true;
+  if (hadMedia && !media) media = !!(await chrome.storage.session.get(AU_TAB_KEY))[AU_TAB_KEY]; // não corta o som de uma aba sendo ouvida
   if (await offscreenExists()) {
-    if (!clipboard || hadClip) return;
+    if ((!clipboard || hadClip) && (!media || hadMedia)) return;
     const snd = (await chrome.storage.local.get(CK.sound))[CK.sound];
     if (snd?.playing) return; // não corta um despertador tocando; tenta de novo no próximo minuto
     await offscreen.closeDocument().catch(() => {});
   }
   try {
-    await offscreen.createDocument(clipboard
-      ? { url: OFF_URL, reasons: ['CLIPBOARD', 'AUDIO_PLAYBACK'], justification: 'Acompanhar a área de transferência (opção ligada pela pessoa) e tocar o som de despertadores e timers' }
-      : { url: OFF_URL, reasons: ['AUDIO_PLAYBACK'], justification: 'Tocar o som de despertadores e timers da NeuroTab' });
-    await chrome.storage.session.set({ [KEY]: clipboard });
+    const reasons = ['AUDIO_PLAYBACK', ...(clipboard ? ['CLIPBOARD'] : []), ...(media ? ['USER_MEDIA'] : [])];
+    const why = ['tocar o som de despertadores e timers da NeuroTab'];
+    if (clipboard) why.push('acompanhar a área de transferência (opção ligada pela pessoa)');
+    if (media) why.push('medir o volume da aba escolhida pela pessoa para animar o fundo (só os níveis, nada é gravado)');
+    await offscreen.createDocument({ url: OFF_URL, reasons, justification: why.join('; ') });
+    await chrome.storage.session.set({ [KEY]: clipboard, [MKEY]: media });
     if (clipboard) await chrome.runtime.sendMessage({ target: 'offscreen', type: 'clip-start' }).catch(() => {});
   } catch (e) {
     if (!String(e).includes('single offscreen')) console.warn(e);
   }
 }
+
+// ---------- Fundo animado reagindo ao som (0.9.8.0) ----------
+// Só os níveis do som (quatro números) chegam às páginas, por um BroadcastChannel. Nada é gravado.
+const AU_TAB_KEY = 'nt_au_tab';
+const auBus = typeof BroadcastChannel === 'function' ? new BroadcastChannel('nt-audio') : null;
+
+/** Aba do navegador (Chrome/Edge): o popup obtém o id do fluxo com o clique da pessoa e manda para cá. */
+async function startTabAudio({ streamId, tabId, title }) {
+  if (!globalThis.chrome?.offscreen) throw new Error(t('Ouvir uma aba só funciona no Chrome e no Edge.'));
+  await ensureOffscreen({ media: true });
+  await chrome.storage.session.set({ [AU_TAB_KEY]: { tabId, title: String(title || '').slice(0, 120), at: Date.now() } });
+  const r = await chrome.runtime.sendMessage({ target: 'offscreen', type: 'au-tab', id: streamId });
+  if (!r?.ok) { await chrome.storage.session.remove(AU_TAB_KEY); throw new Error(r?.error || t('Não deu para ouvir esta aba.')); }
+  return { ok: true };
+}
+async function stopTabAudio() {
+  await chrome.storage.session.remove(AU_TAB_KEY);
+  if (await offscreenExists()) await chrome.runtime.sendMessage({ target: 'offscreen', type: 'au-tab-stop' }).catch(() => {});
+  auBus?.postMessage({ src: 'tab', b: [0, 0, 0, 0], state: 'waiting' });
+}
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  const cur = (await chrome.storage.session.get(AU_TAB_KEY))[AU_TAB_KEY];
+  if (cur?.tabId === tabId) stopTabAudio();
+});
+
+/** Som do computador pela NeuroTab Ponte (Windows): uma conexão só, enquanto alguma nova aba pedir. */
+let auPonte = null; let auPonteAt = 0; let auPonteTimer = 0;
+async function ponteAudio(on) {
+  if (!on) return { ok: true };
+  auPonteAt = Date.now();
+  if (auPonte) return { ok: true };
+  if (!(await chrome.permissions.contains({ permissions: ['nativeMessaging'] }).catch(() => false))) return { ok: false, error: t('Falta permitir a NeuroTab Ponte (botão "Permitir" nas opções do fundo).') };
+  try {
+    const port = chrome.runtime.connectNative(NATIVE_HOST);
+    auPonte = port;
+    port.onMessage.addListener((m) => {
+      if (m?.type === 'audio' && Array.isArray(m.payload?.b)) auBus?.postMessage({ src: 'ponte', b: m.payload.b.slice(0, 4) });
+      else if (m?.type === 'error') auBus?.postMessage({ src: 'ponte', b: [0, 0, 0, 0], state: 'error', message: t(m.message || 'A Ponte não conseguiu ouvir o som do computador.') });
+    });
+    port.onDisconnect.addListener(() => {
+      const err = chrome.runtime.lastError?.message;
+      if (auPonte === port) auPonte = null;
+      if (err) auBus?.postMessage({ src: 'ponte', b: [0, 0, 0, 0], state: 'error', message: /not found|não encontrado/i.test(err) ? t('A NeuroTab Ponte não está instalada.') : err });
+    });
+    port.postMessage({ type: 'audio' });
+    clearInterval(auPonteTimer);
+    auPonteTimer = setInterval(() => {
+      if (Date.now() - auPonteAt > 15000) { clearInterval(auPonteTimer); auPonte?.disconnect(); auPonte = null; }
+    }, 5000);
+    return { ok: true };
+  } catch (e) {
+    auPonte = null;
+    return { ok: false, error: e.message };
+  }
+}
+
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg?.type === 'au:tab-start') {
+    if (sender.id !== chrome.runtime.id) return false;
+    startTabAudio(msg).then(reply, (e) => reply({ ok: false, error: e.message }));
+    return true;
+  }
+  if (msg?.type === 'au:tab-stop') { stopTabAudio().then(() => reply({ ok: true })); return true; }
+  if (msg?.type === 'au:tab-status') { chrome.storage.session.get(AU_TAB_KEY).then((r) => { const c = r[AU_TAB_KEY]; reply({ on: !!c, tabId: c?.tabId, title: c?.title || '' }); }); return true; }
+  if (msg?.type === 'au:tab-ended') { chrome.storage.session.remove(AU_TAB_KEY); return false; }
+  if (msg?.type === 'au:ponte') { ponteAudio(!!msg.on).then(reply); return true; }
+  return false;
+});
 
 // Firefox: o "background" é um documento, então toca o som direto aqui.
 const directPlayer = !chrome.offscreen && typeof AudioContext !== 'undefined' ? createPlayer() : null;

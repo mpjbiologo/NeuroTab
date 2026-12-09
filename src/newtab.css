@@ -1467,3 +1467,6 @@ body.theme-wall #bgCredit:not(.msg) { display: none; }
 .pn-acts .chip { min-height: 26px; padding: 0 6px; }
 .pn-empty { padding: 10px; text-align: center; display: grid; gap: 8px; justify-items: center; }
 .pn-foot { text-align: right; }
+
+/* Vídeo de fundo (0.9.8.0); o fundo animado põe os próprios canvas dentro de #bg */
+#bg .bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }

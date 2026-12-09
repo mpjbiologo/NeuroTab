@@ -1,5 +1,6 @@
 // NeuroTab — página de configurações.
 import { setupAccounts } from './options-accounts.js';
+import { setupAnim } from './options-anim.js';
 import { localBytes } from './lib/storage-usage.js';
 import { setupNav } from './options-nav.js';
 import { setupPrivacy } from './options-privacy.js';
@@ -78,6 +79,7 @@ async function init() {
   fillSettings();
   bindSettings();
   setupDock({ getData: () => data, save: () => saveData(data), toast }); // dock do Modo Clean (0.9.3.9)
+  setupAnim({ getData: () => data, save: () => saveData(data), toast, refill: fillSettings }); // fundo animado e vídeo (0.9.8.0)
   document.addEventListener('nt-refill', () => fillSettings());
   setupBackground();
   setupAi();
