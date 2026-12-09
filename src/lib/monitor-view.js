@@ -12,7 +12,10 @@ let sig = null;
 let monitors = null; // configurações de monitores como estão guardadas
 let lastId = '';
 
-// O zoom da aba muda devicePixelRatio (o tamanho da tela, não): sem descontar, dar zoom pareceria trocar de monitor. tabZoom = zoom desta aba (chrome.tabs.getZoom), mantido em dia por onZoomChange.
+// O zoom da aba muda devicePixelRatio (e, no Firefox, o tamanho da tela em pixels da página): sem descontar,
+// dar zoom pareceria trocar de monitor.
+// tabZoom = zoom desta aba (chrome.tabs.getZoom), mantido em dia por onZoomChange.
+const FIREFOX = (() => { try { return chrome.runtime.getURL('').startsWith('moz-extension:'); } catch { return false; } })();
 let tabZoom = 1; let tabId = null;
 async function readZoom() {
   try {
@@ -25,9 +28,13 @@ async function readZoom() {
 export function screenSig() {
   const s = globalThis.screen || {};
   const cs = details?.currentScreen;
+  const z = tabZoom || 1;
+  // Firefox também mede a tela em pixels da página (com o zoom); o Chrome, não
+  const k = FIREFOX ? z : 1;
+  const sc = (v) => (v == null ? v : v * k);
   return monitorSig({
-    w: s.width, h: s.height, dpr: (globalThis.devicePixelRatio || 1) / (tabZoom || 1),
-    left: cs ? cs.availLeft : s.availLeft ?? s.left, top: cs ? cs.availTop : s.availTop ?? s.top,
+    w: sc(s.width), h: sc(s.height), dpr: (globalThis.devicePixelRatio || 1) / z,
+    left: cs ? cs.availLeft : sc(s.availLeft ?? s.left), top: cs ? cs.availTop : sc(s.availTop ?? s.top),
     label: cs?.label || '', primary: cs?.isPrimary === true,
   });
 }

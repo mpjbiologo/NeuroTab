@@ -85,6 +85,11 @@ export function matchMonitor(monitors, sig) {
   const exact = list.find((m) => m.id === id);
   if (exact) return exact;
   // dois monitores iguais lado a lado são comuns: com as duas posições conhecidas e diferentes, é outro monitor
+  // quase igual (arredondamento do zoom da aba, que no Firefox também muda o tamanho da tela em pixels da página)
+  const near = (a, b, tol) => a != null && b != null && Math.abs(a - b) <= tol;
+  const close = list.filter((m) => near(m.w, sig.w, Math.max(4, m.w * 0.015)) && near(m.h, sig.h, Math.max(4, m.h * 0.015)) && near(m.dpr, sig.dpr, 0.05)
+    && (m.left == null || sig.left == null || (near(m.left, sig.left, Math.max(4, m.w * 0.015)) && near(m.top, sig.top, Math.max(4, m.h * 0.015)))));
+  if (close.length === 1) return close[0];
   if (sig.label) { const byLabel = list.filter((m) => m.label && m.label === sig.label && m.w === sig.w && m.h === sig.h); if (byLabel.length === 1) return byLabel[0]; }
   const same = list.filter((m) => m.w === sig.w && m.h === sig.h && m.dpr === sig.dpr && (m.left == null || sig.left == null));
   if (same.length === 1) return same[0];

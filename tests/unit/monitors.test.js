@@ -40,6 +40,8 @@ test('reconhece o monitor pela posição; se ela mudar, pelo tamanho e escala', 
   assert.equal(monitorName(r.mon), 'DELL U2720Q');
   assert.match(monitorName(registerMonitor(ms, NOTE, {}).mon), /1920×1080 \(principal\)/);
   assert.equal(matchMonitor(ms, monitorSig({ w: 800, h: 600, dpr: 1 })), null);
+  // arredondamento do zoom da aba: quase igual ainda é o mesmo monitor
+  assert.equal(matchMonitor(ms, { ...NOTE, w: NOTE.w + 9, h: NOTE.h - 5, dpr: 1.24 }).id, monitorId(NOTE));
 });
 
 test('monitor vertical e ultrawide: arrumação própria na primeira vez', () => {
