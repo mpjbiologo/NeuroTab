@@ -11,6 +11,8 @@ import { sanitizeAi, serverById } from './ai/config.js';
 import { resolve, crossesToCloud, pickLabel, PROBLEMS } from './ai/router.js';
 import { adapterFor } from './ai/providers/index.js';
 import { organizePrompt, askPrompt, commandPrompt } from './ai/prompts.js';
+import { loadLearned, organizeHints, voiceHints, tagVocabulary, sanitizeLearn } from './learned.js';
+import { loadItems } from './brain.js';
 
 export { PROVIDERS, AIError, pickLabel };
 
@@ -128,7 +130,16 @@ export function parseJson(text) {
 
 // ---------- Organizar um item (título, resumo, tags, tipo, lembrete) ----------
 export async function enrich(settings, item, opts = {}) {
-  const system = organizePrompt();
+  // As correções da pessoa e as tags que ela usa vão junto (0.9.8.3, #137); na internet, conforme a escolha dela.
+  const learn = sanitizeLearn(settings.learn);
+  let hints = '';
+  if (learn.organize) {
+    try {
+      const [st, items] = await Promise.all([loadLearned(), loadItems()]);
+      hints = organizeHints(st, { text: `${item.title || ''} ${item.text || ''}`, tags: tagVocabulary(items), cloud: !isLocalAI(settings, 'organize') || !!opts.allowCloudReserve, mode: learn.cloud }); // reserva na internet conta como internet
+    } catch { /* sem aprendizado disponível: segue sem */ }
+  }
+  const system = organizePrompt() + hints;
   const content = [
     item.title && `Título atual: ${item.title}`,
     item.pageTitle && `Página: ${item.pageTitle} (${hostOf(item.url)})`,
@@ -141,6 +152,8 @@ export async function enrich(settings, item, opts = {}) {
   if (out.resumo && (item.text || '').length > 140) patch.summary = String(out.resumo).slice(0, 300);
   if (Array.isArray(out.tags)) patch.tags = [...new Set([...(item.tags || []), ...out.tags.map((t) => String(t).toLowerCase().replace(/^#/, '').trim()).filter(Boolean)])].slice(0, 6);
   if (item.type === 'note' && map[out.tipo] && map[out.tipo] !== 'page') patch.type = map[out.tipo];
+  // O que a IA deixou na nota fica guardado: se a pessoa mudar depois, vira uma correção aprendida (#137).
+  patch.aiSug = { title: patch.title || '', tags: patch.tags || item.tags || [], type: patch.type || item.type };
   if (!item.remindAt && out.lembrete) {
     const ts = Date.parse(out.lembrete);
     if (ts && ts > Date.now() - 60e3) patch.remindAt = ts;
@@ -182,5 +195,10 @@ export async function ask(settings, items, question, history = [], extras = [], 
 
 // ---------- Interpretar um comando de voz (plano B quando as regras não entendem) ----------
 export async function interpretCommand(settings, text) {
-  return parseJson(await complete(settings, { task: 'commands', system: commandPrompt(), messages: [{ role: 'user', content: text }], json: true, maxTokens: 200 }));
+  const learn = sanitizeLearn(settings.learn);
+  let hints = '';
+  if (learn.voice) {
+    try { hints = voiceHints(await loadLearned(), text, { cloud: !isLocalAI(settings, 'commands'), mode: learn.cloud }); } catch { /* segue sem */ }
+  }
+  return parseJson(await complete(settings, { task: 'commands', system: commandPrompt() + hints, messages: [{ role: 'user', content: text }], json: true, maxTokens: 200 }));
 }

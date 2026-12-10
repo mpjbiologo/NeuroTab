@@ -224,6 +224,18 @@
         <span id="voiceState" class="voice-state" aria-live="polite"></span>
         <div id="voiceHeard" class="no-tr heard">Pode falar…</div>
         <div id="voiceReply" class="reply no-tr" aria-live="polite"></div>
+        <div id="voiceFix" class="voice-fix" hidden>
+          <button type="button" id="voiceWrong" class="link-btn small">Não era isso</button>
+          <form id="voiceFixForm" class="voice-fix-form" hidden>
+            <label class="small muted" for="voiceFixAct">O que você queria?</label>
+            <div class="row">
+              <select id="voiceFixAct" aria-label="Ação"></select>
+              <input id="voiceFixText" class="txt no-tr" aria-label="Texto" autocomplete="off">
+              <button type="submit" class="btn primary sm">Fazer e lembrar</button>
+            </div>
+            <small class="muted">Da próxima vez, esta frase já vira esta ação, sem passar pela IA.</small>
+          </form>
+        </div>
       </div>
       <button id="voiceClose" class="icon-btn" title="Fechar (Esc)">✕</button>
     </div>

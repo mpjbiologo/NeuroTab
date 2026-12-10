@@ -622,3 +622,7 @@ dialog.gi-dlg input[type=search] { padding: 8px 10px; border-radius: 8px; border
 .mon-map { position: relative; margin-top: 10px; max-width: 240px; }
 .mon-box { position: absolute; border: 1px solid var(--border); border-radius: 3px; background: var(--tint-2); display: grid; place-items: center; font-size: var(--fs-xs); color: var(--accent-text); }
 .mon-box.here { border-color: var(--accent); background: var(--accent-soft); }
+
+/* o que a NeuroTab aprendeu (0.9.8.3) */
+.learn-list { display: grid; gap: 4px; margin: 6px 0 12px; }
+.learn-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 4px 8px; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); }

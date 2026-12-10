@@ -10,7 +10,8 @@
 | | `nt_bg` | Imagem de fundo fixa (data URL) |
 | | `nt_alarms`, `nt_timer`, `nt_pomo`, `nt_stopwatch`, `nt_sound` | Relógio |
 | | `nt_habits`, `nt_focus` | Widgets Hábitos e Foco do dia |
-| | `nt_pilot` | NeuroPilot: sugestões adiadas, dispensadas e silenciadas, e um histórico mínimo (regra, ação e quando; nunca o conteúdo) |
+| | `nt_pilot` | NeuroPilot: sugestões adiadas, dispensadas e silenciadas, e um histórico mínimo (regra, ação e quando; nunca o conteúdo; até 300 ações dos últimos 60 dias, usado para aprender a hora do aviso e as regras dispensadas, 0.9.8.3) |
+| | `nt_learned` | O que a NeuroTab aprendeu com as correções (0.9.8.3, #137): `organize` (até 200: id da nota, trecho de até 120 letras, o que a IA sugeriu e o que a pessoa deixou: título, tags e tipo), `voice` (até 200: frase, frase normalizada, ação escolhida, usos) e `stats` (correções por mês). Só neste computador; não sincroniza nem entra no backup |
 | | `settings.phoneFin` (em `nt_data`) | NeuroTab Connect: lançar nas Finanças o que vem do celular, avisar, e para qual conta ou cartão vai cada banco |
 | | `nt_receipts` | Comprovantes achados nas imagens: id da imagem, valor, data, de quem, para quem e a decisão (pendente, lançado, não é comprovante). Até 200 |
 | | `nt_study` | Modo Estudante: projetos, tópicos (resumo, mapa e ids das fontes do cérebro), cards com o agendamento SM-2, revisões, questionários, tentativas, glossário, cronograma e meta diária. Entra no backup |

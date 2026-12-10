@@ -11,7 +11,8 @@ import { $, h, toast, startDictation, hasDictation, speak, miniMarkdown, beep } 
 import { addFromPhrase, undoAdd, financeText } from '../lib/finance/quick-add.js';
 import { getQuotes, getHgWeather } from '../lib/datahub/hub.js';
 import { spokenLine, itemKey } from '../lib/datahub/format.js';
-import { tasksSummary, runCommand, commandLang } from '../lib/assistant.js';
+import { tasksSummary, runCommand, commandLang, runChosen } from '../lib/assistant.js';
+import { loadLearned, findVoice, updateLearned, recordVoice, VOICE_ACTIONS, VOICE_LABEL, VOICE_FIELD } from '../lib/learned.js';
 import { t, tIn, LOCALE } from '../lib/i18n.js';
 import { setHTML } from '../lib/safe-html.js';
 import { getWeather } from '../lib/weather.js';
@@ -29,7 +30,7 @@ import { openMeeting, meetingLive, paintModeFabs } from './modes.js';
 import { openUrl, webSearch } from './open.js';
 
 // Tela de voz: estado atual, visual (canvas) e microfone do visual; conversa em andamento (#39, #40).
-const V = { viz: null, meter: null, meterP: null, conv: null };
+const V = { viz: null, meter: null, meterP: null, conv: null, fixing: false };
 const reducedMotion = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 function setState(s) {
@@ -72,12 +73,14 @@ function dropViz() {
 
 /** Fecha a tela de voz e libera o microfone do visual. */
 function hideVoice() {
+  V.fixing = false;
+  $('#voiceFix').hidden = true;
   $('#voice').hidden = true;
   $('#voice').classList.remove('conversation', 'listening');
   setState('closed');
   dropViz();
 }
-const hideLater = (ms) => setTimeout(() => { if (!S.voiceSession && !V.conv) hideVoice(); }, ms);
+const hideLater = (ms) => setTimeout(() => { if (!S.voiceSession && !V.conv && !V.fixing) hideVoice(); }, ms);
 
 /** Fala com o visual pulsando a cada palavra. */
 function say(text, lang) {
@@ -155,6 +158,8 @@ export function voiceApi(o = {}) {
       return { reply: `${t('Encomenda adicionada:')} ${r.added.map((p) => p.nick || p.code).join(', ')}.`, translated: true };
     },
     parcelsText: async () => parcelsText((await chrome.storage.local.get(PARCELS_KEY))[PARCELS_KEY], t),
+    // Frases que a pessoa corrigiu com "Não era isso" (0.9.8.3, #137)
+    learnedIntent: async (text) => (S.data.settings.learn?.voice === false ? null : findVoice(await loadLearned(), text)?.intent || null),
     financeText: () => financeText({ currency: S.data.settings.finance.currency, discreet: S.data.settings.finance.discreet }),
     items: () => S.items,
     routeTo: (name) => {
@@ -199,6 +204,7 @@ export function voiceApi(o = {}) {
 }
 
 export function setupVoice() {
+  setupFix();
   const fab = $('#voiceFab');
   fab.hidden = !hasDictation();
   document.body.classList.toggle('has-fab', !fab.hidden);
@@ -352,7 +358,51 @@ async function execute(said, conv = null) {
   else reply.textContent = text;
   reply.scrollTop = 0;
   if (chat) conv.history = addTurn(conv.history, said, text);
+  offerFix(chat ? '' : said, lang);
   return { text, long: !!r.long, lang: r.long ? S.data.settings.voiceLang : voiceCode() };
+}
+
+// ---------- "Não era isso" (0.9.8.3, #137) ----------
+// Depois de um comando, a pessoa pode dizer o que queria: a ação é feita e a frase fica aprendida.
+let fixFor = { said: '', lang: 'pt' };
+function offerFix(said, lang) {
+  fixFor = { said, lang };
+  V.fixing = false;
+  const box = $('#voiceFix');
+  box.hidden = !said || S.data.settings.learn?.voice === false;
+  $('#voiceFixForm').hidden = true;
+  $('#voiceWrong').hidden = false;
+}
+function setupFix() {
+  const sel = $('#voiceFixAct');
+  if (!sel || sel.options.length) return;
+  for (const a of VOICE_ACTIONS) sel.append(h('option', { value: a }, t(VOICE_LABEL[a])));
+  $('#voiceWrong').addEventListener('click', () => {
+    V.fixing = true; // não some sozinho enquanto a pessoa escolhe
+    $('#voiceWrong').hidden = true;
+    $('#voiceFixForm').hidden = false;
+    $('#voiceFixText').value = fixFor.said;
+    sel.focus();
+  });
+  $('#voiceFixForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const action = sel.value;
+    const value = $('#voiceFixText').value.trim();
+    if (!value) { $('#voiceFixText').focus(); return; }
+    const intent = { action, [VOICE_FIELD[action]]: value };
+    const reply = $('#voiceReply');
+    try {
+      const r = await runChosen(intent, voiceApi(), fixFor.lang);
+      if (r) { const txt = r.long || r.translated ? r.reply : tIn(fixFor.lang, r.reply); if (r.long) setHTML(reply, miniMarkdown(txt)); else reply.textContent = txt; }
+      await updateLearned((st) => recordVoice(st, fixFor.said, intent));
+      toast(`${t('Aprendido: da próxima vez, esta frase vira')} ${t(VOICE_LABEL[action])}.`);
+    } catch (err) {
+      toast(t(err?.message || 'Não deu certo.'));
+    }
+    $('#voiceFix').hidden = true;
+    V.fixing = false;
+    hideLater(6000);
+  });
 }
 
 async function runVoice(said) {

@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.9.8.3
+**A NeuroTab aprende com as suas correções, o NeuroPilot fica mais esperto e o botão direito ganha "🧠 Resumir página com o cérebro".**
+
+- 🧠 **A IA aprende com as suas correções** (Configurações → IA → O que a NeuroTab aprendeu), sem treinar nenhum modelo:
+  - ao **organizar o cérebro**, se você muda o título, as tags ou o tipo que a IA sugeriu, a correção vira exemplo nas próximas vezes; a IA também passa a usar **as tags que você já usa**
+  - nos **comandos de voz**, o novo botão **"Não era isso"** deixa você escolher a ação certa; da próxima vez, a mesma frase (ou quase igual) é resolvida aqui mesmo, **sem passar pela IA**
+  - você escolhe o que vai como exemplo para uma **IA na internet**: só título, tags e tipo (padrão), também um trecho curto da nota, ou nada. Com a IA no computador, os exemplos vão completos
+  - a página mostra tudo o que foi aprendido, com 🗑 para esquecer cada item, "Apagar tudo" e a tendência de correções (mês passado → este mês)
+- 🧭 **NeuroPilot com regras novas, ações no card e aprendizado:**
+  - **Agenda:** compromisso chegando, com antecedência (30 min, 1, 2 ou 4 h) e ponto de urgência (15, 30 ou 60 min) que você escolhe
+  - **Encomendas:** taxa a pagar, retirada e falha na entrega são urgentes; "saiu para entrega" pede atenção
+  - **Hábitos:** a sequência que termina hoje se você não marcar, a partir da hora (17h–23h) e da sequência mínima (1, 3 ou 7 dias) que você escolhe
+  - **Clima:** chance de chuva na hora de um compromisso com local (usa a previsão já guardada da cidade principal)
+  - **ações direto no card, com Desfazer:** ✅ Feito, ⏭ Amanhã, 💸 Paguei (com o cofre aberto) e 📦 Recebi
+  - **aprende com o que você faz:** a regra que você quase sempre dispensa fica menos urgente (e a página sugere desligar); o aviso do urgente vai na hora em que você costuma resolver as sugestões. Tudo aparece em "O que o NeuroPilot aprendeu", com Esquecer
+  - o urgente pode ir também para o **celular** (NeuroTab Connect), opcional
+  - o histórico guarda até 300 ações dos últimos 60 dias, só com a regra, a ação e quando
+- 🧠 **Resumir página com o cérebro** (botão direito → NeuroTab, direto no primeiro nível):
+  - abre uma janela **minimizada** que resume a página; quando fica pronta, ela **pisca na barra de tarefas**, o título muda de "⏳ Resumindo…" para "✅ Resumo pronto" e, com a Ponte, aparece um aviso perto do relógio (novo tipo "Resumo de página pronto")
+  - botões **🔊 Ouvir**, **🧠 Salvar no cérebro** e **📋 Copiar**
+  - os resumos salvos ficam na nova aba **🧠 Resumos** do widget Meu cérebro
+  - dá para abrir a janela na frente em vez de minimizada (Configurações → Menu do botão direito). O ícone na barra de tarefas é o do navegador
+
 ## v0.9.8.2
 **Modo Clean: o aviso da palavra de ativação aparece inteiro.**
 

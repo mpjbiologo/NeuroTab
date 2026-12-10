@@ -18,13 +18,13 @@ async function setup(ai) {
   await page.goto(SITE);
   const tabId = await sw(x).evaluate(async (u) => (await chrome.tabs.query({ url: u }))[0].id, SITE);
   /** Clica numa ação do menu (como se fosse pelo botão direito); devolve a janelinha, se abrir uma. */
-  const click = async (id, info = {}, { window = true } = {}) => {
+  const click = async (id, info = {}, { window = true, ready = '#body > *' } = {}) => {
     const wait = window ? x.ctx.waitForEvent('page') : null;
     await sw(x).evaluate(async ([id, info, tabId]) => __nt.onMenuClick({ menuItemId: 'nt-' + id, pageUrl: 'https://artigo.example/', ...info }, await chrome.tabs.get(tabId)), [id, info, tabId]);
     if (!wait) return null;
     const w = await wait;
     await w.waitForLoadState();
-    await w.locator('#body > *').first().waitFor();
+    await w.locator(ready).first().waitFor();
     return w;
   };
   const items = async () => (await x.storage(n, 'nt_brain')) || [];
@@ -111,11 +111,28 @@ test('IA: aviso da nuvem uma vez, resumo salvo; resumir a página; pesquisar em 
     await w.locator('#result', { hasText: 'Plants turn light' }).waitFor();
     assert.equal(await w.locator('#go').count(), 0);
     await w.close();
-    // resumir a página: lê o texto da página (só com o clique)
-    w = await click('page-summary');
+    // 🧠 resumir página com o cérebro (0.9.8.3): janela própria, minimizada; título muda quando fica pronto
+    // (o Chrome sem tela ignora "minimized"; confere o pedido feito ao navegador)
+    await sw(x).evaluate(() => { const c = chrome.windows.create; globalThis.__winArgs = []; chrome.windows.create = (o) => { globalThis.__winArgs.push(o); return c(o); }; });
+    w = await click('page-summary', {}, { ready: '#result:not([hidden]), #body > *' });
+    assert.match(w.url(), /summary\.html/);
     await w.locator('#result', { hasText: 'Fotossíntese' }).waitFor();
+    await w.waitForFunction(() => /Resumo pronto/.test(document.title));
     assert.ok(sent.some((s) => /As plantas transformam luz/.test(s.text)), 'mandou o texto da página');
+    const args = await sw(x).evaluate(() => globalThis.__winArgs);
+    assert.equal(args[0].state, 'minimized', 'abre minimizada');
+    assert.equal(args[0].width, undefined, 'minimizada não leva tamanho');
+    await w.click('#save');
+    const sum = await waitItem((i) => i.source === 'summary');
+    assert.equal(sum.type, 'page');
+    assert.match(sum.title, /^Resumo: Artigo de teste/);
+    assert.equal(sum.url, 'https://artigo.example/');
     await w.close();
+    // aparece na aba "Resumos" do widget Meu cérebro
+    await x.settings(n, { widgets: [{ id: 'brain', w: 6 }] });
+    await n.locator('.widget[data-id=brain] .chip', { hasText: 'Resumos' }).click();
+    await n.locator('.widget[data-id=brain] .item', { hasText: 'Resumo: Artigo de teste' }).waitFor();
+    assert.equal(await n.locator('.widget[data-id=brain] .item').count(), 1);
     // pesquisar em nova aba
     await click('sel-search', { selectionText: 'fotossíntese' }, { window: false });
     const opened = await sw(x).evaluate(async () => {

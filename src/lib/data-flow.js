@@ -23,7 +23,8 @@ export const FLOWS = [
   {
     id: 'ai-cloud', icon: '🤖', label: 'IA na internet', where: 'cloud', perms: ['ai'], page: 'ia',
     dest: (c) => list(aiWhere(c, 'cloud').map(serverName)) || 'Os serviços que você cadastrar (Gemini, OpenAI, Anthropic, OpenRouter, Meta)',
-    sends: 'Só o que cada recurso precisa: a pergunta, o trecho ou os itens que você escolheu. De atalhos e favoritos, só o título e o domínio, nunca o endereço completo.',
+    sends: (c) => 'Só o que cada recurso precisa: a pergunta, o trecho ou os itens que você escolheu. De atalhos e favoritos, só o título e o domínio, nunca o endereço completo.'
+      + ({ meta: ' Ao organizar e nos comandos de voz, vão junto as suas tags e algumas correções suas como exemplo (só título, tags e tipo; nas de voz, a frase e a ação).', snippet: ' Ao organizar e nos comandos de voz, vão junto as suas tags e algumas correções suas como exemplo, com um trecho curto de cada nota.', none: ' As suas correções não vão como exemplo.' }[c.settings?.learn?.cloud || 'meta'] || ''),
     when: 'Só quando você usa um recurso de IA (perguntar, resumir, organizar, analisar, estudar).',
     on: (c) => aiWhere(c, 'cloud').length > 0,
   },
@@ -174,6 +175,7 @@ export const LOCAL_ONLY = [
   { icon: '🎞️', label: 'Vídeo de fundo e fórmulas do fundo animado', note: 'o vídeo fica só neste computador e não entra no backup; as fórmulas vão no backup' },
   { icon: '🖼️', label: 'Recortes, biblioteca de imagens e leitura de texto em imagens' },
   { icon: '🎓', label: 'Modo Estudante: projetos, cards e resultados' },
+  { icon: '🧠', label: 'O que a NeuroTab aprendeu com as suas correções', note: 'com IA na internet, só vai como exemplo o que você escolher' },
   { icon: '📦', label: 'Lista de encomendas, apelidos e histórico', note: 'só os códigos vão ao serviço de rastreio, se você ligar a atualização automática' },
   { icon: '🔑', label: 'Chaves de API e senhas dos cofres', note: 'só entram num backup exportado se você marcar essa opção' },
 ];

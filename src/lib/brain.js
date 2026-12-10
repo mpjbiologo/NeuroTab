@@ -47,6 +47,7 @@ export function makeItem(p = {}) {
     ...(p.media && typeof p.media === 'object' ? { media: p.media } : {}),
     ...(p.src && typeof p.src === 'object' ? { src: p.src } : {}), // metadados de fonte (sources.js)
     ...(p.sourceId ? { sourceId: String(p.sourceId) } : {}), // trecho/nota ligado a uma fonte
+    ...(p.aiSug && typeof p.aiSug === 'object' ? { aiSug: p.aiSug } : {}), // o que a IA sugeriu (0.9.8.3, #137)
   };
 }
 

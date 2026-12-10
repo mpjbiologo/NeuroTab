@@ -92,13 +92,14 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.7.11 — Avisos da Ponte em janelinha própria:** sobem perto do relógio mesmo com as notificações do Windows silenciadas, com som opcional.
 - ✅ **0.9.7.12 — Dock de atalhos com contraste automático:** uma cor de ícone para a barra toda pelo pior pedaço do papel de parede, reforço do vidro só quando precisa e contadores sempre legíveis.
 - ✅ **0.9.7.13 — Matriz de navegadores (#13), primeira rodada:** notificações voltam a aparecer no Firefox, Configurações sem erro no Firefox 140 ESR e testes no Firefox atual e no 140 ESR a cada mudança. Falta o roteiro manual no Edge.
+- ✅ **0.9.8.3 — A NeuroTab aprende:** correções ao organizar e na voz viram exemplo (#137), NeuroPilot com agenda, encomendas, hábitos e chuva, ações no card e aprendizado (#138), e "🧠 Resumir página com o cérebro" em janela minimizada que pisca quando fica pronta.
 - ✅ **0.9.8.2 — Correção no Modo Clean:** o aviso da palavra de ativação não fica mais atrás da busca; a situação nas lojas mostra o que está em revisão no Edge.
 - ✅ **0.9.8.1 — Encomendas, qualidade e monitores:** widget Encomendas com vários rastreios (17TRACK e Ship24 com a chave da pessoa, avisos no navegador, na Ponte e no celular), fundo animado até 4K com a opção Qualidade e configurações por monitor (com panorâmica).
 - ✅ **0.9.8.0 — Fundo animado:** 30 estilos (com 5 fractais), fórmulas seguras no estilo Winamp, vídeo de fundo e o fundo reagindo ao som (microfone, aba do navegador ou som do computador pela Ponte).
 
 ### [v1.0 — Estável e completa](https://github.com/mpjbiologo/NeuroTab/milestone/6) · 1 a 2 atualizações
 - ✅ Painel de privacidade, permissões e fluxo de dados (#28): *Permissões e sites* e *Apps externos* (0.7.11.1) e *Fluxo de dados* (0.9.7.6), com o que sai, para onde e quando, por recurso.
-- **0.9.8.x — Antes das correções finais:** a IA aprende com as suas correções ao organizar o cérebro e nos comandos de voz (#137); NeuroPilot com regras novas (encomendas, agenda, hábitos, clima), ações direto no card, aprendendo com o que você faz e urgente no celular (#138).
+- **0.9.8.4 — Configurações reorganizadas:** 10 categorias, abas, básico e avançado, busca que leva ao item e selo "Novo".
 - **0.9.9.x — Correções finais:** matriz de testes funcionais para Chrome, Edge e Firefox (#13), com o roteiro manual no Edge; testes ponta a ponta que esperavam sem esperar; revisão geral de textos, acessibilidade, desempenho e documentação; testes nos aparelhos de verdade.
 
 ### [1.x — Depois da 1.0](https://github.com/mpjbiologo/NeuroTab/milestone/7)

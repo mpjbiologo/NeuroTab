@@ -544,6 +544,24 @@
           <label class="chk"><input type="checkbox" data-k="pilot.rules.stale"> 🗂️ Notas, ideias e fontes paradas</label>
           <label class="chk"><input type="checkbox" data-k="pilot.rules.study"> 🎓 Estudos: revisões, cronograma e provas</label>
           <label class="chk"><input type="checkbox" data-k="pilot.rules.receipts"> 📄 Comprovantes nas imagens para lançar</label>
+          <label class="chk"><input type="checkbox" data-k="pilot.rules.agenda"> 📅 Compromissos da agenda chegando</label>
+          <label class="chk"><input type="checkbox" data-k="pilot.rules.parcels"> 📦 Encomendas que pedem ação</label>
+          <label class="chk"><input type="checkbox" data-k="pilot.rules.habits"> 🔥 Sequência de hábitos em risco</label>
+          <label class="chk"><input type="checkbox" data-k="pilot.rules.weather"> ☔ Chuva na hora de um compromisso</label>
+        </div>
+      </div>
+      <div class="opt">
+        <div><b>Compromissos da agenda</b><small>Aparece com esta antecedência e fica urgente perto da hora. A chuva usa a previsão da sua cidade principal, só para compromissos com local.</small></div>
+        <div class="row-inline">
+          <label class="small">Avisar <select data-k="pilot.agendaLead" data-num><option value="30">30 min antes</option><option value="60">1 hora antes</option><option value="120">2 horas antes</option><option value="240">4 horas antes</option></select></label>
+          <label class="small">Urgente <select data-k="pilot.agendaUrgent" data-num><option value="15">15 min antes</option><option value="30">30 min antes</option><option value="60">1 hora antes</option></select></label>
+        </div>
+      </div>
+      <div class="opt">
+        <div><b>Hábitos</b><small>Avisa quando um hábito com sequência ainda não foi marcado no dia.</small></div>
+        <div class="row-inline">
+          <label class="small">A partir das <select data-k="pilot.habitHour" data-num><option value="17">17h</option><option value="18">18h</option><option value="19">19h</option><option value="20">20h</option><option value="21">21h</option><option value="22">22h</option><option value="23">23h</option></select></label>
+          <label class="small">Sequência de pelo menos <select data-k="pilot.habitStreak" data-num><option value="1">1 dia</option><option value="3">3 dias</option><option value="7">7 dias</option></select></label>
         </div>
       </div>
       <div class="opt">
@@ -562,6 +580,16 @@
         <div><b>Notificação do sistema para o urgente</b><small>No máximo uma por dia, só com o que venceu ou passou do limite. Os lembretes continuam avisando na hora, como sempre.</small></div>
         <label class="sw"><input type="checkbox" data-k="pilot.notify"><span></span></label>
       </div>
+      <div class="opt">
+        <div><b>Mandar o urgente também para o celular</b><small>Pelo app NeuroTab Connect, com a página do celular ligada (Configurações → Celular). Vai só o título de cada sugestão.</small></div>
+        <label class="sw"><input type="checkbox" data-k="pilot.phone"><span></span></label>
+      </div>
+      <h3 class="sub">🧠 O que o NeuroPilot aprendeu</h3>
+      <div class="opt">
+        <div><b>Aprender com o que eu faço com as sugestões</b><small>Regras que você quase sempre dispensa ficam menos urgentes, e o aviso do dia vai na hora em que você costuma resolver. Usa só o histórico (regra, ação e quando).</small></div>
+        <label class="sw"><input type="checkbox" data-k="pilot.learn"><span></span></label>
+      </div>
+      <div id="pilotLearned" class="learn-list" aria-live="polite"></div>
       <div class="opt">
         <div><b>Sugestões silenciadas e histórico</b><small id="pilotStateInfo">O histórico guarda só a regra, a ação e quando, nunca o conteúdo.</small></div>
         <div class="row-inline"><button class="btn" id="pilotUnmute" type="button">🔔 Voltar a sugerir tudo</button><button class="btn" id="pilotClear" type="button">🧹 Apagar histórico</button></div>
@@ -781,6 +809,7 @@
             <label class="chk"><input type="checkbox" data-k="trayNotify.finance"> 💰 Contas a pagar (Finanças)</label>
             <label class="chk"><input type="checkbox" data-k="trayNotify.prices"> 📈 Alertas de cotações</label>
             <label class="chk"><input type="checkbox" data-k="trayNotify.parcels"> 📦 Encomendas</label>
+            <label class="chk"><input type="checkbox" data-k="trayNotify.summary"> 🧠 Resumo de página pronto</label>
           </div>
           <div class="toolbar"><button type="button" class="btn" id="trayTest">Testar aviso</button></div>
           <p class="hint">As atualizações da própria Ponte (com "clique aqui para atualizar") são ligadas e desligadas nas configurações da Ponte, pelo ícone ou pelo botão acima.</p>
@@ -1121,6 +1150,32 @@
         </div>
         <progress id="semProg" max="1" value="0" hidden></progress>
       </div>
+      <h2 data-page="ia-aprendeu">O que a NeuroTab aprendeu</h2>
+      <p class="hint">Quando você corrige o que a IA sugeriu (o título, as tags ou o tipo de uma nota; a ação de um comando de voz com "Não era isso"), a correção fica guardada <b>neste computador</b> e vira exemplo nas próximas vezes. Nenhum modelo é treinado. Você pode ver, apagar ou desligar tudo aqui.</p>
+      <div class="opt">
+        <div><b>Aprender ao organizar o cérebro</b><small>Usa as suas correções e as tags que você já usa.</small></div>
+        <label class="sw"><input type="checkbox" data-k="learn.organize"><span></span></label>
+      </div>
+      <div class="opt">
+        <div><b>Aprender os comandos de voz</b><small>Uma frase corrigida passa a ser resolvida aqui mesmo, sem passar pela IA.</small></div>
+        <label class="sw"><input type="checkbox" data-k="learn.voice"><span></span></label>
+      </div>
+      <div class="opt">
+        <div><b>Com IA na internet, mandar nos exemplos</b><small>Com a IA no computador (Ollama e parecidos), os exemplos vão completos. Na internet, você escolhe.</small></div>
+        <select data-k="learn.cloud" id="learnCloud">
+          <option value="meta">Só título, tags e tipo (mais privado)</option>
+          <option value="snippet">Também um trecho curto da nota (até 120 letras)</option>
+          <option value="none">Nada: não usar exemplos com IA na internet</option>
+        </select>
+      </div>
+      <p class="small muted" id="learnTrend" role="status"></p>
+      <h3 class="sub">🧠 Ao organizar</h3>
+      <div id="learnOrganize" class="learn-list"></div>
+      <h3 class="sub">🎙️ Comandos de voz</h3>
+      <div id="learnVoice" class="learn-list"></div>
+      <div class="toolbar">
+        <button type="button" class="btn danger" id="learnClear">Apagar tudo o que foi aprendido</button>
+      </div>
       <h2 data-page="voz">Fala e reconhecimento</h2>
       <div class="opt">
         <div><b>Idioma do ditado e da leitura</b></div>
@@ -1460,6 +1515,10 @@
       <div class="opt">
         <div><b>Menu "NeuroTab" no botão direito</b></div>
         <label class="sw"><input type="checkbox" data-k="showContextMenu"><span></span></label>
+      </div>
+      <div class="opt">
+        <div><b>🧠 Resumir página com o cérebro: a janela abre</b><small>Minimizada, ela pisca na barra de tarefas quando o resumo fica pronto (o ícone é o do navegador). Com a Ponte e os avisos na bandeja ligados, aparece também um aviso perto do relógio.</small></div>
+        <select data-k="summaryWin"><option value="min">Minimizada (você segue lendo)</option><option value="front">Na frente</option></select>
       </div>
       <div class="menu-acts" id="menuActs" role="list"></div>
       <div class="row" style="gap:8px;margin:8px 0 14px"><button class="btn" id="menuReset">Restaurar o padrão</button></div>

@@ -2,6 +2,7 @@
 import { setupAccounts } from './options-accounts.js';
 import { setupMonitors } from './options-monitors.js';
 import { installMonitorView } from './lib/monitor-view.js';
+import { setupLearned } from './options-learned.js';
 import { setupParcels } from './options-parcels.js';
 import { setupAnim } from './options-anim.js';
 import { localBytes } from './lib/storage-usage.js';
@@ -87,6 +88,7 @@ async function init() {
   setupDock({ getData: () => data, save: () => saveData(data), toast }); // dock do Modo Clean (0.9.3.9)
   setupAnim({ getData: () => data, save: () => saveData(data), toast, refill: fillSettings }); // fundo animado e vídeo (0.9.8.0)
   setupParcels({ getData: () => data, toast }); // encomendas (0.9.8.1)
+  setupLearned({ toast }); // o que a IA aprendeu (0.9.8.3, #137)
   monitorsUi = setupMonitors({ getData: () => data, reload: async () => { data = await loadData(); fillSettings(); monitorsUi?.paint(); }, toast }); // vários monitores (0.9.8.1)
   document.addEventListener('nt-refill', () => fillSettings());
   setupBackground();
@@ -104,7 +106,7 @@ async function init() {
   setupGroupIcons({ data: () => data, save: (d) => saveData(d), toast });
   setupStorage({ data: () => data });
   setupDatahub({ data: () => data, toast });
-  setupPilotOptions({ toast });
+  setupPilotOptions({ toast, setRuleOff: async (rule) => { setK(`pilot.rules.${rule}`, false); await saveData(data); const el = $(`[data-k="pilot.rules.${rule}"]`); if (el) el.checked = false; } });
   setupReset({ data: () => data, save: (d) => saveData(d), toast });
   const layoutQuiz = setupLayoutQuiz({ data: () => data, reload: async () => { data = await loadData(); fillSettings(); }, toast });
   setupKeysAndPages({ data: () => data, toast });

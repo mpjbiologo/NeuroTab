@@ -12,6 +12,7 @@ import { sanitizeTrayNotify, TRAY_NOTIFY_DEFAULT } from './tray-notify.js';
 import { sanitizeAnim, sanitizeVideo, ANIM_DEFAULT, VIDEO_DEFAULT } from './anim/settings.js';
 import { sanitizeParcelsCfg, PARCELS_DEFAULT } from './parcels/model.js';
 import { sanitizeMonitors, MONITORS_DEFAULT, ZOOMS } from './monitors.js';
+import { sanitizeLearn, LEARN_DEFAULT } from './learned.js';
 import { sanitizeAnswers } from './onboarding.js';
 import { DEFAULT_FINANCE, sanitizeFinancePrefs } from './finance/prefs.js';
 import { DEFAULT_DATAHUB, DEFAULT_WATCH, sanitizeDatahub, sanitizeWatch } from './datahub/prefs.js';
@@ -102,6 +103,7 @@ export const DEFAULT_SETTINGS = {
   finance: DEFAULT_FINANCE, // Finanças (0.9.1, #66): só as preferências; os dados ficam em nt_finance, neste computador
   menu: DEFAULT_MENU, // botão direito (0.9.0, #55): { order, hidden, fav }
   menuCloudOk: [], // serviços de IA na internet que a pessoa liberou para as ações do botão direito
+  summaryWin: 'min', // "Resumir página com o cérebro": janela minimizada (pisca quando fica pronto) ou 'front'
   tiles: DEFAULT_TILES, // formato, tamanho e cores dos blocos de atalho (#59)
   look: DEFAULT_LOOK, // ajustes do editor visual por cima do tema (#58)
   customThemes: [], // [{ id, name, base, look }] temas salvos pela pessoa
@@ -189,7 +191,8 @@ DEFAULT_SETTINGS.anim = sanitizeAnim(ANIM_DEFAULT); // fundo animado (0.9.8.0)
 DEFAULT_SETTINGS.video = sanitizeVideo(VIDEO_DEFAULT); // vídeo de fundo (0.9.8.0)
 DEFAULT_SETTINGS.monitors = sanitizeMonitors(MONITORS_DEFAULT); // vários monitores (0.9.8.1)
 DEFAULT_SETTINGS.uiZoom = 100; // tamanho da nova aba (zoom da aba), pode ser próprio de cada monitor (0.9.8.1)
-DEFAULT_SETTINGS.parcels = sanitizeParcelsCfg(PARCELS_DEFAULT); // encomendas (0.9.8.1): preferências; a lista fica em nt_parcels
+DEFAULT_SETTINGS.parcels = sanitizeParcelsCfg(PARCELS_DEFAULT);
+DEFAULT_SETTINGS.learn = sanitizeLearn(LEARN_DEFAULT); // a IA aprende com as correções (0.9.8.3, #137) // encomendas (0.9.8.1): preferências; a lista fica em nt_parcels
 
 export const DEFAULT_MEDIA = {
   save: 'ask', // ao analisar uma imagem do botão direito: 'auto' guarda na biblioteca, 'ask' pergunta, 'never' só guarda se pedir
@@ -218,6 +221,7 @@ export function mergeSettings(s = {}) {
     video: sanitizeVideo(s.video),
     parcels: sanitizeParcelsCfg(s.parcels),
     monitors: sanitizeMonitors(s.monitors),
+    learn: sanitizeLearn(s.learn),
     uiZoom: ZOOMS.includes(Number(s.uiZoom)) ? Number(s.uiZoom) : 100,
     bgMode: ['image', 'slides', 'anim', 'video'].includes(s.bgMode) ? s.bgMode : 'image',
     layoutPrefs: s.layoutPrefs?.answers ? { answers: sanitizeAnswers(s.layoutPrefs.answers), at: Number(s.layoutPrefs.at) || 0 } : null,
@@ -230,6 +234,7 @@ export function mergeSettings(s = {}) {
     pagesNav: sanitizePagesNav(s.pagesNav),
     ...sanitizePages(s.pages, s.page),
     menu: sanitizeMenu(s.menu),
+    summaryWin: s.summaryWin === 'front' ? 'front' : 'min',
     menuCloudOk: Array.isArray(s.menuCloudOk) ? s.menuCloudOk.filter((x) => typeof x === 'string').slice(0, 20) : [],
     look: sanitizeLook(s.look),
     net: sanitizeNet(s.net),

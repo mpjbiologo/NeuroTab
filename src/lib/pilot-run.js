@@ -7,7 +7,12 @@ import { loadItems } from './brain.js';
 import { loadFinance } from './finance/store.js';
 import { loadStudy } from './study/store.js';
 import { pendingReceipts } from './finance/receipt-store.js';
-import { PILOT_KEY, computeSuggestions, visible, applyAction, sanitizeState, prune, sanitizePilot } from './pilot.js';
+import { loadCalendar, eventsBetween } from './calendar.js';
+import { PARCELS_KEY } from './parcels/model.js';
+import { cachedWeather } from './weather.js';
+import { PILOT_KEY, computeSuggestions, visible, applyAction, sanitizeState, prune, sanitizePilot, learnFrom, rainFromForecast } from './pilot.js';
+
+export const HABITS_KEY = 'nt_habits';
 
 export async function loadPilotState() {
   return sanitizeState((await chrome.storage.local.get(PILOT_KEY))[PILOT_KEY]);
@@ -34,7 +39,14 @@ export async function currentSuggestions({ now = Date.now(), data = null, items 
   }
   const study = prefs.rules.study ? await loadStudy().catch(() => null) : null;
   const receipts = prefs.rules.receipts && d.settings.finance?.receipts !== false ? await pendingReceipts().catch(() => []) : [];
-  const all = computeSuggestions({ items: items || await loadItems(), fin, study, receipts, now, prefs, money: d.settings.finance || {} });
+  // 0.9.8.3 (#138): agenda (próximas 24 h), encomendas, hábitos e chuva (previsão já guardada, sem buscar)
+  const r = prefs.rules;
+  const events = r.agenda || r.weather ? await loadCalendar().then((cal) => eventsBetween(cal, now, now + 24 * 3600e3)).catch(() => []) : null;
+  const local = await chrome.storage.local.get([PARCELS_KEY, HABITS_KEY]);
+  const parcels = r.parcels ? local[PARCELS_KEY]?.list || [] : null;
+  const habits = r.habits ? local[HABITS_KEY] || null : null;
+  const rain = r.weather && events?.some((o) => o.ev?.location) ? rainFromForecast(await cachedWeather(d.settings.places?.[0]).catch(() => null)) : null;
+  const all = learnFrom(computeSuggestions({ items: items || await loadItems(), fin, study, receipts, events, parcels, habits, rain, now, prefs, money: d.settings.finance || {} }), state, prefs, now);
   return { list: visible(all, state, now), all, prefs, state, finLocked };
 }
 

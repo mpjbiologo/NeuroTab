@@ -1,4 +1,5 @@
 // NeuroTab — Janela de editar/criar um item do cérebro (nota, tarefa, lembrete, link).
+import { updateLearned, recordOrganize, diffOrganize } from '../lib/learned.js';
 import * as Brain from '../lib/brain.js';
 import { isConfigured, enrich } from '../lib/ai.js';
 import { confirmReserve } from '../lib/ai-ui.js';
@@ -91,6 +92,7 @@ export function openItemDialog(item, preset = {}) {
       let patch;
       try { patch = await enrich(S.data.settings, cur); } catch (e) { if (!confirmReserve(e)) throw e; patch = await enrich(S.data.settings, cur, { allowCloudReserve: true }); }
       fill({ ...cur, ...patch, title: patch.title || read().title, type: patch.type || cur.type });
+      it.aiSug = patch.aiSug; // se a pessoa mudar antes de salvar, é uma correção (#137)
       if (patch.summary) $('#itemMeta').textContent = 'Resumo: ' + patch.summary;
       it.summary = patch.summary || it.summary;
     } catch (e) {
@@ -121,8 +123,13 @@ export function openItemDialog(item, preset = {}) {
         return;
       }
     }
-    if (item) await Brain.updateItem(it.id, { ...v, summary: it.summary, ...(it.sourceId && !v.sourceId && !SOURCE_TYPES.includes(v.type) ? { sourceId: '' } : {}) });
-    else await ctx.capture({ ...preset, ...v });
+    // A IA tinha sugerido título/tags/tipo e a pessoa deixou diferente: aprende (0.9.8.3, #137)
+    if (it.aiSug && !it.aiSug.learned && S.data.settings.learn?.organize !== false && diffOrganize(it.aiSug, v)) {
+      updateLearned((st) => recordOrganize(st, { id: it.id || '', text: `${v.title || ''} ${v.text || ''}`, ai: it.aiSug, user: { title: v.title, tags: v.tags, type: v.type } })).catch(() => {});
+      it.aiSug = { ...it.aiSug, learned: true }; // aprende uma vez por nota
+    }
+    if (item) await Brain.updateItem(it.id, { ...v, summary: it.summary, ...(it.aiSug ? { aiSug: it.aiSug } : {}), ...(it.sourceId && !v.sourceId && !SOURCE_TYPES.includes(v.type) ? { sourceId: '' } : {}) });
+    else await ctx.capture({ ...preset, ...v, ...(it.aiSug ? { aiSug: it.aiSug } : {}) });
   };
   dlg.returnValue = '';
   dlg.showModal();
