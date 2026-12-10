@@ -70,3 +70,14 @@ test('release que não chegou às lojas aparece na tabela e é avisada uma vez',
   const edgeOnly = { ...base, latest: '0.7.5.3', submit: { chrome: 'success', firefox: 'success', edge: 'failure' } };
   assert.deepEqual(changes(now, edgeOnly), []);
 });
+
+test('Edge: a última versão aceita pela loja aparece em revisão, com a release nova na fila', async () => {
+  const { withEdgeSent, newer } = await import('../../scripts/store-status.mjs');
+  assert.ok(newer('0.9.7.9', '0.9.4.3')); assert.ok(newer('0.9.10', '0.9.9.9')); assert.equal(newer('0.9.4.3', '0.9.4.3'), false);
+  const s = withEdgeSent({ edge: { published: '0.9.4.3', review: null } }, '0.9.7.9');
+  assert.deepEqual(s.edge.review, { version: '0.9.7.9', state: 'em revisão' });
+  assert.match(describe(s, '0.9.8.1')[2], /\| Edge \| 0\.9\.4\.3 \| 0\.9\.7\.9: em revisão · a 0\.9\.8\.1 vai quando ela terminar \|/);
+  // já publicada: nada em revisão
+  assert.equal(withEdgeSent({ edge: { published: '0.9.7.9', review: null } }, '0.9.7.9').edge.review, null);
+  assert.equal(withEdgeSent({ edge: { error: 'x' } }, '0.9.7.9').edge.review, undefined);
+});

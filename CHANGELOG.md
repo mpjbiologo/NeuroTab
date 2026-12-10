@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.8.2
+**Modo Clean: o aviso da palavra de ativação aparece inteiro.**
+
+- 🎙️ No **Modo Clean**, o aviso "Ouvindo…" da palavra de ativação ficava em parte escondido atrás da barra de busca. Agora ele fica no canto de cima, logo abaixo da engrenagem, sem cobrir nada
+- 📦 A situação nas lojas mostra qual versão está de fato em revisão no Edge e qual vai depois dela
+
 ## v0.9.8.1
 **Rastreador de encomendas, fundo animado mais nítido (até 4K) e vários monitores.**
 

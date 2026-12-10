@@ -56,6 +56,23 @@ export async function edgeStatus({ fetchFn = fetch } = {}) {
   return { published: b?.version || '', review: null };
 }
 
+/** a > b, comparando versões com até 4 números (0.9.7.9 < 0.9.8.1). */
+export function newer(a = '', b = '') {
+  const pa = String(a).split('.').map(Number); const pb = String(b).split('.').map(Number);
+  for (let i = 0; i < 4; i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d > 0; }
+  return false;
+}
+
+/**
+ * A API do Edge não diz o que está em revisão, mas a NeuroTab sabe o que mandou: a última tag edge-enviado-vX
+ * (criada quando a loja aceitou o envio). Se ela é mais nova que a publicada, é essa que está em revisão.
+ */
+export function withEdgeSent(s, sent = '') {
+  const e = s.edge;
+  if (e && !e.error && sent && newer(sent, e.published)) e.review = { version: sent, state: 'em revisão' };
+  return s;
+}
+
 /** Consulta as três lojas; uma loja com erro não impede as outras. */
 export async function storeStatus(env = process.env, fetchFn = fetch) {
   const out = {};
@@ -83,7 +100,8 @@ export function describe(s, latest = '') {
     if (x.error) return `| ${NAMES[k]} | ? | não consegui consultar (${x.error}) |`;
     const sub = s.submit?.[k];
     const missing = latest && x.published !== latest && !x.review;
-    const review = x.review ? `${x.review.version}: ${x.review.state}`
+    const queued = k === 'edge' && x.review && latest && latest !== x.review.version && latest !== x.published ? ` · a ${latest} vai quando ela terminar` : '';
+    const review = x.review ? `${x.review.version}: ${x.review.state}${queued}`
       : missing && k === 'edge' && sub !== 'skipped' ? `${latest}: aguardando a loja aceitar o envio`
       : missing && sub && sub !== 'success' ? `⚠️ ${latest}: ${SENT[sub] || sub}` : '—';
     return `| ${NAMES[k]} | ${x.published || '?'} | ${review} |`;
@@ -159,6 +177,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const s = await storeStatus();
   s.latest = env.LATEST || '';
   try { s.submit = env.SUBMIT ? JSON.parse(env.SUBMIT) : undefined; } catch { /* sem dados do envio */ }
+  withEdgeSent(s, env.EDGE_SENT || '');
   const table = ['| Loja | Publicada | Em revisão |', '|---|---|---|', ...describe(s, env.LATEST || '')].join('\n');
   console.log(table);
   if (env.GITHUB_STEP_SUMMARY) writeFileSync(env.GITHUB_STEP_SUMMARY, `### Situação nas lojas\n\n${table}\n`, { flag: 'a' });

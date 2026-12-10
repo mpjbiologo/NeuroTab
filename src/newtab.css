@@ -1267,6 +1267,9 @@ body.clean-mode .mode-fabs { transform: scale(.8); transform-origin: bottom righ
 body.clean-mode.narrow .mode-fabs, body.clean-mode.dock-bottom .mode-fabs { bottom: 118px; }
 .cl-gear { font-size: 18px; }
 body.clean-mode .mode-fabs:hover, body.clean-mode .mode-fabs:focus-within, body.clean-mode .mode-fabs:has(.on) { opacity: 1; }
+/* Palavra de ativação no Clean (0.9.8.2): embaixo ela ficava atrás da busca; sobe para o canto de cima, sob a engrenagem */
+body.clean-mode .wake-pill { top: calc(clamp(24px, 4.5vh, 64px) + 52px); bottom: auto; right: clamp(24px, 3.3vw, 64px); z-index: var(--z-toolbar); max-width: min(46vw, 420px); }
+body.clean-mode .wake-pill { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; }
 body.clean-mode #bgCredit { display: none; }
 /* Telas estreitas: tudo empilhado */
 @media (max-width: 860px) {
