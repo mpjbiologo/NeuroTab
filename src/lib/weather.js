@@ -46,6 +46,13 @@ export async function getWeather(place, { force = false } = {}) {
   }
 }
 
+/** Só a previsão já guardada (sem ir à internet): para quem só consulta, como o NeuroPilot. */
+export async function cachedWeather(place) {
+  if (!place) return null;
+  const key = CACHE_PREFIX + `${(+place.lat).toFixed(2)},${(+place.lon).toFixed(2)}`;
+  return (await chrome.storage.local.get(key))[key]?.d || null;
+}
+
 export async function searchCities(q, lang = 'pt') {
   if (!(await hasData('locationInfo'))) throw new Error('Para buscar cidades, autorize o envio de localização.');
   const r = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=6&language=${lang}&name=${encodeURIComponent(q)}`)).json();

@@ -14,7 +14,7 @@ test('lateral com sub-abas, links antigos, busca e histórico', async () => {
     assert.equal(await p.locator('.tabs').count(), 0, 'sem abas no topo');
     // todas as sub-abas existem e cada uma tem conteúdo
     const pages = await p.$$eval('.pane', (els) => els.map((e) => e.dataset.page));
-    assert.equal(pages.length, 55, '13 categorias, 55 páginas (0.9.8.1: + encomendas e vários monitores)');
+    assert.equal(pages.length, 56, '13 categorias, 56 páginas (0.9.8.3: + o que a NeuroTab aprendeu)');
     assert.equal(await p.locator('.side-cat').count(), 13);
     for (const id of pages) assert.ok((await p.textContent(`#page-${id}`)).trim().length > 20, `página vazia: ${id}`);
     // categoria com sub-abas abre e só ela fica aberta

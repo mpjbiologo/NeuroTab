@@ -32,7 +32,7 @@ import { backoffActive } from './lib/google-backoff.js';
 import { refreshCivilAlerts, notifyText, SEVERITY, alertsConfig } from './lib/civil-alerts.js';
 import { hasFeature } from './lib/permissions.js';
 import { billNotice } from './lib/finance/notices.js';
-import { sanitizePilot, urgentOnes } from './lib/pilot.js';
+import { sanitizePilot, urgentOnes, usualHour } from './lib/pilot.js';
 import { currentSuggestions, savePilotState } from './lib/pilot-run.js';
 import { today as finToday } from './lib/finance/model.js';
 import { downloadMedia, cancelDownload, revealDownload } from './lib/media-dl-run.js';
@@ -81,6 +81,18 @@ async function startSnip(tab, opts) {
 }
 
 /** Abre a janelinha de revisão (src/capture.html) com o que foi clicado. */
+/** "🧠 Resumir página com o cérebro" (0.9.8.3): janela própria, minimizada por padrão; ela pisca quando o resumo fica pronto. */
+async function openSummary(payload) {
+  const key = 'sum-' + uid();
+  await chrome.storage.session.set({ [key]: payload });
+  const { settings } = await loadData();
+  const url = chrome.runtime.getURL('src/summary.html#' + key);
+  if (settings.summaryWin === 'front') return chrome.windows.create({ url, type: 'popup', width: 560, height: 680, focused: true });
+  // minimizada não aceita tamanho nem posição; se o navegador recusar, abre atrás, sem foco
+  return chrome.windows.create({ url, type: 'popup', state: 'minimized' })
+    .catch(() => chrome.windows.create({ url, type: 'popup', width: 560, height: 680, focused: false }));
+}
+
 async function openReview(payload) {
   const key = 'cap-' + uid();
   await chrome.storage.session.set({ [key]: payload });
@@ -275,7 +287,7 @@ async function onMenuClick(info, tab) {
           let text = '';
           try { text = await pageText(tab); } catch { /* página protegida */ }
           if (!text) { ok = false; failure = t('Não deu para ler esta página (o navegador não deixa extensões entrarem aqui).'); break; }
-          await openReview({ kind: 'ai', ai: 'page', text, ...where });
+          await openSummary({ text, ...where });
           break;
         }
         case 'sel-search': await searchSelection(sel, tab); break;
@@ -568,6 +580,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   const job = {
     'parcels:add': () => parcels.add({ text: msg.text || '', items: Array.isArray(msg.items) ? msg.items : null }),
     'parcels:edit': () => parcels.edit(String(msg.id || ''), msg.patch || {}),
+    'summary:ready': () => toTray('summary', { title: '🧠 ' + t('Resumo pronto'), text: String(msg.title || '').slice(0, 120) }),
     'parcels:remove': () => parcels.remove(String(msg.id || '')),
     'parcels:refresh': () => parcels.run({ force: true, ids: Array.isArray(msg.ids) ? msg.ids : null }),
     'parcels:test': () => parcels.test(msg.svc, msg.key),
@@ -607,19 +620,25 @@ globalThis.__nt.runFinBills = runFinBills;
 async function runPilot({ force = false, now = Date.now() } = {}) {
   const data = await loadData();
   const p = sanitizePilot(data.settings.pilot);
-  if (!p.on || !p.notify) return null;
-  if (!force && new Date(now).getHours() < 8) return null;
+  if (!p.on || (!p.notify && !p.phone)) return null;
   const day = new Date(now).toDateString();
   const { list, state } = await currentSuggestions({ data, now });
+  // 0.9.8.3 (#138): com 5+ registros, avisa na hora em que você costuma resolver as sugestões
+  const hour = (p.learn ? usualHour(state) : null) ?? 8;
+  if (!force && new Date(now).getHours() < hour) return null;
   if (!force && state.notified === day) return null;
   const urgent = urgentOnes(list);
   if (!urgent.length) return null;
   await savePilotState({ ...state, notified: day });
   const n = urgent.length;
+  const head = `🧭 NeuroPilot: ${n} ${t(n === 1 ? 'coisa pede atenção' : 'coisas pedem atenção')}`;
+  const lines = urgent.slice(0, 3).map((s) => `${s.icon} ${s.title}`).join('\n').slice(0, 250);
+  if (p.phone) await sendToPhone({ title: head, text: lines }).catch(() => null); // sem o app ou sem a Ponte: só no computador
+  if (!p.notify) return urgent;
   notify('pilot', {
     type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-    title: `🧭 NeuroPilot: ${n} ${t(n === 1 ? 'coisa pede atenção' : 'coisas pedem atenção')}`,
-    message: urgent.slice(0, 3).map((s) => `${s.icon} ${s.title}`).join('\n').slice(0, 250),
+    title: head,
+    message: lines,
     priority: 1,
   });
   return urgent;

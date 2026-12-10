@@ -1505,3 +1505,13 @@ body.theme-wall #bgCredit:not(.msg) { display: none; }
 
 /* Vídeo de fundo (0.9.8.0); o fundo animado põe os próprios canvas dentro de #bg */
 #bg .bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+/* "Não era isso" no assistente de voz (0.9.8.3, issue 137) */
+.voice-fix { margin-top: 8px; }
+.voice-fix-form { display: grid; gap: 6px; margin-top: 4px; }
+.voice-fix-form .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.voice-fix-form .txt { flex: 1; min-width: 160px; }
+.voice-fix .link-btn { background: none; border: 0; padding: 2px 0; color: var(--accent-text); text-decoration: underline; cursor: pointer; font: inherit; font-size: var(--fs-xs); }
+
+/* NeuroPilot: o widget de destino pisca ao abrir uma sugestão (0.9.8.3) */
+.widget.flash { outline: 2px solid var(--accent); outline-offset: 2px; transition: outline-color var(--dur-3); }

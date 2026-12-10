@@ -14,7 +14,7 @@ import { bulkBar, analyzeAction } from './bulk-ui.js';
 import { addItem } from '../lib/brain.js';
 
 const FILTERS = [
-  ['all', 'Tudo'], ['sources', '📚 Fontes'], ['note', '📝 Notas'], ['task', '☑️ Tarefas'], ['clip', '✂️ Trechos'], ['page', '🔖 Páginas'], ['idea', '💡 Ideias'], ['image', '🖼️ Imagens'], ['media', '🎬 Mídia'], ['pinned', '📌'], ['trash', '🗑'],
+  ['all', 'Tudo'], ['sources', '📚 Fontes'], ['note', '📝 Notas'], ['task', '☑️ Tarefas'], ['clip', '✂️ Trechos'], ['page', '🔖 Páginas'], ['idea', '💡 Ideias'], ['image', '🖼️ Imagens'], ['media', '🎬 Mídia'], ['summaries', '🧠 Resumos'], ['pinned', '📌'], ['trash', '🗑'],
 ];
 
 export function itemRow(it, ctx, { checkbox = false, select = null, semantic = false, sources = null } = {}) {
@@ -195,6 +195,7 @@ export default {
       let arr = filter === 'trash' ? trash : ctx.items;
       if (filter === 'pinned') arr = arr.filter((i) => i.pinned);
       else if (filter === 'sources') arr = listSources(arr, { kind: srcKind, project: srcProject });
+      else if (filter === 'summaries') arr = arr.filter((i) => i.source === 'summary'); // "Resumir página com o cérebro" (0.9.8.3)
       else if (filter !== 'all' && filter !== 'trash') arr = arr.filter((i) => i.type === filter);
       return arr;
     }
@@ -245,7 +246,7 @@ export default {
       renderBar(arr);
       list.replaceChildren();
       if (!arr.length) {
-        list.append(h('p', { class: 'muted' }, filter === 'trash' ? 'A lixeira está vazia.' : ctx.items.length
+        list.append(h('p', { class: 'muted' }, filter === 'trash' ? 'A lixeira está vazia.' : filter === 'summaries' && !q.trim() ? 'Nenhum resumo ainda. Clique com o botão direito numa página → NeuroTab → 🧠 Resumir página com o cérebro.' : ctx.items.length
           ? 'Nada encontrado.'
           : h('span', { class: 'empty' }, '🧠 Tudo que você salvar aparece aqui: notas, trechos e páginas.')));
         if (filter === 'sources' && !q.trim()) {

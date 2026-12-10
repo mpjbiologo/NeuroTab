@@ -3,6 +3,7 @@
 import { h, showCtx } from '../lib/ui.js';
 import { PILOT_KEY, RULES } from '../lib/pilot.js';
 import { currentSuggestions, pilotAct } from '../lib/pilot-run.js';
+import { directActions, runDirect } from '../lib/pilot-actions.js';
 import { FIN_KEY } from '../lib/finance/model.js';
 import { t as tr } from '../lib/i18n.js';
 
@@ -34,12 +35,28 @@ export default {
         if (it) ctx.openItem(it);
       } else if (s.target.kind === 'receipt') {
         chrome.tabs.create({ url: chrome.runtime.getURL(`src/finance.html#recibo=${s.target.id}`) });
+      } else if (['event', 'parcel', 'habit'].includes(s.target.kind)) {
+        // agenda, encomendas e hábitos vivem em widgets desta página
+        const id = { event: 'agenda', parcel: 'parcels', habit: 'habits' }[s.target.kind];
+        const w = document.querySelector(`.widget[data-id="${id}"]`);
+        if (w) { w.scrollIntoView({ block: 'center', behavior: 'smooth' }); w.classList.add('flash'); setTimeout(() => w.classList.remove('flash'), 1600); } else ctx.toast(tr('Adicione o widget pela 🧩 para ver os detalhes.'));
       } else if (s.target.kind === 'study') {
         chrome.tabs.create({ url: chrome.runtime.getURL(`src/study.html#${s.target.id}`) });
       } else {
         const hash = s.target.kind === 'bill' ? 'pagar' : 'orcamento';
         chrome.tabs.create({ url: chrome.runtime.getURL(`src/finance.html#${hash}`) });
       }
+    }
+    // ações diretas (0.9.8.3, #138): fazem na hora, com Desfazer
+    async function direct(s, a) {
+      try {
+        const r = await runDirect(s, a);
+        await pilotAct(s, a);
+        ctx.toast(tr(r.msg), tr('Desfazer'), async () => { await r.undo(); render(); });
+      } catch (e) {
+        ctx.toast(tr(e?.message || 'Não deu certo.'));
+      }
+      render();
     }
     async function act(s, a, opts, msg) {
       await pilotAct(s, a, opts);
@@ -62,9 +79,10 @@ export default {
         h('div', { class: 'pilot-txt' },
           h('b', { class: 'pilot-title' }, s.title),
           h('span', { class: 'pilot-why' }, s.why),
-          h('small', { class: 'muted pilot-from' }, `${RULES[s.rule].label} · ${s.from}`)),
+          h('small', { class: 'muted pilot-from' }, `${tr(RULES[s.rule].label)} · ${tr(s.from)}`, s.demoted ? h('span', { title: tr('Você costuma dispensar esta regra; ela ficou menos urgente.') }, ` · ${tr('menos urgente')}`) : null)),
         h('div', { class: 'pilot-acts' },
-          h('button', { class: 'chip primary', onclick: () => open(s), title: tr('Abrir o item') }, tr('Abrir')),
+          ...directActions(s).map((d) => h('button', { class: 'chip primary', 'data-direct': d.act, onclick: () => direct(s, d.act), title: tr(d.label) }, `${d.icon} ${tr(d.label)}`)),
+          h('button', { class: directActions(s).length ? 'chip' : 'chip primary', onclick: () => open(s), title: tr('Abrir o item') }, tr('Abrir')),
           h('button', { class: 'chip', onclick: snooze, title: tr('Adiar') }, '😴'),
           h('button', { class: 'chip', onclick: () => act(s, 'dismiss', {}, tr('Sugestão dispensada')), title: tr('Dispensar') }, '✕'),
           h('button', { class: 'chip', onclick: more, title: tr('Mais opções'), 'aria-label': tr('Mais opções') }, '⋯')));

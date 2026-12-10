@@ -229,6 +229,15 @@ export async function runCommand(raw, api, lang = 'pt', opts = {}) {
     return { reply: 'Som parado.' };
   }
 
+  // Frase que a pessoa já corrigiu antes ("Não era isso"): resolve aqui, sem regras nem IA (0.9.8.3, #137)
+  if (api.learnedIntent && !opts.chat) {
+    const li = await api.learnedIntent(text);
+    if (li) {
+      const r = await runIntent(li, api, text, L);
+      if (r) return { ...r, learned: true };
+    }
+  }
+
   // Encomendas (0.9.8.1)
   if (api.parcelAdd && PARCEL_ADD.test(t)) return api.parcelAdd(text);
   if (api.parcelsText && PARCEL_ASK.test(t)) return { reply: await api.parcelsText(), translated: true };
@@ -388,6 +397,12 @@ function doOpen(api, target, L) {
   return { reply: `Não encontrei "${target}" nos atalhos. Pesquisando.` };
 }
 
+/** "Não era isso": faz a ação escolhida pela pessoa (0.9.8.3, #137). */
+export function runChosen(intent, api, lang = 'pt') {
+  const L = LEX[lang] || LEX.pt;
+  return runIntent(intent, api, intent.text || intent.query || intent.target || '', L);
+}
+
 // Executa a intenção devolvida pela IA (ver interpretCommand em ai.js).
 async function runIntent(it, api, text, L) {
   if (!it || typeof it !== 'object') return null;
@@ -400,7 +415,7 @@ async function runIntent(it, api, text, L) {
       return { reply: 'Anotado.' };
     case 'task':
     case 'reminder': {
-      const when = it.when ? Date.parse(it.when) : null;
+      const when = it.when ? Date.parse(it.when) : it.action === 'reminder' ? parseReminder(s(it.text)) : null;
       await api.capture({ type: 'task', text: cap(s(it.text)) || text, remindAt: when && when > Date.now() - 60e3 ? when : null, source: 'voice' });
       return { reply: when ? `Combinado. Vou te lembrar ${fmtDateTime(when)}.` : 'Tarefa adicionada.' };
     }
@@ -413,6 +428,7 @@ async function runIntent(it, api, text, L) {
     case 'pomodoro': await startPomo(); return { reply: 'Pomodoro iniciado. Bom foco!' };
     case 'stop': await stopSound(); return { reply: 'Som parado.' };
     case 'open': return s(it.target) ? doOpen(api, s(it.target), L) : null;
+    case 'parcel': return s(it.text) && api.parcelAdd ? api.parcelAdd(`rastrear ${s(it.text)}`) : null;
     case 'search': webSearch(api, s(it.query) || text); return { reply: 'Pesquisando.' };
     case 'route': {
       const r = api.routeTo?.(s(it.target));

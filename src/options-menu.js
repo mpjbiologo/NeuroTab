@@ -37,7 +37,9 @@ function paint() {
       h('button', { class: 'icon-btn', title: t('Subir'), 'aria-label': t('Subir'), disabled: i === 0, onclick: () => move(a.id, -1) }, '↑'),
       h('button', { class: 'icon-btn', title: t('Descer'), 'aria-label': t('Descer'), disabled: i === list.length - 1, onclick: () => move(a.id, 1) }, '↓')),
     h('span', { class: 'ma-name' }, a.icon, ' ', t(a.label).replace('"%s"', '…'), h('small', {}, ` · ${t(GROUP_LABELS[a.group])} · ${a.contexts.filter((c) => CTX[c]).map((c) => t(CTX[c])).join(', ')}`)),
-    h('button', { class: 'chip ma-fav', 'aria-pressed': String(fav.has(a.id)), title: t('Favorita: fica direto no menu'), onclick: () => save({ ...m, fav: fav.has(a.id) ? m.fav.filter((x) => x !== a.id) : [...m.fav, a.id] }) }, fav.has(a.id) ? '⭐' : '☆'),
+    a.pin
+      ? h('button', { class: 'chip ma-fav', 'aria-pressed': 'true', disabled: true, title: t('Fica sempre direto no menu (dá para esconder)') }, '⭐')
+      : h('button', { class: 'chip ma-fav', 'aria-pressed': String(fav.has(a.id)), title: t('Favorita: fica direto no menu'), onclick: () => save({ ...m, fav: fav.has(a.id) ? m.fav.filter((x) => x !== a.id) : [...m.fav, a.id] }) }, fav.has(a.id) ? '⭐' : '☆'),
     h('label', { class: 'sw', title: t('Mostrar no menu') }, h('input', { type: 'checkbox', checked: !hidden.has(a.id), onchange: (e) => save({ ...m, hidden: e.target.checked ? m.hidden.filter((x) => x !== a.id) : [...m.hidden, a.id] }) }), h('span')))));
   paintPreview();
 }

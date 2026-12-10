@@ -75,3 +75,81 @@ test('sugestões do NeuroPilot: widget, ações, selo e configurações', async 
     await x.close();
   }
 });
+
+async function until(page, key, check, ms = 12000) {
+  const end = Date.now() + ms;
+  for (;;) {
+    const v = await page.evaluate(async (k) => (await chrome.storage.local.get(k))[k], key);
+    if (check(v)) return v;
+    if (Date.now() > end) throw new Error(`tempo esgotado esperando ${key}: ${JSON.stringify(v)?.slice(0, 300)}`);
+    await page.waitForTimeout(150);
+  }
+}
+
+test('NeuroPilot 0.9.8.3: agenda, encomendas e hábitos; Feito, Amanhã e Recebi com desfazer; o que aprendeu', async () => {
+  const x = await launch();
+  try {
+    const p = await x.open('src/newtab.html');
+    await p.locator('.widget').first().waitFor();
+    const now = Date.now();
+    const ymd = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const hm = (ms) => { const d = new Date(ms); return `${ymd(ms)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+    const d = await x.storage(p, 'nt_data');
+    d.settings.widgets = [{ id: 'pilot', w: 6 }, { id: 'parcels', w: 6 }];
+    d.settings.pilot = { habitHour: 17, habitStreak: 1 };
+    delete d.settings.pages;
+    const log = { [ymd(now - D)]: { agua: 8 } };
+    const hist = Array.from({ length: 9 }, (_, i) => ({ rule: 'noTime', act: 'dismiss', at: now - i * 3600e3 }));
+    await x.seed(p, {
+      nt_data: d,
+      nt_brain: [{ id: 't1', type: 'task', title: 'Pagar o IPVA', text: '', tags: [], done: false, remindAt: now - 3600e3, createdAt: now - 3 * D, updatedAt: now - 3 * D },
+        { id: 't2', type: 'task', title: 'Trocar o filtro', text: '', tags: [], done: false, remindAt: null, createdAt: now - 5 * D, updatedAt: now - 5 * D }],
+      nt_calendar: { calendars: [{ id: 'local', type: 'local', name: 'Minha agenda', visible: true }], events: [{ id: 'e1', cal: 'local', title: 'Dentista', start: hm(now + 20 * 60e3), end: hm(now + 80 * 60e3) }] },
+      nt_parcels: { list: [{ id: 'pk001', code: 'NB123456785BR', nick: 'Fone', status: 'out', events: [{ t: now - 3600e3, text: 'Objeto saiu para entrega ao destinatário' }], addedAt: now - D }] },
+      nt_habits: { habits: [{ id: 'agua', name: 'Água', icon: '💧', target: 8 }], log },
+      nt_pilot: { history: hist },
+    });
+    const w = p.locator('.pilot-list');
+    const row = (t) => w.locator('.pilot-item', { hasText: t });
+    await row('Dentista').waitFor();
+    assert.match(await row('Dentista').getAttribute('class'), /lvl-urgente/);
+    await row('Fone').waitFor();
+    if (new Date(now).getHours() >= 17) await row('Água').waitFor();
+    // regra muito dispensada desce de nível (e avisa)
+    assert.match(await row('Trocar o filtro').textContent(), /menos urgente/);
+
+    // ✅ Feito com desfazer
+    await row('Pagar o IPVA').locator('[data-direct=done]').click();
+    await until(p, 'nt_brain', (b) => b.find((i) => i.id === 't1')?.done === true);
+    await p.locator('.toast button', { hasText: 'Desfazer' }).click();
+    await until(p, 'nt_brain', (b) => b.find((i) => i.id === 't1')?.done === false);
+    // ⏭ Amanhã
+    await row('Pagar o IPVA').locator('[data-direct=tomorrow]').click();
+    const b = await until(p, 'nt_brain', (v) => v.find((i) => i.id === 't1')?.remindAt > now + 12 * 3600e3);
+    assert.equal(new Date(b.find((i) => i.id === 't1').remindAt).getHours(), new Date(now - 3600e3).getHours());
+    await w.locator('.pilot-item[data-rule=due]', { hasText: 'Pagar o IPVA' }).waitFor(); // vira prazo de amanhã
+    // 📦 Recebi
+    await row('Fone').locator('[data-direct=received]').click();
+    await until(p, 'nt_parcels', (v) => v.list[0].status === 'delivered');
+    if (new Date(now).getHours() >= 17) {
+      await row('Água').locator('[data-direct=done]').click();
+      await until(p, 'nt_habits', (v) => v.log[ymd(now)]?.agua === 8);
+    }
+    const st = await x.storage(p, 'nt_pilot');
+    assert.ok(st.history.some((h) => h.act === 'received') && st.history.some((h) => h.act === 'tomorrow'));
+
+    // configurações: o que aprendeu, desligar a regra
+    const o = await x.open('src/options.html#neuropilot');
+    const lr = o.locator('#pilotLearned [data-learn=pilot-rule]');
+    await lr.waitFor();
+    assert.match(await lr.textContent(), /Tarefas sem data: você dispensou 100% \(9 de 9\)/);
+    await lr.locator('button', { hasText: 'Desligar a regra' }).click();
+    await until(o, 'nt_data', (v) => v.settings.pilot.rules.noTime === false);
+    await row('Trocar o filtro').waitFor({ state: 'detached' });
+    await lr.locator('button', { hasText: 'Esquecer' }).click();
+    await o.locator('#pilotLearned [data-learn=pilot-rule]').waitFor({ state: 'detached' });
+    assert.deepEqual(x.errors, []);
+  } finally {
+    await x.close();
+  }
+});

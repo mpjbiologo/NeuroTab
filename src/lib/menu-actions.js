@@ -23,7 +23,7 @@ export const ACTIONS = [
   { id: 'img-note', icon: '📝', label: 'Salvar imagem e anotar…', contexts: ['image'], group: 'save', review: 'image' },
   { id: 'page-save', icon: '🔖', label: 'Salvar página no cérebro (ler depois)', contexts: ['page'], group: 'save', fav: true },
   { id: 'page-media', icon: '🎬', label: 'Salvar no cérebro com resumo', contexts: ['page'], group: 'save' },
-  { id: 'page-summary', icon: '🤖', label: 'Resumir a página', contexts: ['page'], group: 'ai', ai: 'page' },
+  { id: 'page-summary', icon: '🧠', label: 'Resumir página com o cérebro', contexts: ['page'], group: 'ai', ai: 'page', fav: true, pin: true },
   { id: 'page-note', icon: '📝', label: 'Nota sobre esta página…', contexts: ['page'], group: 'save', review: 'page' },
   { id: 'media-dl', icon: '⬇', label: 'Baixar o vídeo (e salvar no cérebro)', contexts: ['page', 'video'], group: 'save', dl: true },
   { id: 'snip', icon: '✂️', label: 'Recortar área da tela', contexts: ['page', 'selection', 'link', 'image'], group: 'tools', fav: true },
@@ -80,9 +80,11 @@ export function menuPlan(menu, groups = [], t = (x) => x) {
     if (a.groups) for (const g of groups) kids.push({ id: 'nt-g-' + g.id, parentId: 'nt-' + a.id, title: `${g.icon || ''} ${g.name}`.trim(), contexts: a.contexts });
     return kids;
   };
-  const favs = list.filter((a) => fav.has(a.id));
-  const ai = list.filter((a) => !fav.has(a.id) && a.group === 'ai');
-  const more = list.filter((a) => !fav.has(a.id) && a.group !== 'ai');
+  // pin (0.9.8.3): sempre no primeiro nível, mesmo para quem já tinha escolhido as favoritas (dá para esconder)
+  const top = (a) => fav.has(a.id) || a.pin;
+  const favs = list.filter(top);
+  const ai = list.filter((a) => !top(a) && a.group === 'ai');
+  const more = list.filter((a) => !top(a) && a.group !== 'ai');
   for (const a of favs) out.push(...sub(a, 'nt-root'));
   if (ai.length) {
     out.push({ id: 'nt-sep-1', parentId: 'nt-root', type: 'separator', contexts: union(ai) });
