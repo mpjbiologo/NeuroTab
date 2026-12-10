@@ -92,18 +92,19 @@ Primeiro a base, depois os recursos.
 - ✅ **0.9.7.11 — Avisos da Ponte em janelinha própria:** sobem perto do relógio mesmo com as notificações do Windows silenciadas, com som opcional.
 - ✅ **0.9.7.12 — Dock de atalhos com contraste automático:** uma cor de ícone para a barra toda pelo pior pedaço do papel de parede, reforço do vidro só quando precisa e contadores sempre legíveis.
 - ✅ **0.9.7.13 — Matriz de navegadores (#13), primeira rodada:** notificações voltam a aparecer no Firefox, Configurações sem erro no Firefox 140 ESR e testes no Firefox atual e no 140 ESR a cada mudança. Falta o roteiro manual no Edge.
+- ✅ **0.9.8.2 — Correção no Modo Clean:** o aviso da palavra de ativação não fica mais atrás da busca; a situação nas lojas mostra o que está em revisão no Edge.
 - ✅ **0.9.8.1 — Encomendas, qualidade e monitores:** widget Encomendas com vários rastreios (17TRACK e Ship24 com a chave da pessoa, avisos no navegador, na Ponte e no celular), fundo animado até 4K com a opção Qualidade e configurações por monitor (com panorâmica).
 - ✅ **0.9.8.0 — Fundo animado:** 30 estilos (com 5 fractais), fórmulas seguras no estilo Winamp, vídeo de fundo e o fundo reagindo ao som (microfone, aba do navegador ou som do computador pela Ponte).
 
 ### [v1.0 — Estável e completa](https://github.com/mpjbiologo/NeuroTab/milestone/6) · 1 a 2 atualizações
 - ✅ Painel de privacidade, permissões e fluxo de dados (#28): *Permissões e sites* e *Apps externos* (0.7.11.1) e *Fluxo de dados* (0.9.7.6), com o que sai, para onde e quando, por recurso.
-- Matriz de testes funcionais para Chrome, Edge e Firefox (#13).
-- Revisão geral: textos, acessibilidade, desempenho e documentação.
+- **0.9.8.x — Antes das correções finais:** a IA aprende com as suas correções ao organizar o cérebro e nos comandos de voz (#137); NeuroPilot com regras novas (encomendas, agenda, hábitos, clima), ações direto no card, aprendendo com o que você faz e urgente no celular (#138).
+- **0.9.9.x — Correções finais:** matriz de testes funcionais para Chrome, Edge e Firefox (#13), com o roteiro manual no Edge; testes ponta a ponta que esperavam sem esperar; revisão geral de textos, acessibilidade, desempenho e documentação; testes nos aparelhos de verdade.
 
 ### [1.x — Depois da 1.0](https://github.com/mpjbiologo/NeuroTab/milestone/7)
 **NeuroTab Connect (#93):** a central de notificações e as ligações (0.9.7.2) já saíram; o Bluetooth foi testado e removido (0.9.7.9). **Ponte na bandeja:** fase 1 na 0.9.7.9; fases 2 e 3 (configurações, avisos e atualização com um clique) na 0.9.7.10. Faltam SMS, bateria e encontrar o celular, junto com a publicação do app na Google Play (o guia já está em `docs/store/PLAY.md`). Por enquanto, o app segue pelo link direto do APK.
 
-Cadernos de pesquisa nativos, sem servidor próprio (#10, no lugar do adaptador do Open Notebook), Modo Investigação (#23), mapa de conhecimento (#22), automações visuais (#24), espaços de trabalho (#25), diálogo entre dois modelos de IA (#21), linha do tempo e métricas (#30, #31), widgets de terceiros (#32), versão desktop (#33), perfis independentes para computadores compartilhados (#47), modo múltiplos monitores com um perfil por monitor (#65, junto com #25 e #47, que pedem a mesma base de "configurações por contexto"), canais compartilhados com outras pessoas (#81), central de entretenimento por voz (#48) navegador para Android baseado em Chromium com atualizações pelo GitHub (#42) e Saúde da mulher com Modo feminino (#73, formato ainda em estudo).
+Cadernos de pesquisa nativos, sem servidor próprio (#10, no lugar do adaptador do Open Notebook), Modo Investigação (#23), mapa de conhecimento (#22), automações visuais (#24), espaços de trabalho (#25), diálogo entre dois modelos de IA (#21), linha do tempo e métricas (#30, #31), widgets de terceiros (#32), versão desktop (#33), perfis independentes para computadores compartilhados (#47), canais compartilhados com outras pessoas (#81), central de entretenimento por voz (#48) navegador para Android baseado em Chromium com atualizações pelo GitHub (#42) e Saúde da mulher com Modo feminino (#73, formato ainda em estudo).
 
 ### [2.x — Plataforma](https://github.com/mpjbiologo/NeuroTab/milestone/8)
 A NeuroTab como plataforma: construtor de widgets próprios, privados ou publicados (#72), sobre a API de extensibilidade e o catálogo da #32. Conector opcional para quem já tem uma instância do Open Notebook.

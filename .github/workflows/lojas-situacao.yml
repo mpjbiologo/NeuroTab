@@ -50,5 +50,7 @@ jobs:
           if [ -n "$RUN" ]; then
             export SUBMIT=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs" --jq '[.jobs[] | select(.name|startswith("loja-")) | {key: (.name|sub("loja-";"")), value: (.conclusion // "em andamento")}] | from_entries')
           fi
+          # Última versão que o Edge aceitou receber (tag edge-enviado-vX): é a que está em revisão lá.
+          export EDGE_SENT=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/edge-enviado-v" --jq '[.[].ref | sub("refs/tags/edge-enviado-v";"")] | sort_by(split(".") | map(tonumber)) | last // empty' || true)
           gh label create lojas --color 0e8a16 --description "Situação nas lojas" 2>/dev/null || true
           node scripts/store-status.mjs --issue

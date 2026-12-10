@@ -87,3 +87,34 @@ test('Modo Clean: nada sobreposto em 1366×768, 1920×1080 e celular; opções n
     await x.close();
   }
 });
+
+test('Modo Clean: o aviso da palavra de ativação aparece inteiro, sem ficar atrás da busca', async () => {
+  for (const viewport of [{ width: 860, height: 600 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+    const x = await launch({ viewport, voice: true });
+    try {
+      const p = await x.open('src/newtab.html');
+      const data = await x.storage(p, 'nt_data');
+      data.settings.clean = { ...data.settings.clean, on: true };
+      data.settings.wakeWord = true;
+      data.settings.assistantName = 'BIA';
+      await x.seed(p, { nt_data: data });
+      await p.bringToFront();
+      await p.evaluate(() => window.dispatchEvent(new Event('focus')));
+      await p.locator('#wakePill:not([hidden])').waitFor();
+      const r = await p.evaluate(() => {
+        const box = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && { x: b.x, y: b.y, width: b.width, height: b.height }; };
+        const pill = box('#wakePill');
+        // o que está por cima em cada canto da pílula tem de ser a própria pílula
+        const pts = [[pill.x + 6, pill.y + 6], [pill.x + pill.width - 6, pill.y + pill.height - 6], [pill.x + pill.width / 2, pill.y + pill.height / 2]];
+        const top = pts.every(([a, b]) => document.elementFromPoint(a, b)?.closest('#wakePill'));
+        const inView = pill.x >= 0 && pill.y >= 0 && pill.x + pill.width <= innerWidth && pill.y + pill.height <= innerHeight;
+        return { pill, omni: box('.cl-omni'), gear: box('.cl-gear'), fabs: box('.mode-fabs'), top, inView };
+      });
+      assert.ok(r.top, `aviso coberto em ${viewport.width}×${viewport.height}`);
+      assert.ok(r.inView, 'aviso dentro da tela');
+      for (const k of ['omni', 'gear', 'fabs']) assert.ok(!overlap(r.pill, r[k]), `aviso sobre ${k} em ${viewport.width}×${viewport.height}`);
+    } finally {
+      await x.close();
+    }
+  }
+});
