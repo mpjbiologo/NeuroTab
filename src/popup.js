@@ -7,6 +7,9 @@ import { applyLook } from './lib/theme.js';
 import { startIconizer } from './lib/icons.js';
 import { micButton, toLocalInput, fromLocalInput, h } from './lib/ui.js';
 import { initI18n, t as tr } from './lib/i18n.js';
+import { loadNotices, saveNotices, due, act, touch } from './lib/notices.js';
+import { noticeCard } from './lib/notices-ui.js';
+import { tourState } from './lib/tour.js';
 
 const $ = (s) => document.querySelector(s);
 let tab;
@@ -28,6 +31,7 @@ async function init() {
   $('#micSlot').append(micButton($('#note'), { lang: data.settings.voiceLang }));
   setupTabAudio(web);
   startIconizer();
+  showNotices().catch(() => {}); // recado do desenvolvedor no topo, quando há (0.9.8.5)
 
   // Grupos
   const r = await chrome.storage.local.get(ACTIVE_KEY);
@@ -167,4 +171,32 @@ async function setupTabAudio(web) {
       msg.textContent = e.message;
     }
   });
+}
+
+
+// ---------- Recados do desenvolvedor (0.9.8.5): o "!" no ícone abre o recado aqui no topo ----------
+async function showNotices() {
+  const box = $('#noticeBox');
+  let st = await loadNotices();
+  if (!st.firstSeen) { st = touch(st); await saveNotices(st); }
+  const tr0 = await tourState();
+  const list = due(st, data.settings.notices, { version: chrome.runtime.getManifest().version, tourDone: !(tr0?.auto && !tr0?.newtab) });
+  let i = 0;
+  const paint = () => {
+    const n = list[i];
+    box.hidden = !n;
+    if (!n) { box.replaceChildren(); return; }
+    box.replaceChildren(noticeCard(n, {
+      version: chrome.runtime.getManifest().version, index: i, total: list.length,
+      toast: flash,
+      onNav: (d) => { i = Math.max(0, Math.min(list.length - 1, i + d)); paint(); },
+      onAct: async (what) => {
+        await saveNotices(act(await loadNotices(), n.id, what));
+        list.splice(i, 1);
+        i = Math.min(i, list.length - 1);
+        paint();
+      },
+    }));
+  };
+  paint();
 }

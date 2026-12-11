@@ -110,6 +110,26 @@ test('Firefox: Configurações 0.9.8.4 — submenu Fundos, abas, avançado lembr
   await closeOthers();
 });
 
+test('Firefox: recados do desenvolvedor — "!" na nova aba, selo no ícone e recado na janelinha', async () => {
+  await open('src/newtab.html'); // setLocal roda na página da extensão aberta
+  const set = await setLocal({ nt_notices: { firstSeen: Date.now() - 10 * 24 * 3600e3 }, nt_tour: { newtab: 'done', options: 'done' } }); // já passou a carência e o tour
+  assert.equal(set.err, undefined);
+  await driver.navigate().refresh();
+  await driver.wait(until.elementIsVisible(await driver.wait(until.elementLocated(By.id('noticeBtn')), 8000)), 8000);
+  await driver.findElement(By.id('noticeBtn')).click();
+  const dlg = await driver.wait(until.elementLocated(By.css('#noticeDlg[open] .nt-notice')), 5000);
+  assert.match(await dlg.getText(), /Rumo à versão 1\.0/);
+  const stores = await driver.executeScript("return [...document.querySelectorAll('#noticeDlg [data-store]')].map((e) => e.dataset.store + (e.classList.contains('primary') ? '*' : ''))");
+  assert.deepEqual(stores, ['firefox*', 'chrome', 'edge'], 'no Firefox, a loja do Firefox vem primeiro');
+  const badge = await run(async () => browser.action.getBadgeText({}));
+  assert.equal(badge.ok, '!');
+  await open('src/popup.html');
+  await driver.wait(until.elementLocated(By.css('#noticeBox .nt-notice')), 5000);
+  assert.deepEqual(await errors(), []);
+  await setLocal({ nt_notices: { firstSeen: Date.now() } });
+  await closeOthers();
+});
+
 test('Firefox: idiomas pt, en e es na nova aba', async () => {
   await open('src/newtab.html');
   const seen = {};

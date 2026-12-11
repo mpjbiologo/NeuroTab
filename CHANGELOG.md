@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.9.8.5
+**Recados do desenvolvedor: um "!" acima dos botões do canto e no ícone da extensão, com o primeiro recado rumo à 1.0.**
+
+- 📣 **Recados do desenvolvedor:** quando há recado, aparece um **"!"** no topo da coluna de botões do canto (acima de ⚙, 🧩 e 🎙, também no Modo Clean) e no **ícone da extensão**. Clicar abre o recado; no ícone, ele aparece no topo da janelinha
+- 🚀 **Primeiro recado, "Rumo à versão 1.0":** um agradecimento e dois pedidos, com botões para:
+  - **📣 Compartilhar** (compartilhamento do sistema ou texto com o link copiado)
+  - **💬 Mandar feedback** pelo GitHub, num formulário novo e simples, já com a versão e o navegador; ou **✉️ por e-mail**
+  - **⭐ Avaliar** na **Chrome Web Store, Edge Add-ons ou Firefox Add-ons**, com a loja do seu navegador em destaque
+- 🗓️ **Sem incomodar:** "Lembrar na próxima semana" (fechar vale isso), "Não mostrar de novo" e nada nos 3 primeiros dias de quem acabou de instalar nem antes do tour. Novidades somem depois de lidas; avisos importantes aparecem sempre
+- 🌐 **Recados também do site do projeto,** para avisar algo sem lançar versão: a extensão consulta um arquivo de texto público no máximo uma vez por dia, sem enviar nada seu. Só texto puro e links do próprio projeto e das lojas
+- ⚙️ Em **Configurações → Privacidade e sistema → Atualizações**: desligar o "!", desligar a busca no site e ver todos os recados, com "Ver de novo"
+
 ## v0.9.8.4
 **Configurações reorganizadas: menos categorias, Fundos como submenu de Aparência, abas no topo, básico e avançado, busca que leva direto à opção e selo "Novo".**
 

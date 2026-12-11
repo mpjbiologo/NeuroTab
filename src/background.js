@@ -32,6 +32,7 @@ import { backoffActive } from './lib/google-backoff.js';
 import { refreshCivilAlerts, notifyText, SEVERITY, alertsConfig } from './lib/civil-alerts.js';
 import { hasFeature } from './lib/permissions.js';
 import { billNotice } from './lib/finance/notices.js';
+import { NOTICES_KEY, GRACE, loadNotices, saveNotices, due as noticesDue, refreshRemote, touch as noticesTouch } from './lib/notices.js';
 import { sanitizePilot, urgentOnes, usualHour } from './lib/pilot.js';
 import { currentSuggestions, savePilotState } from './lib/pilot-run.js';
 import { today as finToday } from './lib/finance/model.js';
@@ -443,6 +444,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === 'timer') return fireTimer();
   if (alarm.name === 'pomo') return firePomo();
   if (alarm.name === 'update-check') return runUpdateCheck();
+  if (alarm.name === 'notices') return runNotices();
   if (alarm.name === 'daily') return pruneAllTrash();
   if (alarm.name === 'civilalerts') return runCivilAlerts().catch((e) => console.warn('NeuroTab: alertas da Defesa Civil', e));
   if (alarm.name === 'dhalerts') return runDataAlerts().catch((e) => console.warn('NeuroTab: alertas de cotações e clima', e));
@@ -914,13 +916,48 @@ async function runUpdateCheck() {
         toTray('updates', { title: t(`NeuroTab ${u.latest} disponível`), text: t('Uma nova versão foi lançada. Veja as novidades e baixe.'), url: u.url || 'https://github.com/mpjbiologo/NeuroTab/releases/latest' });
         await chrome.storage.local.set({ [UPDATE_KEY]: { ...u, notifiedVersion: u.latest } });
       }
-    } else {
+    } else if (await chrome.action.getBadgeText({}) === 'NEW') {
       await chrome.action.setBadgeText({ text: '' });
+      noticesBadge();
     }
   } catch (e) {
     console.warn('NeuroTab: verificação de atualização falhou', e);
   }
 }
+
+// ---------- Recados do desenvolvedor (0.9.8.5) ----------
+// "!" no ícone da extensão quando há recado; clicar no ícone mostra o recado no topo da janelinha.
+// Prioridade do selo: gravação (REC) e versão nova (NEW) vêm antes; o "●" da área de transferência vem depois.
+async function noticesBadge() {
+  try {
+    const { settings } = await loadData();
+    const tr = (await chrome.storage.local.get('nt_tour')).nt_tour;
+    const n = noticesDue(await loadNotices(), settings.notices, { version: chrome.runtime.getManifest().version, tourDone: !(tr?.auto && !tr?.newtab) }).length;
+    const cur = await chrome.action.getBadgeText({});
+    if (n && (cur === '' || cur === '●' || cur === '!')) {
+      await chrome.action.setBadgeBackgroundColor({ color: '#e0a030' });
+      await chrome.action.setBadgeText({ text: '!' });
+      await chrome.action.setTitle({ title: t('NeuroTab · recado do desenvolvedor') });
+    } else if (!n && cur === '!') {
+      await chrome.action.setBadgeText({ text: '' });
+      await chrome.action.setTitle({ title: 'NeuroTab' });
+      syncClipboard().catch(() => {}); // devolve o ● se a área de transferência está sendo acompanhada
+    }
+  } catch { /* sem ícone de ação */ }
+}
+async function runNotices({ force = false } = {}) {
+  const { settings } = await loadData();
+  const got = await refreshRemote(await loadNotices(), settings.notices, { force });
+  // a busca leva tempo: grava só a parte do site sobre o estado atual (um clique feito nesse meio-tempo não se perde)
+  const st = await loadNotices();
+  st.remote = got.remote;
+  await saveNotices(st);
+  await noticesBadge();
+  return st;
+}
+chrome.storage.onChanged.addListener((c, area) => {
+  if (area === 'local' && (c[NOTICES_KEY] || c.nt_tour || c.nt_data)) noticesBadge();
+});
 
 // ---------- Área de transferência (#51) ----------
 const CLIP_SCRIPT = 'nt-clip';
@@ -930,7 +967,7 @@ const hasClipRead = () => chrome.permissions.contains({ permissions: ['clipboard
 async function clipBadge(on) {
   try {
     const cur = await chrome.action.getBadgeText({});
-    if (cur === 'NEW') return; // o aviso de versão nova tem prioridade
+    if (cur === 'NEW' || cur === '!') return; // versão nova e recado do desenvolvedor têm prioridade
     if (on) {
       await chrome.action.setBadgeBackgroundColor({ color: '#22b8c9' });
       await chrome.action.setBadgeText({ text: '●' });
@@ -1372,6 +1409,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 // ---------- Eventos ----------
 function setupPeriodic() {
   chrome.alarms.create('update-check', { delayInMinutes: 1, periodInMinutes: 12 * 60 });
+  chrome.alarms.create('notices', { delayInMinutes: 2, periodInMinutes: 6 * 60 }); // recados do site (a busca em si respeita 20 h)
   chrome.alarms.create('daily', { delayInMinutes: 2, periodInMinutes: 24 * 60 });
   chrome.alarms.create('calfeeds', { delayInMinutes: 3, periodInMinutes: GOOGLE_REFRESH_MIN }); // agendas por link (30 min) e do Google (10 min)
   chrome.alarms.create('calsync', { delayInMinutes: 5, periodInMinutes: 6 * 60 }); // avisos das próximas 48 h
@@ -1407,8 +1445,13 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     await chrome.storage.local.set({ [WHATSNEW_KEY]: chrome.runtime.getManifest().version });
     await chrome.action.setBadgeText({ text: '' });
   }
+  // recados (0.9.8.5): quem instalou agora espera 3 dias; quem já usava pode ver já
+  const ns = await loadNotices();
+  if (!ns.firstSeen) await saveNotices(noticesTouch(ns, details.reason === 'install' ? Date.now() : Date.now() - GRACE));
+  runNotices().catch(() => {});
 });
 chrome.runtime.onStartup.addListener(async () => {
+  noticesBadge();
   rebuildMenus(); syncAlarms(); syncCalAlarms(); syncClock(); setupPeriodic(); scheduleSync(5000);
   // "apagar quando o computador desligar": o navegador abriu de novo, o histórico (menos os fixados) começa vazio
   await pruneClips({ startup: true }).catch(() => {});
