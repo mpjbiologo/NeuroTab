@@ -99,6 +99,7 @@ Primeiro a base, depois os recursos.
 
 ### [v1.0 — Estável e completa](https://github.com/mpjbiologo/NeuroTab/milestone/6) · 1 a 2 atualizações
 - ✅ Painel de privacidade, permissões e fluxo de dados (#28): *Permissões e sites* e *Apps externos* (0.7.11.1) e *Fluxo de dados* (0.9.7.6), com o que sai, para onde e quando, por recurso.
+- ✅ **0.9.8.5 — Recados do desenvolvedor:** "!" acima dos botões do canto e no ícone da extensão, recados de dentro e do site, com o primeiro "Rumo à 1.0" (compartilhar, feedback por GitHub ou e-mail e avaliar nas três lojas).
 - ✅ **0.9.8.4 — Configurações reorganizadas:** 9 categorias (Fundos como submenu de Aparência), abas no topo, básico e avançado, busca que leva à opção, selo "Novo" e links antigos funcionando.
 - **0.9.9.x — Correções finais:** matriz de testes funcionais para Chrome, Edge e Firefox (#13), com o roteiro manual no Edge; testes ponta a ponta que esperavam sem esperar; revisão geral de textos, acessibilidade, desempenho e documentação; testes nos aparelhos de verdade.
 

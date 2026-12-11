@@ -778,6 +778,16 @@
         <div><b>Versão instalada: <span id="verNow"></span></b><small id="updMsg"></small></div>
         <button class="btn" id="checkNow">Verificar agora</button>
       </div>
+      <h3 class="sub" data-new="0.9.8.5">📣 Recados do desenvolvedor</h3>
+      <div class="opt" data-new="0.9.8.5">
+        <div><b>Mostrar o "!" quando houver recado</b><small>Na nova aba, acima dos botões do canto, e no ícone da extensão. Recados de novidades, pedidos (como avaliar ou mandar feedback) e avisos importantes.</small></div>
+        <label class="sw"><input type="checkbox" data-k="notices.on"><span></span></label>
+      </div>
+      <div class="opt">
+        <div><b>Buscar recados no site do projeto</b><small>Para o desenvolvedor avisar algo sem lançar versão. Consulta um arquivo de texto no site (mpjbiologo.github.io) no máximo uma vez por dia. Nada seu é enviado.</small></div>
+        <label class="sw"><input type="checkbox" data-k="notices.remote"><span></span></label>
+      </div>
+      <div id="noticeList" class="learn-list" aria-live="polite"></div>
       <div class="foot">
         <button class="btn" id="reset">Restaurar padrões</button>
         <span class="hint">As alterações são salvas automaticamente.</span>

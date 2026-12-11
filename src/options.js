@@ -2,6 +2,7 @@
 import { setupAccounts } from './options-accounts.js';
 import { setupMonitors } from './options-monitors.js';
 import { installMonitorView } from './lib/monitor-view.js';
+import { setupNoticesOptions } from './options-notices.js';
 import { setupLearned } from './options-learned.js';
 import { setupParcels } from './options-parcels.js';
 import { setupAnim } from './options-anim.js';
@@ -89,6 +90,7 @@ async function init() {
   setupAnim({ getData: () => data, save: () => saveData(data), toast, refill: fillSettings }); // fundo animado e vídeo (0.9.8.0)
   setupParcels({ getData: () => data, toast }); // encomendas (0.9.8.1)
   setupLearned({ toast }); // o que a IA aprendeu (0.9.8.3, #137)
+  setupNoticesOptions({ getData: () => data, toast }); // recados do desenvolvedor (0.9.8.5)
   monitorsUi = setupMonitors({ getData: () => data, reload: async () => { data = await loadData(); fillSettings(); monitorsUi?.paint(); }, toast }); // vários monitores (0.9.8.1)
   document.addEventListener('nt-refill', () => fillSettings());
   setupBackground();

@@ -178,6 +178,7 @@ export const DEFAULT_SETTINGS = {
   activeLayout: '',
   // Atualizações
   checkUpdates: true,
+  notices: { on: true, remote: true }, // recados do desenvolvedor (0.9.8.5): o "!" e a busca no site
 };
 
 // Aba "Mídia" das configurações: análise de imagens (e, no futuro, vídeos e áudios).
@@ -234,6 +235,7 @@ export function mergeSettings(s = {}) {
     pagesNav: sanitizePagesNav(s.pagesNav),
     ...sanitizePages(s.pages, s.page),
     menu: sanitizeMenu(s.menu),
+    notices: { on: s.notices?.on !== false, remote: s.notices?.remote !== false },
     summaryWin: s.summaryWin === 'front' ? 'front' : 'min',
     menuCloudOk: Array.isArray(s.menuCloudOk) ? s.menuCloudOk.filter((x) => typeof x === 'string').slice(0, 20) : [],
     look: sanitizeLook(s.look),

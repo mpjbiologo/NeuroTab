@@ -141,6 +141,13 @@ export const FLOWS = [
     when: 'De tempos em tempos.', on: () => true,
   },
   {
+    id: 'notices', icon: '📣', label: 'Recados do desenvolvedor', where: 'cloud', perms: [], page: 'atualizacoes',
+    dest: 'Site do projeto (mpjbiologo.github.io, no GitHub Pages)',
+    sends: 'Nada seu: só busca um arquivo de texto público com os recados. O site vê o endereço da sua conexão, como em qualquer visita.',
+    when: 'No máximo uma vez por dia, enquanto "Buscar recados no site do projeto" estiver ligado.',
+    on: (c) => c.settings?.notices?.remote !== false,
+  },
+  {
     id: 'ponteTray', icon: '🕒', label: 'Ponte na bandeja: versão nova e avisos', where: 'cloud', perms: [], page: 'apps',
     dest: 'GitHub (pela própria Ponte)',
     sends: 'Só a consulta da última versão da Ponte e, quando você clica para atualizar, o download do programa conferido pela soma SHA-256. Os avisos da NeuroTab no ícone ficam neste computador.',

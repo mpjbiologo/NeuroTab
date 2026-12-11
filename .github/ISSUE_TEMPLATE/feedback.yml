@@ -1,0 +1,37 @@
+name: 💬 Feedback
+description: Um erro, uma ideia ou algo confuso na NeuroTab. Leva um minuto.
+title: "[Feedback] "
+labels: [feedback]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por ajudar a NeuroTab a chegar à 1.0! Escreva do seu jeito; não precisa ser técnico.
+        Prefere e-mail? prof.marcosbiologo@gmail.com
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: O que você quer contar?
+      options:
+        - Encontrei um erro
+        - Tenho uma ideia
+        - Algo ficou confuso
+        - Só um elogio 🙂
+    validations:
+      required: true
+  - type: textarea
+    id: texto
+    attributes:
+      label: Conte com suas palavras
+      description: Se for um erro, diga o que você fez e o que aconteceu. Uma imagem da tela ajuda (pode colar aqui).
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão da NeuroTab
+      description: Já vem preenchida quando você abre por dentro da extensão.
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador

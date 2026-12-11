@@ -19,6 +19,7 @@ import { openWidgetPicker, renderLayoutPicker, setupLayouts } from './newtab/lay
 import { editGroup, editLink, renderDock, setupExternalDrop, setupPanelBehaviour } from './newtab/rail.js';
 import { hides, toggleHold, setupDockHide } from './newtab/dock-hide.js';
 import { setupCorner } from './newtab/corner.js';
+import { setupNotices } from './newtab/notices.js';
 import { setupPilotBadge } from './newtab/pilot-badge.js';
 import { setupOmni } from './newtab/search.js';
 import { setupUpdates } from './newtab/updates.js';
@@ -138,6 +139,7 @@ async function init() {
   setupDockHide();
   setupCorner();
   setupPilotBadge(); // selo do NeuroPilot no 🧩 (0.9.4)
+  setupNotices(); // "!" dos recados do desenvolvedor (0.9.8.5)
   let rz;
   let lastNarrow = innerWidth < 700;
   window.addEventListener('resize', () => {

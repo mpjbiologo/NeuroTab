@@ -30,3 +30,8 @@ footer a { color: var(--accent-text); text-decoration: none; display: inline-fle
 #msg { color: var(--ok); font-weight: 600; }
 .toast { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); background: var(--surface-solid); border: 1px solid var(--border-strong); padding: 6px 12px; border-radius: var(--radius-sm); }
 .btn:focus-visible, .mic:focus-visible, footer a:focus-visible { outline: none; box-shadow: var(--ring); }
+
+/* recado do desenvolvedor no topo (0.9.8.5) */
+.notice-box { margin: 0 0 8px; padding: 12px 14px; border: 1px solid var(--warn); border-radius: var(--radius-sm); background: var(--tint-1); }
+.notice-box .nt-notice-head h2 { font-size: var(--fs-lg); }
+.notice-box .nt-notice-body { font-size: var(--fs-sm); }
