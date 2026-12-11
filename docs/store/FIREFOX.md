@@ -112,6 +112,6 @@ Para repetir só esse envio: em Actions, abra a execução e use **Re-run failed
 
 A versão da loja é uma instalação nova, com dados próprios. Para levar tudo:
 
-1. Na versão atual: **Configurações → Backup**. Marque **Incluir chaves de API**, defina uma senha e clique em **Baixar backup**.
+1. Na versão atual: **Configurações → Contas, sincronização e backup**. Marque **Incluir chaves de API**, defina uma senha e clique em **Baixar backup**.
 2. Instale pela loja e remova a versão temporária.
-3. Na versão da loja: **Configurações → Backup → Importar** e digite a senha.
+3. Na versão da loja: **Configurações → Contas, sincronização e backup → Importar** e digite a senha.

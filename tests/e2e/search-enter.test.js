@@ -1,7 +1,7 @@
 // Barra de pesquisa universal (#57): a pessoa escolhe o que o Enter faz; padrão é pesquisar na internet.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch } from './helpers.js';
+import { launch, showAdv } from './helpers.js';
 
 const PAGE = { status: 200, contentType: 'text/html', body: '<title>ok</title>ok' };
 
@@ -97,6 +97,7 @@ test('Opções: o Enter da barra pode ser trocado', async () => {
   const x = await launch();
   try {
     const o = await x.open('src/options.html#pesquisa');
+    await showAdv(o);
     assert.equal(await o.inputValue('select[data-k="searchEnter"]'), 'web');
     await o.selectOption('select[data-k="searchEnter"]', 'ask');
     await o.waitForTimeout(300);

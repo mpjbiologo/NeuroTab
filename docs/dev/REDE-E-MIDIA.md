@@ -25,7 +25,7 @@
 - **Permissões:** `downloads` e `cookies` opcionais; origens `https://*.instagram.com/*` etc. (o login fica em `.instagram.com`, fora de `www`).
 
 ## Salvar mídia (#67)
-Adaptado do [Kora](https://github.com/Joaovitor12j/kora) (MIT, Joao V Santos). Créditos em `THIRD-PARTY-NOTICES.md` e em Configurações → Sistema → Sobre e créditos.
+Adaptado do [Kora](https://github.com/Joaovitor12j/kora) (MIT, Joao V Santos). Créditos em `THIRD-PARTY-NOTICES.md` e em Configurações → Privacidade e sistema → Sobre e créditos.
 
 | Arquivo | Papel |
 |---|---|
@@ -34,7 +34,7 @@ Adaptado do [Kora](https://github.com/Joaovitor12j/kora) (MIT, Joao V Santos). C
 | `src/lib/media-extract.js` | função injetada na página (mundo MAIN): YouTube (player + legendas json3), Instagram (og:tags), TikTok (`__UNIVERSAL_DATA_FOR_REHYDRATION__` + legendas VTT), X (DOM), artigos (maior bloco de parágrafos + ld+json) |
 | `src/lib/media-save.js` | fluxo no service worker: ler (aba aberta, aba escondida para links com permissão, ou FixTweet), deduplicar pela URL padronizada, salvar item `type: 'media'` e resumir |
 | `src/newtab/media-panel.js` | detalhes na janela do item (categoria, pontos-chave, Resumir/Reprocessar, .md) |
-| `src/options-media.js` | Configurações → Mídia → Salvar mídia e a página Sobre e créditos |
+| `src/options-media.js` | Configurações → Captura e notas → Salvar mídia e a página Sobre e créditos |
 
 - **Item:** `type: 'media'` com `media = { platform, author, published, caption, content, contentType, duration, points, category, status: 'pendente'|'processado', error, ai }`. O `text` junta legenda e conteúdo para a busca e as perguntas.
 - **IA:** local resume na hora; na internet, só com `settings.mediaSave.cloudOK` ou autorização no botão (`media:summarize` com `allowCloud`). Sem autorização, `error: 'cloud'`.

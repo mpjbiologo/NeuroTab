@@ -50,7 +50,7 @@ Levantamento de **onde e como** a NeuroTab baixa mídia, e o que fica de fora. A
 
 ## Biblioteca de mídias (`src/media.html`)
 
-Imagens da biblioteca (IndexedDB), posts e vídeos salvos (itens 🎬 do cérebro) e o que foi baixado, numa tela só: abas Tudo / Imagens / Posts e vídeos / No computador, busca, categoria, salvar imagens no computador (uma ou várias), baixar vídeo/áudio/fotos, mostrar na pasta e apagar com confirmação. Abre pelo widget Biblioteca de imagens, pela janela de um item Mídia e por Configurações → Mídia.
+Imagens da biblioteca (IndexedDB), posts e vídeos salvos (itens 🎬 do cérebro) e o que foi baixado, numa tela só: abas Tudo / Imagens / Posts e vídeos / No computador, busca, categoria, salvar imagens no computador (uma ou várias), baixar vídeo/áudio/fotos, mostrar na pasta e apagar com confirmação. Abre pelo widget Biblioteca de imagens, pela janela de um item Mídia e por Configurações → Captura e notas.
 
 ## Testes
 

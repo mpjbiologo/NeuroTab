@@ -52,7 +52,7 @@ Opcional (Configurações → IA). Os metadados entram no texto indexado; como o
 
 ## Backup e limites
 
-O backup (Configurações → Backup) leva os itens do cérebro com `src` e `sourceId`. **Não leva os arquivos** (PDFs, vídeos, áudios): só os dados e o texto lido. Para restaurar o arquivo, guarde-o à parte; a fonte continua mostrando o nome dele.
+O backup (Configurações → Contas, sincronização e backup) leva os itens do cérebro com `src` e `sourceId`. **Não leva os arquivos** (PDFs, vídeos, áudios): só os dados e o texto lido. Para restaurar o arquivo, guarde-o à parte; a fonte continua mostrando o nome dele.
 
 ## Testes
 

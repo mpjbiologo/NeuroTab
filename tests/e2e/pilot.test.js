@@ -125,9 +125,12 @@ test('NeuroPilot 0.9.8.3: agenda, encomendas e hábitos; Feito, Amanhã e Recebi
     await until(p, 'nt_brain', (b) => b.find((i) => i.id === 't1')?.done === false);
     // ⏭ Amanhã
     await row('Pagar o IPVA').locator('[data-direct=tomorrow]').click();
-    const b = await until(p, 'nt_brain', (v) => v.find((i) => i.id === 't1')?.remindAt > now + 12 * 3600e3);
-    assert.equal(new Date(b.find((i) => i.id === 't1').remindAt).getHours(), new Date(now - 3600e3).getHours());
-    await w.locator('.pilot-item[data-rule=due]', { hasText: 'Pagar o IPVA' }).waitFor(); // vira prazo de amanhã
+    const b = await until(p, 'nt_brain', (v) => v.find((i) => i.id === 't1')?.remindAt > now);
+    const moved = new Date(b.find((i) => i.id === 't1').remindAt);
+    const tomorrow = new Date(now + D);
+    assert.equal(moved.toDateString(), tomorrow.toDateString(), 'vai para o dia seguinte (do calendário)');
+    assert.equal(moved.getHours(), new Date(now - 3600e3).getHours(), 'na mesma hora do lembrete');
+    await w.locator('.pilot-item[data-rule=overdue]', { hasText: 'Pagar o IPVA' }).waitFor({ state: 'detached' }); // não está mais atrasado
     // 📦 Recebi
     await row('Fone').locator('[data-direct=received]').click();
     await until(p, 'nt_parcels', (v) => v.list[0].status === 'delivered');

@@ -1,7 +1,7 @@
 // Voz processada no computador (#49): Whisper local (microfone falso do Chrome) e reconhecimento local do navegador.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, fakeMicWav } from './helpers.js';
+import { launch, fakeMicWav, showAdv } from './helpers.js';
 
 const CORS = { 'access-control-allow-origin': '*' };
 
@@ -94,6 +94,7 @@ test('Opções: escolha do motor, servidores conhecidos e teste de conexão do W
     let tested = 0;
     await x.ctx.route('http://127.0.0.1:8000/**', (r) => { tested++; r.fulfill({ json: { text: '' }, headers: CORS }); });
     const p = await x.open('src/options.html');
+    await showAdv(p);
     await p.evaluate(() => { location.hash = 'voz'; });
     await p.waitForSelector('#page-voz:not([hidden])');
     assert.equal(await p.inputValue('#voiceEngine'), 'auto');
@@ -129,6 +130,7 @@ test('Opções: navegador sem pt-BR no computador baixa pt-PT; falha explica o m
       SR.install = async ({ langs: [l] }) => { if (window.__refuse) return false; window.__ok.add(l); return true; };
     });
     const p = await x.open('src/options.html');
+    await showAdv(p);
     await x.settings(p, { voiceLang: 'pt-BR' });
     await p.evaluate(() => { location.hash = 'voz'; });
     await p.waitForSelector('#page-voz:not([hidden])');

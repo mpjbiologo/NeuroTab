@@ -87,6 +87,29 @@ test('Firefox: todas as páginas das Configurações abrem sem erro', async () =
   assert.deepEqual(bad, {});
 });
 
+test('Firefox: Configurações 0.9.8.4 — submenu Fundos, abas, avançado lembrado e busca que leva à opção', async () => {
+  await setLocal({ nt_options_ui: { adv: false, seen: {} } });
+  await open('src/options.html#fundo-animado');
+  const st = await driver.executeScript(`return {
+    cats: document.querySelectorAll('.side-cat').length,
+    sub: document.querySelector('.side-subgroup.open .side-subcat')?.textContent || '',
+    tabs: [...document.querySelectorAll('#pageTabs .page-tab')].map((e) => e.dataset.page),
+    advHidden: getComputedStyle(document.querySelector('#page-fundo-animado > .opt.adv')).display === 'none',
+  }`);
+  assert.equal(st.cats, 10);
+  assert.match(st.sub, /Fundos/);
+  assert.deepEqual(st.tabs, ['fundo', 'slides', 'fundo-animado', 'fundo-formula', 'fundo-som', 'fundo-video']);
+  assert.equal(st.advHidden, true);
+  await driver.findElement(By.id('advToggle')).click();
+  await driver.wait(async () => (await run(async () => (await browser.storage.local.get('nt_options_ui')).nt_options_ui?.adv)).ok === true, 5000);
+  await driver.executeScript("document.querySelector('#setSearch').value = 'pausar na bateria'; document.querySelector('#setSearch').dispatchEvent(new Event('input'));");
+  await driver.findElement(By.id('setSearch')).sendKeys(Key.ENTER);
+  await driver.wait(until.elementLocated(By.css('#page-fundo-animado > .opt.hit')), 5000);
+  assert.deepEqual(await errors(), []);
+  await setLocal({ nt_options_ui: { adv: false, seen: {} } });
+  await closeOthers();
+});
+
 test('Firefox: idiomas pt, en e es na nova aba', async () => {
   await open('src/newtab.html');
   const seen = {};

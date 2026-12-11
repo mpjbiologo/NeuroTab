@@ -626,3 +626,42 @@ dialog.gi-dlg input[type=search] { padding: 8px 10px; border-radius: 8px; border
 /* o que a NeuroTab aprendeu (0.9.8.3) */
 .learn-list { display: grid; gap: 4px; margin: 6px 0 12px; }
 .learn-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 4px 8px; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); }
+
+/* 0.9.8.4: submenus, abas, básico e avançado, selo "Novo", destaque da busca */
+.side-subgroup { list-style: none; }
+.side-subcat {
+  appearance: none; border: 0; background: none; font: inherit; text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; border-radius: var(--radius-sm);
+  color: var(--text-2); font-size: var(--fs-sm); font-weight: 500;
+}
+.side-subcat:hover { color: var(--text); background: var(--tint-1); }
+.side-subcat:focus-visible { outline: none; box-shadow: var(--ring); }
+.side-subcat .lbl { flex: 1; }
+.side-subcat .chev { transition: transform var(--dur-1) var(--ease-out); opacity: .7; }
+.side-subgroup.open > .side-subcat .chev { transform: rotate(90deg); }
+.side-subgroup.active > .side-subcat { color: var(--text); }
+.side-sub2 { margin-left: 14px; }
+.side-subgroup.open > .side-sub2 { display: grid; }
+.side-subgroup[hidden] { display: none; }
+.side-cat.has-new .lbl::after, .side-subcat.has-new .lbl::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
+.new-dot, .new-badge {
+  display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: var(--radius-pill);
+  background: var(--accent-soft); color: var(--accent-text); font-size: var(--fs-xs); font-weight: 600; vertical-align: middle;
+}
+.pane.seen-new .new-badge { display: none; }
+.page-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin: -4px 0 12px; }
+.page-tabs[hidden] { display: none; }
+.page-tab {
+  appearance: none; font: inherit; cursor: pointer; padding: 6px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--line); background: var(--surface-solid); color: var(--text-2); font-size: var(--fs-sm);
+}
+.page-tab:hover { color: var(--text); background: var(--tint-1); }
+.page-tab:focus-visible { outline: none; box-shadow: var(--ring); }
+.page-tab[aria-selected="true"] { color: var(--accent-text); background: var(--accent-soft); border-color: transparent; font-weight: 600; }
+.page-tab.to-sub { border-style: dashed; }
+.adv-toggle { margin-left: auto; }
+body:not(.show-adv) .pane > .opt.adv { display: none; }
+.pane > .opt.adv > div > b::before { content: "⚙ "; opacity: .55; font-weight: 400; }
+@keyframes opt-hit { 0%, 60% { background: var(--accent-soft); } 100% { background: transparent; } }
+.pane > .hit { animation: opt-hit 2.6s var(--ease-out); border-radius: var(--radius-sm); }
+@media (prefers-reduced-motion: reduce) { .pane > .hit { animation: none; background: var(--accent-soft); } }

@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.9.8.4
+**Configurações reorganizadas: menos categorias, Fundos como submenu de Aparência, abas no topo, básico e avançado, busca que leva direto à opção e selo "Novo".**
+
+- 🗂️ **De 13 para 9 categorias** (mais o ❤ Apoie):
+  - 🎨 **Aparência**, com o submenu **🖼️ Fundos** (imagem, slides, animado, fórmula, som e vídeo)
+  - 🏠 **Nova aba**: pesquisa, atalhos, páginas, relógio e timer
+  - 🧩 **Widgets** (nova): NeuroPilot, Modo Estudante, Finanças, Encomendas e fontes de dados
+  - 🤖 **IA**, 🎙️ **Voz** e 📱 **Celular**, como antes
+  - 📥 **Captura e notas**: junta Captura, Mídia e Notas
+  - ☁️ **Contas, sincronização e backup**: junta as duas
+  - ⚙️ **Privacidade e sistema**: junta as duas
+- 📑 **Abas no topo** de cada seção, para trocar de página sem voltar à lateral (também pelas setas do teclado). Na Aparência, uma aba leva ao submenu Fundos
+- ⚙ **Básico e avançado:** cada página mostra primeiro o essencial; as opções finas aparecem em **"Mostrar avançado"**, e a escolha fica lembrada
+- 🔎 **A busca leva direto à opção:** Enter abre a página, rola até a opção e a destaca; se ela for avançada, as avançadas aparecem sozinhas
+- 🆕 **Selo "Novo"** nas opções das duas últimas versões que trouxeram opções. Ele some da lateral depois que você visita a página
+- 🔗 **Links antigos continuam funcionando:** endereços de antes (como `#midia`, `#backup`, `#notas`) e as categorias de antes levam ao lugar novo; nenhuma configuração mudou de valor
+- 🧭 O tour das Configurações e os textos que citam caminhos ("Configurações → …") foram atualizados
+
 ## v0.9.8.3
 **A NeuroTab aprende com as suas correções, o NeuroPilot fica mais esperto e o botão direito ganha "🧠 Resumir página com o cérebro".**
 

@@ -163,5 +163,5 @@ export function setupClean() {
   ctx.on('data', () => applyClean());
   bus.on('widgets.rendered', () => { if (conf().on) applyClean(); });
   $('#clQuick').addEventListener('click', () => { const o = $('#omni'); o.focus(); o.select(); });
-  registerHotkey('clean', () => toggleClean()); // padrão Alt+Z (muda em Sistema → Teclado)
+  registerHotkey('clean', () => toggleClean()); // padrão Alt+Z (muda em Privacidade e sistema → Teclado)
 }

@@ -183,7 +183,7 @@ export async function downloadMedia(id, { tabId = null, via = null, what = 'vide
       }
     }
     if (!done) {
-      if (cfg.engine === 'browser') throw new DlError('failed', browserWhy + ' Para estes vídeos, use a NeuroTab Ponte (Configurações → Mídia → Baixar vídeos).');
+      if (cfg.engine === 'browser') throw new DlError('failed', browserWhy + ' Para estes vídeos, use a NeuroTab Ponte (Configurações → Captura e notas → Baixar vídeos).');
       if (!(await ponteAllowed())) {
         await setState(id, null);
         return { need: 'ponte', error: browserWhy, code: 'permission' };

@@ -61,7 +61,7 @@ export async function saveMedia({ tab = null, url = '' } = {}) {
     try {
       if (plat === 'x' && (await can('https://api.fxtwitter.com/*'))) meta = await fxTwitter(url);
       else if (await can(new URL(url).origin + '/*')) meta = await extractFromLink(url);
-      else pendingWhy = 'Para ler a partir do link, permita em Configurações → Mídia → Salvar mídia. Ou abra o link e use o botão direito na própria página.';
+      else pendingWhy = 'Para ler a partir do link, permita em Configurações → Captura e notas → Salvar mídia. Ou abra o link e use o botão direito na própria página.';
     } catch (e) {
       pendingWhy = e.message || String(e);
     }
