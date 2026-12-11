@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { launch, png } from './helpers.js';
+import { launch, png, showAdv } from './helpers.js';
 
 const until = async (fn, ms = 8000) => { const t = Date.now(); for (;;) { const v = await fn(); if (v || Date.now() - t > ms) return v; await new Promise((r) => setTimeout(r, 150)); } };
 const shown = (p) => p.evaluate(() => document.body.classList.contains('dock-show'));
@@ -11,6 +11,7 @@ test('barra que se esconde: borda, alça, teclado, 📌 e configurações', asyn
   const x = await launch();
   try {
     const o = await x.open('src/options.html#layout');
+    await showAdv(o);
     assert.equal(await o.isHidden('#dockDelayOpt'), true, 'tempo só aparece quando esconde');
     await o.selectOption('#dockMode', 'auto');
     await o.waitForTimeout(300);
@@ -102,6 +103,7 @@ test('estilo dos atalhos: presets, prévia, ícone e formato próprios, reserva'
     assert.equal(await tile(0).locator('.tic-letter').textContent(), 'G', 'favicon quebrado vira a inicial');
 
     const o = await x.open('src/options.html#estilo-atalhos');
+    await showAdv(o);
     assert.equal(await o.getAttribute('.tile-preset[data-id="classico"]', 'aria-checked'), 'true');
     assert.ok(await o.locator('#tilePreview .tile').count() >= 3, 'prévia com atalhos');
     await o.click('.tile-preset[data-id="bolha"]');
@@ -180,6 +182,7 @@ test('editor visual: prévia sem aplicar, aplicar, temas salvos, arquivo, avisos
   try {
     const p = await x.open('src/newtab.html');
     const o = await x.open('src/options.html#editor');
+    await showAdv(o);
     assert.equal(await o.isVisible('#page-editor'), true);
     assert.equal(await o.isDisabled('#edApply'), true, 'nada para aplicar ainda');
     // paleta muda só a prévia

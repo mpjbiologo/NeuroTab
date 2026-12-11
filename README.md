@@ -64,7 +64,7 @@ A IA é **opcional**. Ela organiza as notas (título, resumo, tags e lembrete) e
 - **Ollama**, que roda no seu computador, offline e sem chave. Inicie com `OLLAMA_ORIGINS="chrome-extension://*" ollama serve`
 - Qualquer API compatível com OpenAI: LM Studio, Groq, Mistral, DeepSeek…
 
-Para configurar, abra **⚙ Configurações → IA e voz**, escolha o provedor, cole a chave e clique em **Salvar e testar**.
+Para configurar, abra **⚙ Configurações → Inteligência artificial**, escolha o provedor, cole a chave e clique em **Salvar e testar**.
 
 ## 📥 Instalação
 
@@ -89,7 +89,7 @@ No Speed Dial antigo, vá em **Settings → Import/Export** e exporte o `.spd`. 
 ### Notas do Google Keep
 O Google só libera a API do Keep para contas empresariais (Workspace). Para contas pessoais:
 1. Em [takeout.google.com](https://takeout.google.com/), exporte só o **Keep**.
-2. Na NeuroTab, abra **Configurações → Notas e integrações** e escolha a pasta `Takeout/Keep`.
+2. Na NeuroTab, abra **Configurações → Captura e notas → Google Keep** e escolha a pasta `Takeout/Keep`.
 
 ## 🗺 Roteiro
 
@@ -115,7 +115,7 @@ O caminho detalhado até a 1.0 está em [docs/ROADMAP.md](docs/ROADMAP.md). Idei
 
 Tudo fica **no seu navegador**. A NeuroTab não tem servidor, não pede conta e não coleta dados. A chave da IA fica só no navegador e **só entra no backup se você pedir** (com senha opcional). Detalhes na [política de privacidade](https://mpjbiologo.github.io/NeuroTab/privacy.html).
 
-A NeuroTab pede o mínimo na instalação (armazenamento, menus, lembretes e clima). Cotações, endereços do Trânsito, fotos do Bing/NASA, provedores de IA, feeds e imagens de sites são **pedidos só quando você usa o recurso**, e podem ser removidos em **Configurações → Geral → Permissões**. A lista completa, com o motivo de cada uma, está em [docs/dev/PERMISSOES.md](docs/dev/PERMISSOES.md). Sobre as chaves de API, veja [docs/dev/SEGURANCA.md](docs/dev/SEGURANCA.md).
+A NeuroTab pede o mínimo na instalação (armazenamento, menus, lembretes e clima). Cotações, endereços do Trânsito, fotos do Bing/NASA, provedores de IA, feeds e imagens de sites são **pedidos só quando você usa o recurso**, e podem ser removidos em **Configurações → Privacidade e sistema → Permissões**. A lista completa, com o motivo de cada uma, está em [docs/dev/PERMISSOES.md](docs/dev/PERMISSOES.md). Sobre as chaves de API, veja [docs/dev/SEGURANCA.md](docs/dev/SEGURANCA.md).
 
 ## ❤ Apoie o projeto
 

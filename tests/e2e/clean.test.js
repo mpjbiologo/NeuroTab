@@ -74,6 +74,7 @@ test('Modo Clean: nada sobreposto em 1366×768, 1920×1080 e celular; opções n
     assert.equal(await p.locator('#clClock .cl-ampm').count(), 1);
     const o = await x.open('src/options.html#clean');
     assert.equal(await o.isChecked('#cleanOn'), true);
+    await o.click('#advToggle'); // fonte e grupo ficam em "Mostrar avançado" (0.9.8.4)
     assert.ok(await o.locator('#cleanGroup option').count() >= 2);
     await o.selectOption('#cleanFont', 'georgia');
     await o.waitForTimeout(400);

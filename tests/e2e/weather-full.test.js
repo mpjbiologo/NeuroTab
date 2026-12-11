@@ -2,7 +2,7 @@
 // e a dock de atalhos do Modo Clean.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch } from './helpers.js';
+import { launch, showAdv } from './helpers.js';
 
 const ITAUNA = { id: 'p1', name: 'Itaúna', region: 'Minas Gerais, BR', lat: -20.07, lon: -44.57, tz: 'America/Sao_Paulo' };
 const grantAll = (x) => x.ctx.addInitScript(() => { if (globalThis.chrome?.permissions) { chrome.permissions.request = async () => true; chrome.permissions.contains = async () => true; } });
@@ -155,6 +155,7 @@ test('texto sobre o papel de parede e dock do Modo Clean', async () => {
 
     // Configurações: prévia e ordem dos grupos
     const o = await x.open('src/options.html#clean');
+    await showAdv(o);
     await o.locator('#dockPreview .dk-bar').waitFor();
     await o.locator('#dockFlat').selectOption('');
     await o.locator('.dk-grow[data-group="g2"] button[aria-label="Subir"]').click();

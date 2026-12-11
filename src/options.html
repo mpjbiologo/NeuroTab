@@ -39,7 +39,9 @@
         <button class="btn menu-btn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false" aria-label="Abrir o menu">☰</button>
         <p class="crumb" id="crumb" aria-live="polite"></p>
         <p class="mon-banner" id="monBanner" hidden></p>
+        <button type="button" class="btn sm adv-toggle" id="advToggle" aria-pressed="false" hidden>Mostrar avançado</button>
       </div>
+      <div class="page-tabs" id="pageTabs" role="tablist" aria-label="Páginas desta seção" hidden></div>
   <main>
     <!-- GERAL -->
     <section id="tab-geral" class="card">
@@ -52,7 +54,7 @@
       </div>
       <div class="theme-pick" id="themePick" role="radiogroup" aria-label="Tema"></div>
       <h2 data-page="clean">Modo Clean</h2>
-      <p class="hint">Uma tela limpa: data, relógio grande, a barra do dia, a pesquisa e os atalhos. Widgets e barras ficam escondidos (nada se perde: desligue para voltar como estava). Atalho na nova aba: <kbd>Alt+Z</kbd> (muda em Sistema → Teclado).</p>
+      <p class="hint">Uma tela limpa: data, relógio grande, a barra do dia, a pesquisa e os atalhos. Widgets e barras ficam escondidos (nada se perde: desligue para voltar como estava). Atalho na nova aba: <kbd>Alt+Z</kbd> (muda em Privacidade e sistema → Teclado).</p>
       <div class="opt">
         <div><b>Usar o Modo Clean</b></div>
         <label class="sw"><input type="checkbox" data-k="clean.on" id="cleanOn"><span></span></label>
@@ -550,14 +552,14 @@
           <label class="chk"><input type="checkbox" data-k="pilot.rules.weather"> ☔ Chuva na hora de um compromisso</label>
         </div>
       </div>
-      <div class="opt">
+      <div class="opt" data-new="0.9.8.3">
         <div><b>Compromissos da agenda</b><small>Aparece com esta antecedência e fica urgente perto da hora. A chuva usa a previsão da sua cidade principal, só para compromissos com local.</small></div>
         <div class="row-inline">
           <label class="small">Avisar <select data-k="pilot.agendaLead" data-num><option value="30">30 min antes</option><option value="60">1 hora antes</option><option value="120">2 horas antes</option><option value="240">4 horas antes</option></select></label>
           <label class="small">Urgente <select data-k="pilot.agendaUrgent" data-num><option value="15">15 min antes</option><option value="30">30 min antes</option><option value="60">1 hora antes</option></select></label>
         </div>
       </div>
-      <div class="opt">
+      <div class="opt" data-new="0.9.8.3">
         <div><b>Hábitos</b><small>Avisa quando um hábito com sequência ainda não foi marcado no dia.</small></div>
         <div class="row-inline">
           <label class="small">A partir das <select data-k="pilot.habitHour" data-num><option value="17">17h</option><option value="18">18h</option><option value="19">19h</option><option value="20">20h</option><option value="21">21h</option><option value="22">22h</option><option value="23">23h</option></select></label>
@@ -580,12 +582,12 @@
         <div><b>Notificação do sistema para o urgente</b><small>No máximo uma por dia, só com o que venceu ou passou do limite. Os lembretes continuam avisando na hora, como sempre.</small></div>
         <label class="sw"><input type="checkbox" data-k="pilot.notify"><span></span></label>
       </div>
-      <div class="opt">
+      <div class="opt" data-new="0.9.8.3">
         <div><b>Mandar o urgente também para o celular</b><small>Pelo app NeuroTab Connect, com a página do celular ligada (Configurações → Celular). Vai só o título de cada sugestão.</small></div>
         <label class="sw"><input type="checkbox" data-k="pilot.phone"><span></span></label>
       </div>
       <h3 class="sub">🧠 O que o NeuroPilot aprendeu</h3>
-      <div class="opt">
+      <div class="opt" data-new="0.9.8.3">
         <div><b>Aprender com o que eu faço com as sugestões</b><small>Regras que você quase sempre dispensa ficam menos urgentes, e o aviso do dia vai na hora em que você costuma resolver. Usa só o histórico (regra, ação e quando).</small></div>
         <label class="sw"><input type="checkbox" data-k="pilot.learn"><span></span></label>
       </div>
@@ -640,7 +642,7 @@
         <div><b>Avisar de e-mails de fatura</b><small>Usa só o assunto dos e-mails do widget E-mail ("fatura", "vencimento", "boleto"). Não lê o conteúdo.</small></div>
         <label class="sw"><input type="checkbox" data-k="finance.mailHint"><span></span></label>
       </div>
-      <h2 data-page="encomendas">Encomendas</h2>
+      <h2 data-page="encomendas" data-new="0.9.8.1">Encomendas</h2>
       <p class="hint">O widget <b>📦 Encomendas</b> guarda e organiza os seus códigos de rastreio. Sem chave, ele já funciona: você cola os códigos e o botão "Abrir rastreio" mostra todos de uma vez no site do 17TRACK. Com a <b>sua</b> chave de um serviço de rastreio, a NeuroTab consulta sozinha e avisa quando algo muda. Só os códigos são enviados ao serviço; os apelidos ficam aqui. A lista fica só neste computador.</p>
       <div class="opt">
         <div><b>Atualização automática</b><small>Consulta só as encomendas a caminho. O navegador pede o acesso ao serviço na primeira vez.</small></div>
@@ -690,7 +692,7 @@
         <label class="sw"><input type="checkbox" data-k="parcels.notify.browser"><span></span></label>
       </div>
       <div class="opt">
-        <div><b>Janelinha da Ponte</b><small>Também precisa de "Encomendas" ligado em Sistema → Apps externos → avisos no ícone da Ponte.</small></div>
+        <div><b>Janelinha da Ponte</b><small>Também precisa de "Encomendas" ligado em Privacidade e sistema → Apps externos → avisos no ícone da Ponte.</small></div>
         <label class="sw"><input type="checkbox" data-k="parcels.notify.tray"><span></span></label>
       </div>
       <div class="opt">
@@ -976,7 +978,7 @@
         <div><b>Intensidade</b><small>Brilho e quantidade do desenho. O "Escurecer imagem" acima também vale.</small></div>
         <input type="range" min="20" max="100" step="1" data-k="anim.intensity" data-num>
       </div>
-      <div class="opt">
+      <div class="opt" data-new="0.9.8.1">
         <div><b>Qualidade</b><small id="animQualityHelp">A resolução do desenho. Nenhuma opção passa da resolução do seu monitor. Se uma opção alta pesar, os quadros por segundo caem primeiro e um aviso sugere uma menor.</small></div>
         <select data-k="anim.quality" id="animQuality">
           <option value="auto">Automática (começa alta e baixa sozinha se travar)</option>
@@ -1072,7 +1074,7 @@
         </select>
       </div>
 
-      <h2 data-page="monitores">Vários monitores</h2>
+      <h2 data-page="monitores" data-new="0.9.8.1">Vários monitores</h2>
       <p class="hint">Cada monitor pode ter a sua nova aba: fundo, qualidade do fundo animado, widgets e posições, tamanho, dock e grupo de atalhos inicial. O que você não marcar vem do padrão. A NeuroTab reconhece o monitor pelo tamanho, pela escala e pela posição; ao arrastar a janela para outro monitor, a nova aba troca sozinha. <b>Estas Configurações também seguem o monitor em que estão abertas</b>: o aviso no topo mostra quando você está mudando os itens próprios de um monitor.</p>
       <div class="opt">
         <div><b>Configurações por monitor</b><small>Desligado, todos os monitores usam as mesmas configurações.</small></div>
@@ -1150,7 +1152,7 @@
         </div>
         <progress id="semProg" max="1" value="0" hidden></progress>
       </div>
-      <h2 data-page="ia-aprendeu">O que a NeuroTab aprendeu</h2>
+      <h2 data-page="ia-aprendeu" data-new="0.9.8.3">O que a NeuroTab aprendeu</h2>
       <p class="hint">Quando você corrige o que a IA sugeriu (o título, as tags ou o tipo de uma nota; a ação de um comando de voz com "Não era isso"), a correção fica guardada <b>neste computador</b> e vira exemplo nas próximas vezes. Nenhum modelo é treinado. Você pode ver, apagar ou desligar tudo aqui.</p>
       <div class="opt">
         <div><b>Aprender ao organizar o cérebro</b><small>Usa as suas correções e as tags que você já usa.</small></div>
@@ -1516,7 +1518,7 @@
         <div><b>Menu "NeuroTab" no botão direito</b></div>
         <label class="sw"><input type="checkbox" data-k="showContextMenu"><span></span></label>
       </div>
-      <div class="opt">
+      <div class="opt" data-new="0.9.8.3">
         <div><b>🧠 Resumir página com o cérebro: a janela abre</b><small>Minimizada, ela pisca na barra de tarefas quando o resumo fica pronto (o ícone é o do navegador). Com a Ponte e os avisos na bandeja ligados, aparece também um aviso perto do relógio.</small></div>
         <select data-k="summaryWin"><option value="min">Minimizada (você segue lendo)</option><option value="front">Na frente</option></select>
       </div>

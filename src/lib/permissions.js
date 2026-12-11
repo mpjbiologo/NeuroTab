@@ -87,14 +87,14 @@ export const FEATURES = {
     why: 'Para salvar no cérebro com resumo um post do Instagram, TikTok, X ou um vídeo do YouTube a partir do link (botão direito no link ou Captura rápida), a NeuroTab abre o link numa aba escondida e lê a legenda, a transcrição e o autor. Para posts do X, busca o texto completo no FixTweet (api.fxtwitter.com). Nada é enviado a esses sites além do próprio pedido da página.',
     origins: ['https://www.instagram.com/*', 'https://www.tiktok.com/*', 'https://www.youtube.com/*', 'https://x.com/*', 'https://api.fxtwitter.com/*'],
     data: ['websiteContent'],
-    managed: true, // pedido em Configurações → Mídia
+    managed: true, // pedido em Configurações → Captura e notas
   },
   mediaDownload: {
     label: 'Baixar vídeos da Mídia',
     why: 'Baixa para a pasta Downloads o vídeo dos posts salvos (Instagram, TikTok e X) e, se você deixar, usa o seu login nesses sites para a NeuroTab Ponte conseguir baixar. Os cookies vão só para a Ponte, no seu computador.',
     origins: [],
     permissions: ['downloads', 'cookies'],
-    managed: true, // pedido na janela do item e em Configurações → Mídia
+    managed: true, // pedido na janela do item e em Configurações → Captura e notas
   },
   systemInfo: {
     label: 'Widget Sistema pelo navegador (processador e memória)',

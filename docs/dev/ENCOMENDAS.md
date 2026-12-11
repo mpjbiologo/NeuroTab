@@ -12,7 +12,7 @@ Widget 📦 Encomendas: vários rastreios de uma vez, com apelido, etapas, hist�
 | `src/lib/parcels/run.js` | A rodada de consulta (`syncParcels`) com a busca de rede injetada; `testKey` |
 | `src/lib/parcels/service.js` | Lado do service worker: fila única para toda mudança, avisos (navegador, Ponte, celular) |
 | `src/widgets/parcels.js` | O widget; só lê `nt_parcels` e manda mensagens `parcels:*` |
-| `src/options-parcels.js` | Configurações → Nova aba → Encomendas |
+| `src/options-parcels.js` | Configurações → Widgets → Encomendas |
 
 ## Reconhecimento
 

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
-import { launch, extWith } from './helpers.js';
+import { launch, extWith, showAdv } from './helpers.js';
 
 const MEDIA = ['https://www.instagram.com/*', 'https://www.tiktok.com/*', 'https://www.youtube.com/*', 'https://x.com/*', 'https://api.fxtwitter.com/*'];
 
@@ -149,9 +149,10 @@ test('Salvar mídia: IA na internet espera autorização; sem permissão do site
     assert.equal(r.pending, true);
     const it = (await x.storage(p, 'nt_brain')).find((i) => i.type === 'media');
     assert.equal(it.url, 'https://www.tiktok.com/@u/video/123');
-    assert.match(it.media.error, /Configurações → Mídia/);
+    assert.match(it.media.error, /Configurações → Captura e notas → Salvar mídia/);
     // configurações: página Salvar mídia com categorias e créditos ao Kora
     const o = await x.open('src/options.html#salvar-midia');
+    await showAdv(o);
     assert.match(await o.inputValue('#mediaCats'), /^programação: /);
     await o.fill('#mediaCats', 'viagem: lugares e roteiros\noutros: resto');
     await o.click('#mediaCatsSave');

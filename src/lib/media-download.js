@@ -146,12 +146,12 @@ export function netscapeCookies(cookies) {
 /** Mensagem para cada código de erro da Ponte. */
 export const DL_ERRORS = {
   youtube: 'O YouTube não permite baixar vídeos por extensões. Assista no próprio YouTube.',
-  site: 'Este site não está na lista de sites compatíveis (veja Configurações → Mídia).',
+  site: 'Este site não está na lista de sites compatíveis (veja Configurações → Captura e notas).',
   drm: 'Este serviço protege o conteúdo (DRM). A NeuroTab não baixa conteúdo protegido.',
   photos: 'Não achei fotos neste post. Abra o post no navegador (com o seu login) e tente de novo.',
-  noffmpeg: 'Para converter o áudio em MP3 ou M4A, instale o ffmpeg na Ponte (Configurações → Mídia), ou escolha "original".',
-  notools: 'Falta o yt-dlp na NeuroTab Ponte. Instale em Configurações → Mídia → Baixar vídeos.',
-  login: 'O site pediu login. Entre na sua conta nele, deixe ligado "Usar o meu login" em Configurações → Mídia e tente de novo.',
+  noffmpeg: 'Para converter o áudio em MP3 ou M4A, instale o ffmpeg na Ponte (Configurações → Captura e notas), ou escolha "original".',
+  notools: 'Falta o yt-dlp na NeuroTab Ponte. Instale em Configurações → Captura e notas → Baixar vídeos.',
+  login: 'O site pediu login. Entre na sua conta nele, deixe ligado "Usar o meu login" em Configurações → Captura e notas e tente de novo.',
   canceled: 'Download cancelado.',
   missing: 'A NeuroTab Ponte não está instalada neste computador.',
   old: 'A NeuroTab Ponte deste computador é antiga. Baixe a versão nova para baixar vídeos.',

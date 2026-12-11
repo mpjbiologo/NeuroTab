@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './helpers.js';
+import { launch, showAdv } from './helpers.js';
 
 const HTML = `<!DOCTYPE NETSCAPE-Bookmark-file-1><DL><p>
 <DT><H3 PERSONAL_TOOLBAR_FOLDER="true">Barra de favoritos</H3><DL><p>
@@ -66,6 +66,7 @@ test('levar à dock, menu das Configurações e restaurar ao original', async ()
   const x = await launch();
   try {
     const o = await x.open('src/options.html#layout');
+    await showAdv(o);
     const d = await x.storage(o, 'nt_data');
     d.settings.widgetBg = { custom: true, bg: 'solid', opacity: 45, border: false, colorOn: true, color: '#aa3355' };
     d.settings.theme = 'claro';
@@ -79,7 +80,7 @@ test('levar à dock, menu das Configurações e restaurar ao original', async ()
     assert.match(await o.locator('.toast, #toast').last().textContent(), /dock/i);
     // categoria do menu abre direto a primeira opção
     await o.click('.side-cat:has-text("Sistema")');
-    await o.waitForFunction(() => location.hash === '#teclado');
+    await o.waitForFunction(() => location.hash === '#fluxo'); // Privacidade e sistema (0.9.8.4)
     // restaurar as configurações (com desfazer)
     await o.click('a.side-link[data-page="restaurar"]');
     await o.locator('#resetSettings').click();

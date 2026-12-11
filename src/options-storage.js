@@ -123,7 +123,7 @@ async function paintDownloads() {
   const folder = s.mediaDl?.folder || 'NeuroTab';
   const list = downloadedItems(await loadItems());
   const hasDl = chrome.downloads && (await chrome.permissions.contains({ permissions: ['downloads'] }).catch(() => false));
-  $('#dlFolder').replaceChildren(`${t('Pasta')}: Downloads/${folder} ${t('(muda em Mídia → Salvar mídia)')} `,
+  $('#dlFolder').replaceChildren(`${t('Pasta')}: Downloads/${folder} ${t('(muda em Captura e notas → Salvar mídia)')} `,
     hasDl ? h('button', { class: 'btn sm', onclick: () => chrome.downloads.showDefaultFolder() }, '📂 ', t('Abrir a pasta Downloads')) : '');
   const box = $('#storDl');
   if (!list.length) { box.replaceChildren(h('p', { class: 'small muted' }, t('A NeuroTab ainda não baixou nenhum vídeo.'))); return; }

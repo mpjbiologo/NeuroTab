@@ -209,3 +209,10 @@ export function extWith(changeManifest) {
 export function buildPonte(out) {
   execFileSync('go', ['build', '-o', out, '.'], { cwd: join(EXT, 'ponte'), stdio: 'pipe', env: { ...process.env, GOTOOLCHAIN: 'local' } });
 }
+
+/** Configurações com as opções avançadas à mostra (0.9.8.4), para testes que mexem nelas. */
+export async function showAdv(o) {
+  await o.evaluate(() => chrome.storage.local.set({ nt_options_ui: { adv: true, seen: {} } }));
+  await o.reload();
+  await o.waitForFunction(() => document.body.classList.contains('show-adv'));
+}

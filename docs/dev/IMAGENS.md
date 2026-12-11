@@ -15,7 +15,7 @@ Como a NeuroTab lê as imagens da biblioteca (#17) e a janela **Analisar imagem*
 
 ## Regras
 
-- **Guardar ou não (Configurações → Mídia, `settings.media.save`).** "Analisar imagem" pelo botão direito salva a imagem como temporária (`temp: true`) quando a opção não é "Guardar sempre". Temporária não aparece na biblioteca, não é lida pela nova aba e não vira item do cérebro. `keepCapture` guarda; `discardTemp` apaga ao fechar a janela; `purgeTemp` limpa as esquecidas (mais de 6 h) quando a nova aba abre.
+- **Guardar ou não (Configurações → Captura e notas, `settings.media.save`).** "Analisar imagem" pelo botão direito salva a imagem como temporária (`temp: true`) quando a opção não é "Guardar sempre". Temporária não aparece na biblioteca, não é lida pela nova aba e não vira item do cérebro. `keepCapture` guarda; `discardTemp` apaga ao fechar a janela; `purgeTemp` limpa as esquecidas (mais de 6 h) quando a nova aba abre.
 - **IA para imagens (`settings.media.provider`).** `visionSettings()` troca só o provedor das chamadas de imagem; a chave vem de `settings.ai.keys` daquele provedor.
 
 - **A imagem não sai do computador para ler o texto.** Só o pacote do idioma é baixado, uma vez, do repositório público de dados do Tesseract.js no GitHub (`raw.githubusercontent.com/naptha/tessdata/gh-pages/4.0.0_best_int/<idioma>.traineddata.gz`) — só dados do modelo; o motor (JS e WebAssembly) vem inteiro no pacote, sem nenhum endereço de CDN (exigência da Chrome Web Store, ver `scripts/vendor-tesseract.mjs`), e fica guardado pelo próprio Tesseract no IndexedDB da extensão.
