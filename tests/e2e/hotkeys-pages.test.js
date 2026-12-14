@@ -1,7 +1,7 @@
 // Atalhos de teclado editáveis (Sistema → Teclado) e várias páginas de widgets (#75).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch } from './helpers.js';
+import { launch, waitFor } from './helpers.js';
 
 const settingsOf = (p) => p.evaluate(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings);
 
@@ -38,7 +38,7 @@ test('teclado: mudar o atalho do Modo Clean, desligar e voltar ao padrão', asyn
     await o.click('[data-off=search]');
     await o.locator('[data-action=search] kbd.off').waitFor();
     await p.bringToFront();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.hotkeys.search === '');
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.hotkeys.search === '');
     await p.waitForTimeout(300);
     await p.keyboard.press('Control+KeyK');
     assert.notEqual(await p.evaluate(() => document.activeElement?.id), 'omni');
@@ -46,7 +46,7 @@ test('teclado: mudar o atalho do Modo Clean, desligar e voltar ao padrão', asyn
     // voltar tudo ao padrão
     await o.bringToFront();
     await o.click('#hkResetAll');
-    await o.waitForFunction(async () => Object.keys((await chrome.storage.local.get('nt_data')).nt_data.settings.hotkeys).length === 0);
+    await waitFor(o, async () => Object.keys((await chrome.storage.local.get('nt_data')).nt_data.settings.hotkeys).length === 0);
     assert.ok(await o.locator('#hkGlobal .opt').count() >= 2, 'mostra os atalhos de qualquer aba');
     assert.deepEqual(x.errors, []);
   } finally {
@@ -65,7 +65,7 @@ test('páginas: criar, trocar (pontinhos, setas, teclado, deslizar, voz), mover 
     await p.evaluate(() => { window.prompt = () => 'Trabalho'; }); // o helper aceita os diálogos sozinho
     await p.click('#pageAdd');
     await p.locator('#pager .pg-dot').nth(1).waitFor();
-    await p.waitForFunction(async () => { const s = (await chrome.storage.local.get('nt_data')).nt_data.settings; return s.pages[1] && s.page === s.pages[1].id; }); // abre a página nova
+    await waitFor(p, async () => { const s = (await chrome.storage.local.get('nt_data')).nt_data.settings; return s.pages[1] && s.page === s.pages[1].id; }); // abre a página nova
     let s = await settingsOf(p);
     assert.deepEqual(s.pages.map((g) => g.name), ['Início', 'Trabalho']);
     await p.locator('#widgets .widget').first().waitFor({ state: 'detached' }); // página nova, vazia
@@ -105,7 +105,7 @@ test('páginas: criar, trocar (pontinhos, setas, teclado, deslizar, voz), mover 
     await p.locator('.widget[data-id=brain] .wpage').click();
     await p.locator('.pg-menu button', { hasText: 'Trabalho' }).click();
     await p.locator('#widgets .widget[data-id=brain]').waitFor({ state: 'detached' });
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.pages[1].widgets.length === 2);
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.pages[1].widgets.length === 2);
     s = await settingsOf(p);
     assert.deepEqual(s.pages[1].widgets.map((w) => w.id), ['agenda', 'brain']);
     // abrir sempre na primeira; relógio só na primeira
@@ -116,7 +116,7 @@ test('páginas: criar, trocar (pontinhos, setas, teclado, deslizar, voz), mover 
     await o.locator('#pagesList [data-pg]').nth(1).waitFor();
     await o.selectOption('[data-k="pagesNav.start"]', 'first');
     await o.locator('label.sw:has([data-k="pagesNav.clockAll"])').click();
-    await o.waitForFunction(async () => { const s = (await chrome.storage.local.get('nt_data')).nt_data.settings; return s.pagesNav.start === 'first' && s.pagesNav.clockAll === false; });
+    await waitFor(o, async () => { const s = (await chrome.storage.local.get('nt_data')).nt_data.settings; return s.pagesNav.start === 'first' && s.pagesNav.clockAll === false; });
     const p2 = await x.open('src/newtab.html');
     await p2.locator('#widgets .widget[data-id=clock]').waitFor();
     assert.ok(await p2.isVisible('#clock'));
@@ -128,7 +128,7 @@ test('páginas: criar, trocar (pontinhos, setas, teclado, deslizar, voz), mover 
     await o.bringToFront();
     await o.reload();
     await o.locator('#pagesList [data-pg]').nth(1).locator('button[title=Apagar]').click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.pages.length === 0);
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.pages.length === 0);
     s = await settingsOf(o);
     assert.deepEqual(s.widgets.map((w) => w.id).sort(), ['agenda', 'brain', 'clock']);
     await p2.bringToFront();

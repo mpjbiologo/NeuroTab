@@ -2,7 +2,7 @@
 // voltar/avançar do navegador e gaveta em telas estreitas.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch } from './helpers.js';
+import { launch, waitFor } from './helpers.js';
 
 const visible = (p) => p.$$eval('.pane', (ps) => ps.filter((x) => !x.hidden).map((x) => x.dataset.page));
 
@@ -119,7 +119,7 @@ test('0.9.8.4: Fundos como submenu, abas no topo, básico e avançado, busca que
     assert.match(await p.textContent('#advToggle'), /Mostrar avançado \(\d+\)/);
     await p.click('#advToggle');
     assert.equal(await adv.isVisible(), true);
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_options_ui')).nt_options_ui?.adv === true);
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_options_ui')).nt_options_ui?.adv === true);
     await p.reload();
     await p.waitForFunction(() => document.body.classList.contains('show-adv'));
     await p.click('#advToggle');
@@ -150,7 +150,7 @@ test('0.9.8.4: Fundos como submenu, abas no topo, básico e avançado, busca que
     assert.equal(await p.locator('#page-ia-aprendeu .new-badge').first().isVisible(), true, 'na primeira visita, o selo aparece na página');
     await dot.waitFor({ state: 'detached' });
     await p.evaluate(() => { location.hash = 'tema'; });
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_options_ui')).nt_options_ui?.seen?.['ia-aprendeu']);
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_options_ui')).nt_options_ui?.seen?.['ia-aprendeu']);
     await p.reload();
     await p.locator('a.side-link[data-page="ia-aprendeu"]').waitFor({ state: 'attached' });
     await p.waitForTimeout(300); // as escolhas lembradas chegam logo depois de abrir

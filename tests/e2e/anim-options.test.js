@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, fakeMicWav } from './helpers.js';
+import { launch, fakeMicWav, waitFor } from './helpers.js';
 
 // 0.9.8.0: Configurações do fundo animado, fórmula, som e vídeo
 test('Configurações: galeria, fórmula (aplicar, erro, salvar, exportar/importar)', async () => {
@@ -11,7 +11,7 @@ test('Configurações: galeria, fórmula (aplicar, erro, salvar, exportar/import
     // miniaturas desenhadas
     await o.waitForFunction(() => [...document.querySelectorAll('.anim-thumb canvas')].every((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < d.length; i += 400) if (d[i] || d[i + 1] || d[i + 2]) return true; return false; }), null, { timeout: 15000 });
     await o.locator('.anim-thumb[data-style="galaxia"]').click();
-    await o.waitForFunction(async () => { const s = (await chrome.storage.local.get('nt_data')).nt_data.settings; return s.bgMode === 'anim' && s.anim.style === 'galaxia' && s.bgEnabled; });
+    await waitFor(o, async () => { const s = (await chrome.storage.local.get('nt_data')).nt_data.settings; return s.bgMode === 'anim' && s.anim.style === 'galaxia' && s.bgEnabled; });
     assert.equal(await o.locator('.anim-thumb[data-style="galaxia"]').getAttribute('aria-pressed'), 'true');
     assert.equal(await o.evaluate(() => document.querySelector('[data-k="bgMode"]').value), 'anim');
     // "Minhas cores" mostra os seletores
@@ -25,7 +25,7 @@ test('Configurações: galeria, fórmula (aplicar, erro, salvar, exportar/import
     await o.locator('#animFxErr', { hasText: 'Função desconhecida: alert' }).waitFor();
     await o.locator('#animFx').fill('fract(r*4 - t*0.5) * (0.5 + som)');
     await o.locator('#animFxApply').click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.anim.formula === 'fract(r*4 - t*0.5) * (0.5 + som)');
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.anim.formula === 'fract(r*4 - t*0.5) * (0.5 + som)');
     assert.equal(await o.evaluate(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.anim.style), 'formula');
     // a prévia da fórmula desenha
     await o.waitForFunction(() => [...document.querySelectorAll('#animFxPreview canvas')].some((c) => c.style.display !== 'none'));
@@ -42,7 +42,7 @@ test('Configurações: galeria, fórmula (aplicar, erro, salvar, exportar/import
     assert.equal(await o.locator('#animFxList', { hasText: 'Má' }).count(), 0);
     // exemplo aplica direto
     await o.locator('#animFxEx button', { hasText: 'Espiral' }).click();
-    await o.waitForFunction(async () => /a\/\(2\*pi\)/.test((await chrome.storage.local.get('nt_data')).nt_data.settings.anim.formula));
+    await waitFor(o, async () => /a\/\(2\*pi\)/.test((await chrome.storage.local.get('nt_data')).nt_data.settings.anim.formula));
     assert.deepEqual(x.errors, []);
   } finally {
     await x.close();
@@ -96,7 +96,7 @@ test('Vídeo de fundo: escolher, tocar na nova aba, remover', async () => {
     await o.locator('#videoFile').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('oi') });
     await o.locator('#videoInfo', { hasText: 'Escolha um arquivo de vídeo' }).waitFor();
     await o.locator('#videoRemove').click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.bgMode === 'image');
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.bgMode === 'image');
     await p.reload(); await p.waitForTimeout(800);
     assert.equal(await p.locator('#bg video').count(), 0);
     assert.deepEqual(x.errors, []);
@@ -119,6 +119,26 @@ test('Popup: botão de ouvir a aba só aparece com o fundo animado', async () =>
     await web.goto('https://example.com/').catch(() => {});
     const st = await pop.evaluate(async () => chrome.runtime.sendMessage({ type: 'au:tab-status' }));
     assert.equal(st.on, false);
+    assert.deepEqual(x.errors, []);
+  } finally {
+    await x.close();
+  }
+});
+
+// 0.9.9.0: as prévias param quando saem da tela (antes seguiam rodando escondidas e pesavam a página)
+test('Configurações: prévias do fundo animado e da fórmula param ao trocar de página', async () => {
+  const x = await launch();
+  try {
+    const o = await x.open('src/options.html#fundo-animado', { wait: 1200 });
+    await waitFor(o, () => !!document.querySelector('#animPreview canvas.anim-2d'));
+    await o.evaluate(() => { location.hash = 'fundo-formula'; });
+    await waitFor(o, () => !document.querySelector('#animPreview canvas'), null, { timeout: 5000 });
+    await waitFor(o, () => !!document.querySelector('#animFxPreview canvas.anim-2d'));
+    await o.evaluate(() => { location.hash = 'tema'; });
+    await waitFor(o, () => !document.querySelector('#animFxPreview canvas'), null, { timeout: 5000 });
+    // voltando, desenha de novo
+    await o.evaluate(() => { location.hash = 'fundo-animado'; });
+    await waitFor(o, () => !!document.querySelector('#animPreview canvas.anim-2d'));
     assert.deepEqual(x.errors, []);
   } finally {
     await x.close();

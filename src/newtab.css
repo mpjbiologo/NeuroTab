@@ -210,6 +210,8 @@ body.free.editing .widgets { min-height: calc(100vh - var(--edit-bar-h, 64px) - 
 @media (max-width: 700px) {
   .edit-bar { bottom: 8px; width: calc(100vw - 16px); gap: 6px; padding: 8px 10px; }
   .edit-bar .grow { display: none; }
+  /* tela estreita: a barra quebra em várias linhas e pode rolar; "＋ Widget" e "Concluir" vêm primeiro (0.9.9.0) */
+  .edit-bar #addWidget, .edit-bar #doneEdit { order: -1; }
 }
 .grow { flex: 1; }
 

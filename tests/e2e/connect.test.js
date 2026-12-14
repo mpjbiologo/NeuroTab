@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { launch, extWith, EXT, buildPonte } from './helpers.js';
+import { launch, extWith, EXT, buildPonte, waitFor } from './helpers.js';
 
 const S = await import('../../src/lib/clipboard-share.js');
 
@@ -70,12 +70,12 @@ test('app Android → Ponte → Finanças e cérebro, com cofre e desligado', as
     await p.locator('#connectApp .connect-protect summary').click();
     await p.locator('#connectApp .connect-protect li', { hasText: 'Permitir configurações restritas' }).waitFor();
     await p.locator('#connectApp .connect-map tr', { hasText: 'Itaú' }).locator('select').first().selectOption('acc-main');
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data?.settings?.phoneFin?.map?.itau?.account === 'acc-main');
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_data')).nt_data?.settings?.phoneFin?.map?.itau?.account === 'acc-main');
 
     // texto para o cérebro
     r = await x.ctx.request.post(`${base}/api/send`, { headers: H, data: { text: 'https://exemplo.com/artigo', dest: 'brain', from: { name: 'Moto G' } } });
     assert.equal(r.status(), 200);
-    await p.waitForFunction(async () => ((await chrome.storage.local.get('nt_brain')).nt_brain || []).some((i) => i.url === 'https://exemplo.com/artigo'));
+    await waitFor(p, async () => ((await chrome.storage.local.get('nt_brain')).nt_brain || []).some((i) => i.url === 'https://exemplo.com/artigo'));
     const clip = (await x.storage(p, 'nt_clipboard'))?.items || [];
     assert.ok(!clip.some((i) => i.text === 'https://exemplo.com/artigo'), 'não vai para a área de transferência');
 

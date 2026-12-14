@@ -35,13 +35,17 @@ export function setupAnim({ getData, save, toast, refill }) {
   const clock = box.querySelector('.anim-clock');
   const tick = () => { const d = new Date(); clock.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   tick(); setInterval(tick, 30e3);
+  // Fora da tela (outra página das Configurações, rolada para longe): a prévia para de vez (0.9.9.0).
+  // Antes ela seguia rodando escondida e, sem placa de vídeo, ocupava o processador da página inteira.
+  new IntersectionObserver(([e]) => {
+    box.dataset.vis = e.isIntersecting ? '1' : '';
+    if (e.isIntersecting) refreshPreview();
+    else { preview?.destroy(); preview = null; }
+  }).observe(box);
   function refreshPreview() {
-    if (!preview) {
-      preview = createAnim(box, { audio: () => prevAudio?.levels(), onError: (m) => showErr(m) });
-      new IntersectionObserver(([e]) => { box.dataset.vis = e.isIntersecting ? '1' : ''; refreshPreview(); }).observe(box);
-    }
-    const a = anim();
     if (box.dataset.vis !== '1') return; // fora da tela: nem desenha
+    if (!preview) preview = createAnim(box, { audio: () => prevAudio?.levels(), onError: (m) => showErr(m) });
+    const a = anim();
     preview.set({ ...a, colors: colors(), audioOn: a.audio.source !== 'off' && a.audio.react });
   }
 
@@ -117,7 +121,10 @@ export function setupAnim({ getData, save, toast, refill }) {
     fxAnim.set({ ...a, style: 'formula', formula: src, colors: colors(), audioOn: a.audio.source !== 'off' && a.audio.react });
   }
   fx.addEventListener('input', () => { clearTimeout(fxTimer); fxTimer = setTimeout(() => fxPreview(), 400); });
-  new IntersectionObserver(([e]) => { if (e.isIntersecting) fxPreview(); }).observe(fxBox);
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) fxPreview();
+    else { fxAnim?.destroy(); fxAnim = null; } // fora da tela: para (0.9.9.0)
+  }).observe(fxBox);
   async function applyFormula(src = fx.value) {
     try { parseFormula(src); } catch (e) { showErr(e.message); return false; }
     const s = S();

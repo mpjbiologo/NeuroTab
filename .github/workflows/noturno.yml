@@ -1,0 +1,117 @@
+name: Teste noturno
+
+# Toda noite (3h de Brasília) roda a bateria completa: Chromium 3 vezes (para pegar teste instável)
+# e Firefox atual e 140 ESR. O resultado vai para a issue "🌙 Teste noturno" (critério da 1.0: 7 noites verdes).
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noturno
+  cancel-in-progress: false
+
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        rodada: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25'
+          cache-dependency-path: ponte/go.mod
+      - name: Instalar dependências
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Empacotar
+        run: ./scripts/build.sh
+      - name: Unidade e ponta a ponta
+        id: run
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npm run test:unit 2>&1 | tee unit.log
+          npm run test:e2e 2>&1 | tee e2e.log
+      - name: Guardar o resultado
+        if: always()
+        run: |
+          mkdir -p out
+          grep -ah '^not ok' unit.log e2e.log > out/falhas.txt || true
+          if [ "${{ steps.run.outcome }}" = "success" ]; then echo ok > out/status.txt; else echo falhou > out/status.txt; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chromium-${{ matrix.rodada }}
+          path: out/
+
+  firefox:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        versao: ['atual', '140.17.0esr']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Firefox ESR
+        id: ff
+        if: matrix.versao != 'atual'
+        uses: browser-actions/setup-firefox@v1
+        with:
+          firefox-version: ${{ matrix.versao }}
+      - name: Instalar dependências e empacotar
+        run: npm ci && ./scripts/build.sh
+      - name: Testes no Firefox
+        id: run
+        continue-on-error: true
+        env:
+          FIREFOX_BIN: ${{ steps.ff.outputs.firefox-path }}
+        run: |
+          set -o pipefail
+          npm run test:firefox 2>&1 | tee ff.log
+      - name: Guardar o resultado
+        if: always()
+        run: |
+          mkdir -p out
+          grep -ah '^not ok' ff.log > out/falhas.txt || true
+          if [ "${{ steps.run.outcome }}" = "success" ]; then echo ok > out/status.txt; else echo falhou > out/status.txt; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: firefox-${{ matrix.versao }}
+          path: out/
+
+  relatorio:
+    needs: [chromium, firefox]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          path: resultados
+      - name: Atualizar a issue "🌙 Teste noturno"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/nightly-report.mjs resultados "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

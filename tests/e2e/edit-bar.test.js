@@ -30,6 +30,7 @@ for (const [label, viewport] of [['computador', { width: 1280, height: 800 }], [
       if (cover) assert.ok(cover.top < viewport.height - 120 && cover.bottom > viewport.height, 'o widget cobre o rodapé da tela ' + JSON.stringify({ top, fy: data.settings.widgets[0].fy, cover }));
       await p.click('#editLayout');
       await p.waitForSelector('#editBar:not([hidden])');
+      await p.evaluate(() => document.fonts.ready); // a fonte chegando depois muda a quebra de linha da barra
       assert.deepEqual(await onTop(p, '#addWidget'), { hit: true, inView: true });
       assert.deepEqual(await onTop(p, '#doneEdit'), { hit: true, inView: true });
       await p.click('#addWidget');

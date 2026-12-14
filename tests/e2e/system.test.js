@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch, extWith, EXT, buildPonte } from './helpers.js';
+import { launch, extWith, EXT, buildPonte, waitFor } from './helpers.js';
 
 const LHM = {
   id: 0, Text: 'Sensor', Children: [{ id: 1, Text: 'DESKTOP-ABC', ImageURL: 'images_icon/computer.png', Children: [
@@ -61,7 +61,7 @@ test('Sistema com a Ponte e o LibreHardwareMonitor: CPU, memória, discos, progr
     assert.ok(await w.locator('.sys-card', { hasText: 'NVIDIA GeForce RTX 3060' }).count());
     assert.ok(lhmCalls >= 1);
     // processador acima do limite (60 °C) → aviso registrado (no máximo um a cada 15 min)
-    await p.waitForFunction(async () => !!(await chrome.storage.session.get('nt_sys_alerted')).nt_sys_alerted?.cpuTemp, null, { timeout: 10000 });
+    await waitFor(p, async () => !!(await chrome.storage.session.get('nt_sys_alerted')).nt_sys_alerted?.cpuTemp, null, { timeout: 10000 });
     // °F nas configurações
     await w.locator('header button[title="Configurar o widget Sistema"]').click();
     await p.locator('.net-dlg select').selectOption('F');

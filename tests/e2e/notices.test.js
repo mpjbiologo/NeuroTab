@@ -1,7 +1,7 @@
 // Recados do desenvolvedor (0.9.8.5): "!" na nova aba, janelinha, ações, Modo Clean, ícone da extensão e Configurações.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch } from './helpers.js';
+import { launch, waitFor } from './helpers.js';
 
 const D = 24 * 3600e3;
 const sw = (x) => x.ctx.serviceWorkers()[0];
@@ -83,7 +83,7 @@ test('"!" no canto e no ícone; recado com compartilhar, feedback, e-mail e as 3
     await btn.waitFor({ state: 'hidden' });
     const st = await until(p, 'nt_notices', (v) => v?.snooze?.['rumo-1-0'] > now + 6 * D && v?.read?.['novidade-site']);
     assert.ok(st.snooze['rumo-1-0'] < now + 8 * D);
-    await p.waitForFunction(async () => (await chrome.action.getBadgeText({})) !== '!').catch(() => {});
+    await waitFor(p, async () => (await chrome.action.getBadgeText({})) !== '!');
     assert.equal(await sw(x).evaluate(() => chrome.action.getBadgeText({})), '', 'selo some do ícone');
 
     // passou a semana: volta; Esc vale "lembrar na próxima semana"

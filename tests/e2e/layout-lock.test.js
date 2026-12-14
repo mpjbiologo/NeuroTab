@@ -1,7 +1,7 @@
 // Travar o layout e a galeria "＋ Widget" (0.9.3.5, #87), de ponta a ponta.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch } from './helpers.js';
+import { launch, waitFor } from './helpers.js';
 
 const settingsOf = (p) => p.evaluate(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings);
 
@@ -36,7 +36,7 @@ test('galeria ＋ Widget: busca, categorias, prévia, requisitos, na tela e remo
     assert.ok(on.length >= 1 && on.every((id) => id));
     const first = on[0];
     await dlg.locator(`.wcard[data-id="${first}"] button:has-text("Remover")`).click();
-    await p.waitForFunction(async (id) => !(await chrome.storage.local.get('nt_data')).nt_data.settings.widgets.some((w) => w.id === id), first);
+    await waitFor(p, async (id) => !(await chrome.storage.local.get('nt_data')).nt_data.settings.widgets.some((w) => w.id === id), first);
     // Enter na busca adiciona o primeiro resultado
     await dlg.locator('.wpick-cats button:has-text("Todos")').click();
     await p.fill('#widgetSearch', 'calculadora');
@@ -61,7 +61,7 @@ test('travar o layout: nada se move nem muda de tamanho, o conteúdo funciona; v
     const p = await x.open('src/newtab.html');
     await p.click('#editLayout');
     await p.click('#modeFree');
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.layoutMode === 'free');
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.layoutMode === 'free');
     await p.click('#layoutLock');
     assert.equal(await p.getAttribute('#layoutLock', 'aria-pressed'), 'true');
     assert.ok(await p.isDisabled('#addWidget') && await p.isDisabled('#modeGrid'));
@@ -105,10 +105,10 @@ test('travar o layout: nada se move nem muda de tamanho, o conteúdo funciona; v
     await x.seed(p, { nt_data: data });
     await p.click('#editLayout');
     await p.selectOption('#layoutSel', 'L1');
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.layoutLock === true);
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.layoutLock === true);
     assert.equal(await p.getAttribute('#layoutLock', 'aria-pressed'), 'true');
     await p.selectOption('#layoutSel', 'L2');
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.layoutLock === false);
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.layoutLock === false);
     assert.equal(await p.getAttribute('#layoutLock', 'aria-pressed'), 'false');
     await p.click('#layoutLock');
     const s = await settingsOf(p);

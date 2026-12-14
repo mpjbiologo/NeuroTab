@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch, showAdv } from './helpers.js';
+import { launch, showAdv, waitFor } from './helpers.js';
 
 const HTML = `<!DOCTYPE NETSCAPE-Bookmark-file-1><DL><p>
 <DT><H3 PERSONAL_TOOLBAR_FOLDER="true">Barra de favoritos</H3><DL><p>
@@ -32,14 +32,14 @@ test('importar favoritos de um arquivo: por pasta, por categoria e desfazer', as
     assert.equal(await dlg.locator('[name=impMode][value=ai]').isDisabled(), true, 'sem IA configurada, a opção fica desligada');
     await dlg.locator('[name=impMode][value=folders]').check();
     await dlg.locator('button', { hasText: 'Continuar' }).click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.links.length === 4);
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.links.length === 4);
     let s = await x.storage(o, 'nt_data');
     const gOf = (st, title) => st.groups.find((g) => g.id === st.links.find((l) => l.title === title).groupId)?.name;
     assert.equal(gOf(s, 'Panelinha'), 'Receitas');
     assert.equal(gOf(s, 'Gmail'), 'Favoritos do navegador');
     // desfazer a importação
     await o.locator('#orgUndo').click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.links.length === 1);
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.links.length === 1);
     assert.equal((await x.storage(o, 'nt_data')).groups.length, 1);
 
     // 2) pelos sites conhecidos, desmarcando um grupo na prévia
@@ -51,7 +51,7 @@ test('importar favoritos de um arquivo: por pasta, por categoria e desfazer', as
     await prev.locator('.org-g').first().waitFor();
     await prev.locator('.org-g', { hasText: 'Vídeos e música' }).locator('input').uncheck();
     await prev.locator('button', { hasText: 'Importar' }).click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.links.length === 4);
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.links.length === 4);
     s = await x.storage(o, 'nt_data');
     assert.equal(gOf(s, 'Gmail'), 'E-mail e comunicação');
     assert.equal(gOf(s, 'YouTube'), 'Favoritos do navegador', 'grupo desmarcado: vai para os favoritos');
@@ -84,14 +84,14 @@ test('levar à dock, menu das Configurações e restaurar ao original', async ()
     // restaurar as configurações (com desfazer)
     await o.click('a.side-link[data-page="restaurar"]');
     await o.locator('#resetSettings').click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.widgetBg.custom === false);
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.widgetBg.custom === false);
     let s = await x.storage(o, 'nt_data');
     assert.equal(s.groups[0].name, 'Meus atalhos', 'atalhos ficam');
     assert.equal(s.settings.ai.keys.gemini, 'k-123', 'chaves ficam');
     await o.waitForTimeout(1500);
     await o.locator('#resetUndo').waitFor();
     await o.locator('#resetUndo').click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.widgetBg.custom === true);
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.widgetBg.custom === true);
     s = await x.storage(o, 'nt_data');
     assert.equal(s.settings.theme, 'claro');
     assert.deepEqual(x.errors, []);
