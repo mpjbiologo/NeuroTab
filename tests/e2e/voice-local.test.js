@@ -1,7 +1,7 @@
 // Voz processada no computador (#49): Whisper local (microfone falso do Chrome) e reconhecimento local do navegador.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, fakeMicWav, showAdv } from './helpers.js';
+import { launch, fakeMicWav, showAdv, waitFor } from './helpers.js';
 
 const CORS = { 'access-control-allow-origin': '*' };
 
@@ -30,7 +30,7 @@ test('Whisper local: grava, separa a fala pelo silêncio, transcreve no localhos
     assert.match(sent[0].type, /multipart\/form-data/);
     assert.ok(sent[0].bytes > 16000, `áudio enviado: ${sent[0].bytes} bytes`);
     // o comando foi executado: virou uma nota no cérebro
-    await p.waitForFunction(async () => ((await chrome.storage.local.get('nt_brain')).nt_brain || []).some((i) => /comprar café/.test(i.text)), null, { timeout: 5000 });
+    await waitFor(p, async () => ((await chrome.storage.local.get('nt_brain')).nt_brain || []).some((i) => /comprar café/.test(i.text)), null, { timeout: 5000 });
     assert.deepEqual(x.errors, []);
   } finally {
     await x.close();

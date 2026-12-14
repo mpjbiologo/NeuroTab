@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.9.0
+**Começa a preparação para a 1.0: testes confiáveis e três correções que eles revelaram.**
+
+- ⚙️ **Configurações mais leves:** as prévias do fundo animado e da fórmula agora param quando você vai para outra página das Configurações. Antes elas continuavam rodando escondidas e, em computador sem placa de vídeo, deixavam a página toda lenta
+- 🧭 **NeuroPilot não perde mais um "Dispensar":** se você dispensava uma sugestão no mesmo instante em que o NeuroPilot conferia os avisos do dia, a sua ação podia ser desfeita. Agora ele relê o estado antes de gravar
+- 📱 **Tela estreita:** ao organizar os widgets, "＋ Widget" e "Concluir" vêm primeiro na barra, sem sumir quando ela quebra em várias linhas
+- 🧪 **Testes de verdade:** 61 esperas dos testes que passavam sem esperar nada foram trocadas por esperas reais, e uma trava impede que voltem
+- 🌙 **Teste noturno:** toda noite a bateria completa roda 3 vezes no Chromium e também no Firefox atual e no 140 ESR. O resultado fica na issue "🌙 Teste noturno", com a contagem de noites verdes seguidas (a 1.0 pede 7)
+
 ## v0.9.8.5
 **Recados do desenvolvedor: um "!" acima dos botões do canto e no ícone da extensão, com o primeiro recado rumo à 1.0.**
 

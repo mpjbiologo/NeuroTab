@@ -58,6 +58,9 @@ test('Firefox: versão e consentimento de dados declarados', async () => {
   // 0.9.7.9: o tour abre sozinho na primeira vez (aqui também); depois fica desligado para os outros testes
   await driver.wait(until.elementLocated(By.css('.tour-bubble')), 5000);
   await driver.executeAsyncScript((done) => { browser.storage.local.set({ nt_tour: { off: true } }).then(() => done()); });
+  // confere que ficou gravado (uma vez o tour apareceu depois disto e cobriu um botão no CI)
+  const tour = await driver.executeAsyncScript((done) => { browser.storage.local.get('nt_tour').then((r) => done(r.nt_tour)); });
+  assert.equal(tour?.off, true);
 });
 
 test('Firefox: nova aba abre com relógio e widgets', async () => {
@@ -71,6 +74,9 @@ test('Firefox: nova aba abre com relógio e widgets', async () => {
 
 test('Firefox: Captura rápida salva uma nota com lembrete', async () => {
   await open('src/newtab.html');
+  // o tour está desligado: se a bolha aparecer, é falha do produto (e não um clique ao acaso)
+  const tourOn = await driver.executeAsyncScript((done) => { browser.storage.local.get('nt_tour').then((r) => done({ st: r.nt_tour, shown: !!document.querySelector('.tour') })); });
+  assert.equal(tourOn.shown, false, 'tour apareceu com nt_tour = ' + JSON.stringify(tourOn.st));
   const ta = await driver.wait(until.elementLocated(By.css('.widget[data-id=capture] textarea')), 5000);
   await ta.sendKeys('me lembre amanhã às 9h de testar no Firefox');
   await driver.findElement(By.css('.widget[data-id=capture] .btn.primary')).click();

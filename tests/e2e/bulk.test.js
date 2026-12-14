@@ -1,7 +1,7 @@
 // Seleção múltipla, ações em lote, lixeiras e "Analisar com o cérebro" (0.9.3.4, #86), de ponta a ponta.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch } from './helpers.js';
+import { launch, waitFor } from './helpers.js';
 
 const now = Date.now();
 const note = (id, title, over = {}) => ({ id, type: 'note', title, text: `Texto de ${title}`, tags: [], pinned: false, done: false, remindAt: null, createdAt: now - 1000 * +id.replace(/\D/g, ''), updatedAt: now, ...over });
@@ -57,7 +57,7 @@ test('Meu cérebro e lembretes: selecionar (Shift), visíveis com filtro, analis
     const sent = x.calls.ai.find((s) => s.includes('ITENS SELECIONADOS'));
     assert.ok(sent.includes('Receita de pão') && sent.includes('Receita de bolo') && !sent.includes('Lista de compras'), 'só os selecionados vão para a IA');
     await dlg.locator('button:has-text("Salvar como nota")').click();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_brain')).nt_brain.some((i) => i.title.startsWith('Análise de 2')));
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_brain')).nt_brain.some((i) => i.title.startsWith('Análise de 2')));
     // 🗑 Excluir → lixeira, com desfazer
     await bar.locator('button:has-text("Excluir")').click(); // o confirm é aceito pelo ajudante
     await p.locator('#toast:has-text("2 na lixeira")').waitFor();
@@ -65,7 +65,7 @@ test('Meu cérebro e lembretes: selecionar (Shift), visíveis com filtro, analis
     assert.ok(!brainNow.some((i) => i.id === 'n1' || i.id === 'n2'));
     assert.equal((await x.storage(p, 'nt_trash')).length, 2);
     await p.locator('#toast button:has-text("Desfazer")').click();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_brain')).nt_brain.some((i) => i.id === 'n1'));
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_brain')).nt_brain.some((i) => i.id === 'n1'));
     // com algo marcado, o clique na linha marca em vez de abrir; Esc desmarca tudo
     await boxes.nth(0).click();
     await brain.locator('.items .item').nth(1).locator('.tt').click();
@@ -114,7 +114,7 @@ test('Área de transferência e Biblioteca de mídias: lixeira de verdade (image
     await card.locator('.clip-trash-bar').waitFor();
     await card.locator('.clip-item .bulk-pick').first().click();
     await card.locator('.clip-trash-bar button:has-text("Restaurar")').click();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_clipboard')).nt_clipboard.items.length === 1);
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_clipboard')).nt_clipboard.items.length === 1);
 
     // Biblioteca de mídias: imagem e post para a lixeira; aba 🗑 Lixeira; restaurar; apagar de vez
     const m = await x.open('src/media.html');
@@ -166,10 +166,10 @@ test('Configurações: Lixeira de todos os módulos e gerenciar atalhos (mover e
     await man.locator('.bulk-bar button:has-text("Mover para")').click();
     await o.locator('dialog.bulk-dlg[open] select').selectOption('g2');
     await o.locator('dialog.bulk-dlg[open] button[value="ok"]').click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.links.filter((l) => l.groupId === 'g2').length === 2);
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.links.filter((l) => l.groupId === 'g2').length === 2);
     await man.locator('.trash-row .bulk-pick').nth(2).click();
     await man.locator('.bulk-bar button:has-text("Excluir")').click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.links.length === 2);
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.links.length === 2);
     // Lixeira geral
     await o.goto(o.url().replace(/#.*/, '#lixeira'));
     const links = o.locator('#trashAll details[data-src="links"]');
@@ -177,7 +177,7 @@ test('Configurações: Lixeira de todos os módulos e gerenciar atalhos (mover e
     await links.locator('summary').click();
     await links.locator('.trash-row .bulk-pick').click();
     await links.locator('.bulk-bar button:has-text("Restaurar")').click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.links.length === 3);
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.links.length === 3);
     const agenda = o.locator('#trashAll details[data-src="agenda"]');
     await agenda.locator('summary').click();
     await agenda.locator('.trash-row:has-text("Consulta antiga")').waitFor();
@@ -226,7 +226,7 @@ test('Agenda: só a agenda própria entra na seleção; excluir manda para a lix
     assert.deepEqual(cal.events.map((e) => e.title), ['Dentista']);
     assert.equal((await x.storage(p, 'nt_calendar_trash')).length, 2);
     await p.locator('#toast button:has-text("Desfazer")').click();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_calendar')).nt_calendar.events.length === 3);
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_calendar')).nt_calendar.events.length === 3);
     assert.deepEqual(x.errors, []);
   } finally {
     await x.close();

@@ -1,7 +1,7 @@
 // NeuroPilot (0.9.4, #8): widget Sugestões, ações, selo no 🧩, configurações e aviso do urgente.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch } from './helpers.js';
+import { launch, waitFor } from './helpers.js';
 
 const D = 864e5;
 
@@ -55,7 +55,7 @@ test('sugestões do NeuroPilot: widget, ações, selo e configurações', async 
     await o.locator('#pilotUnmute').waitFor();
     assert.match(await o.locator('#pilotStateInfo').textContent(), /Silenciadas: 1/);
     await o.locator('#pilotUnmute').click();
-    await o.waitForFunction(async () => Object.keys((await chrome.storage.local.get('nt_pilot')).nt_pilot.muted).length === 0);
+    await waitFor(o, async () => Object.keys((await chrome.storage.local.get('nt_pilot')).nt_pilot.muted).length === 0);
     await row('Enviar relatório').waitFor();
     await o.locator('label.sw:has([data-k="pilot.on"])').click();
     await p.locator('.pilot-list', { hasText: 'desligado' }).waitFor();
@@ -138,8 +138,8 @@ test('NeuroPilot 0.9.8.3: agenda, encomendas e hábitos; Feito, Amanhã e Recebi
       await row('Água').locator('[data-direct=done]').click();
       await until(p, 'nt_habits', (v) => v.log[ymd(now)]?.agua === 8);
     }
-    const st = await x.storage(p, 'nt_pilot');
-    assert.ok(st.history.some((h) => h.act === 'received') && st.history.some((h) => h.act === 'tomorrow'));
+    // o histórico é gravado logo depois da ação: espera chegar (antes lia na hora e às vezes vinha cedo demais)
+    await until(p, 'nt_pilot', (v) => v?.history?.some((h) => h.act === 'received') && v.history.some((h) => h.act === 'tomorrow'));
 
     // configurações: o que aprendeu, desligar a regra
     const o = await x.open('src/options.html#neuropilot');

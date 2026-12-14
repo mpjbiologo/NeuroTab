@@ -3,7 +3,7 @@
 // pela HG Brasil, alertas (uma vez) e voz. As fontes respondem com dados gravados (sem internet).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch } from './helpers.js';
+import { launch, waitFor } from './helpers.js';
 
 const CORS = { 'access-control-allow-origin': '*' };
 const NOW = new Date().toISOString();
@@ -83,7 +83,7 @@ test('Data Hub: lista com fonte e horário, token, plano pago, cota e alertas', 
     await o.locator('[data-source=hg] [data-key=hg]').fill('HGKEY');
     await o.click('[data-test=hg]');
     await o.locator('[data-source=hg]', { hasText: '✅ Chave válida.' }).waitFor();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.datahub.enabled.hg === true); // testar com sucesso liga a fonte
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.datahub.enabled.hg === true); // testar com sucesso liga a fonte
     await o.reload();
     await o.locator('[data-source=brapi] .dh-use').first().waitFor();
     assert.match(await o.textContent('[data-source=brapi] .dh-uses'), /de 15\.000 no mês/);
@@ -118,7 +118,7 @@ test('Data Hub: lista com fonte e horário, token, plano pago, cota e alertas', 
     await w.locator('.watch-add').press('Enter');
     await w.locator('.watch-edit li', { hasText: 'MXRF11' }).waitFor();
     await w.locator('#watchSave').click();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.watch.items.some((i) => i.sym === 'MXRF11'));
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.watch.items.some((i) => i.sym === 'MXRF11'));
 
     // alertas: PETR4 acima de 38 dispara uma vez
     await o.bringToFront();
@@ -129,7 +129,7 @@ test('Data Hub: lista com fonte e horário, token, plano pago, cota e alertas', 
     await o.click('#dhAlGo');
     await o.locator('[data-alert]').waitFor();
     // espera o alerta e o "ligado" chegarem ao armazenamento (o service worker lê de lá; antes corria contra o salvamento)
-    await o.waitForFunction(async () => { const dh = (await chrome.storage.local.get('nt_data')).nt_data.settings.datahub; return dh?.alertsOn && dh.alerts?.some((a) => a.item === 'stock:PETR4' && a.armed !== false); });
+    await waitFor(o, async () => { const dh = (await chrome.storage.local.get('nt_data')).nt_data.settings.datahub; return dh?.alertsOn && dh.alerts?.some((a) => a.item === 'stock:PETR4' && a.armed !== false); });
     await o.evaluate(async () => {
       // o service worker não passa pela rede simulada: o valor já está no cache, como depois de o widget buscar
       await chrome.storage.local.set({ nt_cache_dh: { 'stock:PETR4': { v: { price: 38.2, pct: 1.25, cur: 'BRL', name: 'PETR4 PN', at: Date.now() }, src: 'brapi', fetchedAt: Date.now() } } });
@@ -167,7 +167,7 @@ test('Data Hub: clima e cidade pela HG Brasil, e voz com fonte', async () => {
     await wx.locator('button[title="Trocar cidade"]').click();
     await wx.locator('#wxIp').click();
     await wx.locator('.item', { hasText: 'Itaúna' }).click();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.places[0].lat === -20.07);
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.places[0].lat === -20.07);
     const usage = await x.storage(p, 'nt_dh_usage');
     assert.equal(usage.hgGeo.m, 1, 'gastou 1 consulta de IP');
     // voz: cotação e clima com a fonte

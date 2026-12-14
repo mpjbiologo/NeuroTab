@@ -1,7 +1,7 @@
 // 0.9.4.3: boas-vindas na instalação, questionário, layout gerado, nota no cérebro, desfazer e temas.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch } from './helpers.js';
+import { launch, waitFor } from './helpers.js';
 
 test('boas-vindas: abre na instalação, monta o layout e guarda as preferências', async () => {
   const x = await launch({ welcome: true });
@@ -41,11 +41,11 @@ test('boas-vindas: abre na instalação, monta o layout e guarda as preferência
     await n.waitForFunction(() => /assets\/walls\/cyberpunk\.webp/.test(document.getElementById('bg').style.backgroundImage));
     // desfazer
     await p.locator('#undoLayout').click();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.theme === 'futurista');
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.theme === 'futurista');
     // Configurações: refazer com as preferências guardadas
     const o = await x.open('src/options.html#layout');
     await o.locator('#layoutReapply:not([disabled])').click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.theme === 'cyberpunk');
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.theme === 'cyberpunk');
     assert.deepEqual(x.errors, []);
   } finally {
     await x.close();

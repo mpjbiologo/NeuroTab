@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { launch, extWith, EXT, buildPonte } from './helpers.js';
+import { launch, extWith, EXT, buildPonte, waitFor } from './helpers.js';
 
 const S = await import('../../src/lib/clipboard-share.js');
 const sw = (x) => x.ctx.serviceWorkers()[0];
@@ -80,7 +80,7 @@ test('computador → celular: enviar, lembretes e área de transferência', asyn
     // o celular manda o que copiou → área de transferência da NeuroTab
     const r = await x.ctx.request.post(`${base2}/api/send`, { headers: H, data: { text: 'copiado no celular 123', from: { id: 'android-1', name: 'Moto G' } } });
     assert.equal(r.status(), 200);
-    await p.waitForFunction(async () => ((await chrome.storage.local.get('nt_clipboard')).nt_clipboard?.items || []).some((i) => i.text === 'copiado no celular 123'));
+    await waitFor(p, async () => ((await chrome.storage.local.get('nt_clipboard')).nt_clipboard?.items || []).some((i) => i.text === 'copiado no celular 123'));
 
     // Configurações: as opções novas
     await p.reload();
@@ -94,13 +94,13 @@ test('computador → celular: enviar, lembretes e área de transferência', asyn
     // 0.9.7.10: avisos no ícone da bandeja (desligados por padrão); sem bandeja, o teste diz por quê
     assert.equal(await p.locator('[data-k="trayNotify.on"]').isChecked(), false);
     await p.locator('[data-k="trayNotify.on"]').check();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data?.settings?.trayNotify?.on === true);
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_data')).nt_data?.settings?.trayNotify?.on === true);
     await p.locator('#trayTest').click();
     await p.locator('#trayTestMsg', { hasText: /bandeja/i }).waitFor({ timeout: 8000 });
     await p.goto(p.url().replace(/#.*$/, '#celular-app'));
     assert.equal(await p.locator('#connectApp a[href="#celular-bluetooth"]').count(), 0);
     await p.locator('[data-k="phoneApp.alerts"]').uncheck();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data?.settings?.phoneApp?.alerts === false);
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_data')).nt_data?.settings?.phoneApp?.alerts === false);
     assert.deepEqual(x.errors.filter((e) => !e.includes('127.0.0.1')), []);
   } finally {
     await x.close();

@@ -1,7 +1,7 @@
 // Migrações: dados de uma instalação antiga (v0.3) e banco IndexedDB antigo (v2).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, fixtureJSON } from './helpers.js';
+import { launch, fixtureJSON, waitFor } from './helpers.js';
 
 test('dados da v0.3 são migrados ao abrir a nova aba', async () => {
   const x = await launch();
@@ -19,7 +19,7 @@ test('dados da v0.3 são migrados ao abrir a nova aba', async () => {
     await g.close();
     const p = await x.open('src/newtab.html', { wait: 300 });
     // Espera a migração terminar (em vez de um tempo fixo, que falhava com a máquina carregada).
-    await p.waitForFunction(async () => ((await chrome.storage.local.get('nt_meta')).nt_meta?.schema || 0) >= 2, null, { timeout: 10000, polling: 150 });
+    await waitFor(p, async () => ((await chrome.storage.local.get('nt_meta')).nt_meta?.schema || 0) >= 2, null, { timeout: 10000, polling: 150 });
     await p.waitForFunction(() => document.body.textContent.includes('Ligar para o banco'), null, { timeout: 10000 });
     const meta = await x.storage(p, 'nt_meta');
     assert.ok(meta.schema >= 2);

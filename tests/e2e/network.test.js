@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch, extWith, EXT, buildPonte } from './helpers.js';
+import { launch, extWith, EXT, buildPonte, waitFor } from './helpers.js';
 
 const ORIGINS = ['https://speed.cloudflare.com/*', 'https://cloudflare-dns.com/*', 'https://dns.google/*', 'https://dns.quad9.net/*', 'https://dns.adguard-dns.com/*', 'https://doh.opendns.com/*', 'https://dns.nextdns.io/*'];
 
@@ -55,7 +55,7 @@ test('Rede pelo navegador: velocidade, histórico, DNS, monitor e configuraçõe
     assert.match(await w.locator('.net-note').textContent(), /medida pela web/);
     // segundo teste → histórico
     await w.locator('button:has-text("Testar a velocidade")').click();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_net')).nt_net?.tests?.length === 2, null, { timeout: 30000 });
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_net')).nt_net?.tests?.length === 2, null, { timeout: 30000 });
     await w.locator('.net-hist summary').click();
     assert.equal(await w.locator('.net-bars span').count(), 2);
 
@@ -80,7 +80,7 @@ test('Rede pelo navegador: velocidade, histórico, DNS, monitor e configuraçõe
     // monitor de travadas
     await w.locator('.net-tabs button:has-text("Travadas")').click();
     await w.locator('button:has-text("Vigiar a conexão")').click();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_net')).nt_net?.samples?.length >= 2, null, { timeout: 15000 });
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_net')).nt_net?.samples?.length >= 2, null, { timeout: 15000 });
     assert.equal((await x.storage(p, 'nt_data')).settings.net.monitor.on, true);
     assert.equal(await w.locator('.net-chart').count(), 1);
     await w.locator('button:has-text("Parar o monitor")').click();
@@ -89,10 +89,10 @@ test('Rede pelo navegador: velocidade, histórico, DNS, monitor e configuraçõe
     const data = await x.storage(p, 'nt_data');
     data.settings.net.monitor = { ...data.settings.net.monitor, on: true, background: true };
     await x.seed(p, { nt_data: data }, { reload: false });
-    await p.waitForFunction(async () => !!(await chrome.alarms.get('netmon')), null, { timeout: 5000 });
+    await waitFor(p, async () => !!(await chrome.alarms.get('netmon')), null, { timeout: 5000 });
     data.settings.net.monitor.background = false;
     await x.seed(p, { nt_data: data }, { reload: false });
-    await p.waitForFunction(async () => !(await chrome.alarms.get('netmon')), null, { timeout: 5000 });
+    await waitFor(p, async () => !(await chrome.alarms.get('netmon')), null, { timeout: 5000 });
 
     // sem a Ponte: "Quem usa" explica e oferece o download
     await w.locator('.net-tabs button:has-text("Quem usa")').click();
@@ -132,7 +132,7 @@ test('Rede com a NeuroTab Ponte: aparelhos, uso, DNS por UDP e nomes dos aparelh
     // DNS pelo jeito clássico (UDP) quando a Ponte está lá
     await w.locator('.net-tabs button:has-text("DNS")').click();
     await w.locator('button:has-text("Comparar DNS")').click();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_net')).nt_net?.dns?.method === 'udp', null, { timeout: 40000 });
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_net')).nt_net?.dns?.method === 'udp', null, { timeout: 40000 });
     assert.match(await w.locator('.net-note').textContent(), /UDP/);
     assert.deepEqual(x.errors, []);
   } finally {

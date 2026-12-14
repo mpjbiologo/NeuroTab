@@ -2,7 +2,7 @@
 // glossário, mapa, cronograma, IA (simulada), widget, NeuroPilot e backup.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch } from './helpers.js';
+import { launch, waitFor } from './helpers.js';
 
 test('Modo Estudante sem IA: do projeto à revisão, questões, glossário, mapa e cronograma', async () => {
   const x = await launch();
@@ -19,7 +19,7 @@ test('Modo Estudante sem IA: do projeto à revisão, questões, glossário, mapa
     // resumo vira cards
     await p.locator('#view textarea').fill('Km :: metade da Vmax\nEnzima :: catalisador biológico');
     await p.locator('#view button', { hasText: 'Criar cards das linhas' }).click();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_study')).nt_study?.cards.length === 2);
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_study')).nt_study?.cards.length === 2);
     // fontes
     await p.locator('nav.tabs button', { hasText: 'Fontes' }).click();
     await p.locator('#view button', { hasText: 'Ligar do cérebro' }).click();
@@ -82,7 +82,7 @@ test('Modo Estudante sem IA: do projeto à revisão, questões, glossário, mapa
     await x.seed(p, { nt_study: st });
     await p.evaluate(() => { location.hash = 'progresso'; });
     await p.locator('#view button', { hasText: 'Montar cronograma até a prova' }).click();
-    await p.waitForFunction(async () => (await chrome.storage.local.get('nt_study')).nt_study.schedule.length >= 2);
+    await waitFor(p, async () => (await chrome.storage.local.get('nt_study')).nt_study.schedule.length >= 2);
     // widget na nova aba e sugestão do NeuroPilot
     st = await x.storage(p, 'nt_study');
     st.cards[0].due = '2020-01-01';

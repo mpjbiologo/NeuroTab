@@ -216,3 +216,26 @@ export async function showAdv(o) {
   await o.reload();
   await o.waitForFunction(() => document.body.classList.contains('show-adv'));
 }
+
+/**
+ * Espera de verdade até a condição valer (0.9.9.0). Use no lugar de waitForFunction com função async:
+ * o Playwright não espera Promises nessa função (a Promise é um objeto, sempre "verdadeira"),
+ * então essas esperas passavam na hora e o teste seguia antes do estado chegar.
+ * Erro dentro da condição (ex.: a chave ainda não existe) conta como "ainda não".
+ */
+export async function waitFor(page, fn, arg, { timeout = 10000, polling = 100 } = {}) {
+  const end = Date.now() + timeout;
+  let last;
+  for (;;) {
+    try {
+      const v = await page.evaluate(fn, arg);
+      if (v) return v;
+      last = v;
+    } catch (e) {
+      last = e?.message?.split('\n')[0];
+      if (/Target (page, context or browser )?(has been )?closed/i.test(String(e?.message))) throw e;
+    }
+    if (Date.now() > end) throw new Error(`waitFor: tempo esgotado (${timeout} ms) esperando ${String(fn).slice(0, 140)} — último valor: ${JSON.stringify(last)}`);
+    await new Promise((r) => setTimeout(r, polling));
+  }
+}

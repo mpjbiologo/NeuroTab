@@ -1,7 +1,7 @@
 // 0.9.3.14: widgets com as mesmas opções de fundo e cor da dock.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch } from './helpers.js';
+import { launch, waitFor } from './helpers.js';
 
 test('fundo dos widgets como o da dock, e cor própria na dock', async () => {
   const x = await launch();
@@ -32,7 +32,7 @@ test('fundo dos widgets como o da dock, e cor própria na dock', async () => {
     d2.settings.clean.dock = { ...d2.settings.clean.dock, bg: 'glass', opacity: 55, colorOn: false };
     await x.seed(o, { nt_data: d2 });
     await o.evaluate(() => document.getElementById('wbFromDock').click());
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.widgetBg.opacity === 55);
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.settings.widgetBg.opacity === 55);
     const wb = (await x.storage(o, 'nt_data')).settings.widgetBg;
     assert.deepEqual([wb.custom, wb.bg, wb.colorOn], [true, 'glass', false]);
     assert.deepEqual(x.errors, []);
@@ -55,13 +55,13 @@ test('ícones dos grupos por tema e caixas de texto que reagem ao fundo (0.9.4.1
     await o.locator('.gi-dlg .gi-prev').nth(1).waitFor();
     await o.locator('.gi-dlg .gi-prev input').nth(1).uncheck();
     await o.locator('.gi-dlg button', { hasText: 'Aplicar' }).click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.groups[0].icon === '💼');
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.groups[0].icon === '💼');
     assert.equal((await x.storage(o, 'nt_data')).groups[1].icon, '📁', 'desmarcado não troca');
     // seletor por tema
     await o.locator('#groupIcons .gi-cell').nth(1).click();
     await o.locator('.gi-dlg .gi-tabs button', { hasText: 'Estudos' }).click();
     await o.locator('.gi-dlg .gi-grid button[title="🎓"]').click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.groups[1].icon === '🎓');
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.groups[1].icon === '🎓');
     // estilo de traço na barra de grupos
     const d2 = await x.storage(o, 'nt_data');
     d2.settings.groupIconStyle = 'line';
@@ -102,7 +102,7 @@ test('organizar atalhos por categoria, com prévia e desfazer (0.9.4.1)', async 
     await o.locator('.org-dlg .org-g', { hasText: 'Vídeos e música' }).locator('input').uncheck();
     await o.locator('#orgRmEmpty').check();
     await o.locator('.org-dlg button', { hasText: 'Organizar' }).click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.groups.length === 3);
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.groups.length === 3);
     const after = await x.storage(o, 'nt_data');
     const gOf = (t) => after.groups.find((g) => g.id === after.links.find((l) => l.title === t).groupId).name;
     assert.equal(gOf('Gmail'), 'E-mail e comunicação');
@@ -112,7 +112,7 @@ test('organizar atalhos por categoria, com prévia e desfazer (0.9.4.1)', async 
     // desfazer
     await o.locator('#orgUndo').waitFor();
     await o.locator('#orgUndo').click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.groups.length === 1);
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.groups.length === 1);
     assert.ok((await x.storage(o, 'nt_data')).links.every((l) => l.groupId === 'g1'));
     assert.deepEqual(x.errors, []);
   } finally {
@@ -138,7 +138,7 @@ test('organizar atalhos e escolher ícones com a IA (0.9.4.1)', async () => {
     await o.locator('.org-dlg .org-g').nth(1).waitFor();
     await o.locator('#orgRmEmpty').check();
     await o.locator('.org-dlg button', { hasText: 'Organizar' }).click();
-    await o.waitForFunction(async () => (await chrome.storage.local.get('nt_data')).nt_data.groups.map((g) => g.name).join() === 'Trabalho,Diversão');
+    await waitFor(o, async () => (await chrome.storage.local.get('nt_data')).nt_data.groups.map((g) => g.name).join() === 'Trabalho,Diversão');
     assert.ok(sent.length && !sent.join().includes('token=abc') && sent.join().includes('mail.google.com'), 'só o domínio vai para a IA');
     assert.deepEqual(x.errors, []);
   } finally {

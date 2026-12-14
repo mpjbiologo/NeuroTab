@@ -2,7 +2,7 @@
 // (transcrição fica), vídeo baixado com arquivo ausente, limpeza automática.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch } from './helpers.js';
+import { launch, waitFor } from './helpers.js';
 
 test('Armazenamento: espaço por categoria e limpezas', async () => {
   const x = await launch();
@@ -29,12 +29,12 @@ test('Armazenamento: espaço por categoria e limpezas', async () => {
 
     // limpar caches
     await o.click('[data-clear="caches"]');
-    await o.waitForFunction(async () => !(await chrome.storage.local.get('nt_cache_news')).nt_cache_news);
+    await waitFor(o, async () => !(await chrome.storage.local.get('nt_cache_news')).nt_cache_news);
     assert.equal((await x.storage(o, 'nt_wx_lisboa')), undefined);
     assert.ok(await x.storage(o, 'nt_brain'), 'notas intactas');
     // esvaziar lixeira
     await o.click('[data-clear="trash"]');
-    await o.waitForFunction(async () => ((await chrome.storage.local.get('nt_trash')).nt_trash || []).length === 0);
+    await waitFor(o, async () => ((await chrome.storage.local.get('nt_trash')).nt_trash || []).length === 0);
     // áudios das reuniões: some o áudio, fica a transcrição
     await o.click('[data-clear="meeting-audio"]');
     await o.locator('.stor-row[data-cat="meetingAudio"] .sz', { hasText: /^0 B$/ }).waitFor();
@@ -74,8 +74,8 @@ test('Armazenamento: 🧹 Limpar tudo agora (marcados só os descartáveis)', as
     assert.equal(await dlg.locator('[data-clear="history"] input').isChecked(), false);
     assert.match(await dlg.textContent(), /Libera cerca de/);
     await dlg.locator('button.primary').click();
-    await o.waitForFunction(async () => !(await chrome.storage.local.get('nt_cache_news')).nt_cache_news);
-    await o.waitForFunction(async () => ((await chrome.storage.local.get('nt_trash')).nt_trash || []).length === 0);
+    await waitFor(o, async () => !(await chrome.storage.local.get('nt_cache_news')).nt_cache_news);
+    await waitFor(o, async () => ((await chrome.storage.local.get('nt_trash')).nt_trash || []).length === 0);
     assert.equal(await x.storage(o, 'nt_migration_backup'), undefined);
     assert.deepEqual(await x.storage(o, 'nt_calc_history'), ['1+1=2'], 'o desmarcado fica');
     assert.deepEqual(x.errors, []);

@@ -34,7 +34,7 @@ import { hasFeature } from './lib/permissions.js';
 import { billNotice } from './lib/finance/notices.js';
 import { NOTICES_KEY, GRACE, loadNotices, saveNotices, due as noticesDue, refreshRemote, touch as noticesTouch } from './lib/notices.js';
 import { sanitizePilot, urgentOnes, usualHour } from './lib/pilot.js';
-import { currentSuggestions, savePilotState } from './lib/pilot-run.js';
+import { currentSuggestions, savePilotState, loadPilotState } from './lib/pilot-run.js';
 import { today as finToday } from './lib/finance/model.js';
 import { downloadMedia, cancelDownload, revealDownload } from './lib/media-dl-run.js';
 import { sanitizeMediaDl, canDownload } from './lib/media-download.js';
@@ -631,7 +631,8 @@ async function runPilot({ force = false, now = Date.now() } = {}) {
   if (!force && state.notified === day) return null;
   const urgent = urgentOnes(list);
   if (!urgent.length) return null;
-  await savePilotState({ ...state, notified: day });
+  // relê na hora de gravar: as contas acima levam tempo, e um "Dispensar" feito nesse meio-tempo não pode se perder (0.9.9.0)
+  await savePilotState({ ...(await loadPilotState()), notified: day });
   const n = urgent.length;
   const head = `🧭 NeuroPilot: ${n} ${t(n === 1 ? 'coisa pede atenção' : 'coisas pedem atenção')}`;
   const lines = urgent.slice(0, 3).map((s) => `${s.icon} ${s.title}`).join('\n').slice(0, 250);
