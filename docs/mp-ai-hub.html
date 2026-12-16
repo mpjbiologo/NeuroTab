@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="futurista">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MP AI Hub — todos os chatbots de IA numa aba só</title>
+  <meta name="description" content="Extensão em desenvolvimento pelo criador da NeuroTab: ChatGPT, Gemini, Claude, DeepSeek e outros lado a lado, com o mesmo comando para todos, debate entre IAs e geradores de imagem. Usa as suas próprias contas, sem chaves de API.">
+  <meta property="og:title" content="MP AI Hub — todos os chatbots de IA numa aba só">
+  <meta property="og:description" content="Pergunte uma vez, compare as respostas de várias IAs e coloque-as para debater. Em breve para Chrome, Edge e Firefox.">
+  <link rel="icon" href="mp-ai-hub/icon.png">
+  <meta name="theme-color" content="#0f1d16">
+  <link rel="stylesheet" href="assets/theme.css">
+  <style>
+    /* Mesmo sistema de design do site da NeuroTab, com o verde do ícone do MP AI Hub no lugar do ciano. */
+    :root {
+      --card: var(--surface-solid); --line: var(--border); --muted: var(--text-2);
+      --hub: oklch(0.82 0.12 155); --hub-2: oklch(0.7 0.13 175); --hub-soft: oklch(0.82 0.12 155 / .14); --on-hub: oklch(0.2 0.04 160);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; font-family: var(--font-ui); }
+    h1, h2, h3, nav .brand { font-family: var(--font-display); }
+    a { color: var(--hub); text-underline-offset: 3px; }
+    .wrap { width: min(1120px, 92vw); margin: 0 auto; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--hub); border-radius: var(--radius-md); }
+
+    nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); background: var(--surface-strong); border-bottom: 1px solid var(--line); }
+    nav .wrap { display: flex; align-items: center; gap: 22px; height: 60px; }
+    nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+    nav .brand img { width: 30px; height: 30px; border-radius: 8px; }
+    nav .links { margin-left: auto; display: flex; gap: 20px; font-size: 14.5px; }
+    nav .links a { color: var(--muted); text-decoration: none; }
+    nav .links a:hover { color: var(--text); }
+    .lang-switch { display: flex; gap: 2px; margin-left: 14px; background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 9px; padding: 2px; }
+    .lang-switch button { border: 0; background: none; color: var(--muted); font: 600 12px var(--font-ui); padding: 5px 8px; border-radius: 7px; cursor: pointer; }
+    .lang-switch button.on { background: var(--tint-3); color: var(--text); }
+
+    header.hero { position: relative; overflow: hidden; padding: 76px 0 30px; text-align: center; isolation: isolate; }
+    header.hero::before {
+      content: ""; position: absolute; inset: -200px -10% auto; height: 700px; z-index: -1;
+      background: radial-gradient(40% 50% at 25% 40%, color-mix(in oklch, var(--hub-2) 28%, transparent), transparent 70%),
+                  radial-gradient(40% 50% at 75% 30%, color-mix(in oklch, var(--hub) 22%, transparent), transparent 70%);
+      filter: blur(30px);
+    }
+    .hero-icon { width: 84px; height: 84px; border-radius: 22px; box-shadow: var(--shadow-pop); }
+    .badge { display: inline-block; padding: 5px 13px; border-radius: 20px; background: var(--hub-soft); border: 1px solid color-mix(in oklch, var(--hub) 40%, transparent); font-size: 13px; color: var(--hub); font-weight: 600; }
+    h1 { font-size: clamp(34px, 5.6vw, 60px); line-height: 1.08; margin: 16px 0 16px; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance; }
+    h1 span { color: var(--hub); }
+    .lead { font-size: clamp(17px, 2vw, 20px); color: var(--muted); max-width: 740px; margin: 0 auto 28px; }
+    .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 12px; font-weight: 600; font-size: 15.5px; text-decoration: none; border: 1px solid var(--border-strong); color: var(--text); background: var(--tint-2); }
+    .btn:hover { background: var(--tint-3); }
+    .btn.primary { background: var(--hub); border: 0; color: var(--on-hub); box-shadow: var(--shadow-card); }
+    .btn.primary:hover { filter: brightness(1.06); }
+    .from-nt { margin: 18px auto 0; font-size: .92rem; color: var(--text-3); }
+
+    /* Ilustração do layout (não é captura de tela). */
+    .mock { margin: 46px auto 0; max-width: 980px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface-solid); box-shadow: var(--shadow-pop); overflow: hidden; text-align: left; }
+    .mock-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+    .mock-bar b { color: var(--text); font-family: var(--font-display); }
+    .mock-bar .seg { display: flex; gap: 4px; margin-left: 8px; }
+    .mock-bar .seg span { padding: 3px 10px; border-radius: 7px; background: var(--tint-1); }
+    .mock-bar .seg span.on { background: var(--hub-soft); color: var(--hub); }
+    .mock-body { display: grid; grid-template-columns: 1fr 260px; min-height: 300px; }
+    .mock-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px; }
+    .cell { border: 1px solid var(--line); border-radius: 10px; background: var(--field); display: flex; flex-direction: column; min-height: 130px; }
+    .cell header { display: flex; align-items: center; gap: 7px; padding: 6px 9px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--text-2); }
+    .cell header i { width: 16px; height: 16px; border-radius: 5px; background: var(--tint-3); font-style: normal; font-size: 9px; display: grid; place-items: center; color: var(--text); }
+    .cell header em { margin-left: auto; font-style: normal; font-size: 10px; font-weight: 700; color: var(--on-hub); background: var(--hub); padding: 1px 7px; border-radius: 999px; }
+    .lines { padding: 10px; display: grid; gap: 6px; }
+    .lines span { height: 7px; border-radius: 4px; background: var(--tint-3); }
+    .mock-side { border-left: 1px solid var(--line); padding: 14px; display: grid; gap: 10px; align-content: start; font-size: 13px; }
+    .mock-side .field { height: 70px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); padding: 8px 10px; color: var(--text-3); }
+    .mock-side .send { border-radius: 10px; background: var(--hub); color: var(--on-hub); font-weight: 600; text-align: center; padding: 8px; }
+    .mock-side .row { display: flex; justify-content: space-between; color: var(--text-2); }
+    .mock-side .row em { font-style: normal; color: var(--hub); font-weight: 600; font-size: 11px; }
+    .mock-cap { font-size: 12px; color: var(--text-3); text-align: center; margin: 10px 0 0; }
+    @media (max-width: 760px) { .cell header em { display: none; } .cell { min-height: 90px; } .mock-bar .seg span { padding: 3px 6px; } .mock-body { grid-template-columns: 1fr; } .mock-side { border-left: 0; border-top: 1px solid var(--line); } .mock-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    section { padding: 64px 0; }
+    h2 { font-size: clamp(27px, 4vw, 38px); letter-spacing: -0.015em; font-weight: 600; margin: 0 0 10px; text-align: center; text-wrap: balance; }
+    .sub { text-align: center; color: var(--muted); max-width: 700px; margin: 0 auto 38px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .feat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+    .feat .ic { font-size: 26px; line-height: 1; }
+    .feat h3 { margin: 12px 0 6px; font-size: 18px; font-weight: 600; }
+    .feat p { margin: 0; color: var(--muted); font-size: 15px; }
+    .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .mode { background: linear-gradient(160deg, var(--hub-soft), transparent 60%), var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px; }
+    .mode h3 { margin: 0 0 8px; font-size: 22px; }
+    .mode p { margin: 0 0 12px; color: var(--muted); }
+    .mode ul { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 15px; }
+    .mode li { margin: 4px 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 860px; margin: 0 auto; }
+    .chip { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--tint-1); font-size: 14.5px; }
+    .chip.img { border-color: color-mix(in oklch, var(--hub) 35%, transparent); }
+    .chip small { color: var(--text-3); margin-left: 4px; }
+    .legend { text-align: center; color: var(--text-3); font-size: 13.5px; margin-top: 14px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+    .box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }
+    .box h3 { margin: 0 0 8px; font-size: 19px; }
+    .box ul { margin: 0; padding-left: 18px; color: var(--text-2); }
+    .box li { margin: 6px 0; }
+    .note { max-width: 860px; margin: 22px auto 0; padding: 14px 18px; border-radius: 14px; border: 1px solid color-mix(in oklch, var(--warn) 50%, transparent); background: color-mix(in oklch, var(--warn) 10%, transparent); font-size: 14.5px; color: var(--text); }
+    .status { text-align: center; }
+    .status .btn { margin-top: 8px; }
+    footer { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--muted); font-size: 14px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    @media (max-width: 760px) { nav .links { display: none; } .lang-switch { margin-left: auto; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="wrap">
+      <a class="brand" href="#" aria-label="MP AI Hub"><img src="mp-ai-hub/icon.png" alt=""><span>MP AI Hub</span></a>
+      <div class="links">
+        <a href="#modos" data-i="n1">Modos</a>
+        <a href="#recursos" data-i="n2">Recursos</a>
+        <a href="#chats" data-i="n3">Chats</a>
+        <a href="#privacidade" data-i="n4">Privacidade</a>
+        <a href="./" data-i="n5">← NeuroTab</a>
+      </div>
+      <div class="lang-switch" aria-label="Idioma"><button data-lang="pt-BR" title="Português">PT</button><button data-lang="en" title="English">EN</button><button data-lang="es" title="Español">ES</button></div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <img class="hero-icon" src="mp-ai-hub/icon.svg" alt="" width="84" height="84">
+      <p><span class="badge" data-i="h0">Em desenvolvimento · em breve</span></p>
+      <h1 data-i="h1">Todos os seus chatbots de IA <span>numa aba só</span></h1>
+      <p class="lead" data-i="h2">Escreva uma vez e envie para o ChatGPT, o Gemini, o Claude, o DeepSeek e outros ao mesmo tempo. Compare as respostas lado a lado, junte tudo num resumo ou coloque as IAs para debater entre si. Usa as contas que você já tem no navegador: sem chaves de API.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://www.threads.net/@mpjbiologo" target="_blank" rel="noopener" data-i="h3">Quero ser avisado no lançamento</a>
+        <a class="btn" href="#modos" data-i="h4">Ver como funciona ↓</a>
+      </div>
+      <p class="from-nt" data-i="h5">Do mesmo desenvolvedor da <a href="./">NeuroTab</a>.</p>
+
+      <figure class="mock" aria-label="Ilustração do modo Mosaico">
+        <div class="mock-bar"><b>MP AI Hub</b><div class="seg"><span class="on" data-i="m1">Mosaico</span><span data-i="m2">Conversa</span><span data-i="m3">Imagens</span></div></div>
+        <div class="mock-body">
+          <div class="mock-grid">
+            <div class="cell"><header><i>C</i>ChatGPT<em data-i="m4">RESPONDEU</em></header><div class="lines"><span style="width:90%"></span><span style="width:75%"></span><span style="width:82%"></span><span style="width:40%"></span></div></div>
+            <div class="cell"><header><i>G</i>Gemini<em data-i="m4">RESPONDEU</em></header><div class="lines"><span style="width:85%"></span><span style="width:92%"></span><span style="width:60%"></span></div></div>
+            <div class="cell"><header><i>Cl</i>Claude<em data-i="m4">RESPONDEU</em></header><div class="lines"><span style="width:70%"></span><span style="width:88%"></span><span style="width:78%"></span><span style="width:52%"></span></div></div>
+            <div class="cell"><header><i>D</i>DeepSeek<em data-i="m4">RESPONDEU</em></header><div class="lines"><span style="width:93%"></span><span style="width:66%"></span></div></div>
+            <div class="cell"><header><i>X</i>Grok<em data-i="m4">RESPONDEU</em></header><div class="lines"><span style="width:80%"></span><span style="width:72%"></span><span style="width:86%"></span></div></div>
+            <div class="cell"><header><i>P</i>Perplexity<em data-i="m4">RESPONDEU</em></header><div class="lines"><span style="width:76%"></span><span style="width:90%"></span><span style="width:45%"></span></div></div>
+          </div>
+          <div class="mock-side">
+            <b data-i="m5">Enviar para todos</b>
+            <div class="field" data-i="m6">Qual é a melhor forma de…</div>
+            <div class="send" data-i="m7">Enviar para 6 chats</div>
+            <div class="row"><span data-i="m8">Juntar e resumir</span><em>✓</em></div>
+            <div class="row"><span data-i="m9">Anexos para todos</span><em>✓</em></div>
+          </div>
+        </div>
+      </figure>
+      <p class="mock-cap" data-i="m0">Ilustração do modo Mosaico. Capturas reais na época do lançamento.</p>
+    </div>
+  </header>
+
+  <section id="modos">
+    <div class="wrap">
+      <h2 data-i="s1">Três modos de trabalhar</h2>
+      <p class="sub" data-i="s2">Cada chatbot abre com a sua própria conta, dentro de uma única aba do navegador.</p>
+      <div class="modes">
+        <div class="mode">
+          <h3 data-i="a1">🧩 Mosaico</h3>
+          <p data-i="a2">Até 10 chats lado a lado, recebendo o mesmo comando.</p>
+          <ul>
+            <li data-i="a3">Um campo só, com <b>anexos e imagens para todos</b> de uma vez</li>
+            <li data-i="a4"><b>Juntar e resumir:</b> uma IA da sua escolha lê todas as respostas e entrega uma resposta consolidada, os pontos em comum e as diferenças</li>
+            <li data-i="a5">Layouts em grade, colunas, linhas, <b>janelas</b> (cascata, lado a lado, minimizar e maximizar) e <b>carrossel 3D</b></li>
+          </ul>
+        </div>
+        <div class="mode">
+          <h3 data-i="b1">💬 Conversa</h3>
+          <p data-i="b2">As IAs se revezam e respondem umas às outras sobre um tema.</p>
+          <ul>
+            <li data-i="b3">Você acompanha de quem é a vez e pode <b>intervir</b>, pular a vez ou tirar um chat da roda</li>
+            <li data-i="b4">Estilos de debate, limite de palavras, rodadas e o que fazer quando um chat não responde</li>
+            <li data-i="b5"><b>Ollama</b> (IA local, opcional) como moderador, e um <b>resumo do debate</b> no final</li>
+          </ul>
+        </div>
+        <div class="mode">
+          <h3 data-i="c1">🎨 Imagens</h3>
+          <p data-i="c2">O mesmo pedido de imagem em vários geradores.</p>
+          <ul>
+            <li data-i="c3">Ideogram, Leonardo.Ai, Bing Image Creator, Midjourney e os chats que também desenham</li>
+            <li data-i="c4">Ajuda para <b>melhorar o prompt</b> antes de enviar</li>
+            <li data-i="c5"><b>Galeria</b> com as imagens coletadas de todos os sites</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="recursos" style="padding-top:20px">
+    <div class="wrap">
+      <h2 data-i="r0">Feito para o dia a dia</h2>
+      <p class="sub" data-i="r00">Os sites mudam o tempo todo. O Hub foi pensado para continuar funcionando e mostrar com clareza quando algo dá errado.</p>
+      <div class="grid">
+        <div class="feat"><div class="ic">⚡</div><h3 data-i="r1">Ações em todos</h3><p data-i="r2">Nova conversa, conversa anônima, recarregar e parar respostas em todos os chats com um clique.</p></div>
+        <div class="feat"><div class="ic">🩺</div><h3 data-i="r3">Diagnóstico</h3><p data-i="r4">Mostra se cada chat está pronto, pedindo login, verificação anti-robô ou com limite de uso, e um teste completo que aponta em que etapa algo falhou.</p></div>
+        <div class="feat"><div class="ic">🪟</div><h3 data-i="r5">Abre em aba quando precisa</h3><p data-i="r6">Sites que não aceitam ficar em quadro abrem numa aba separada, controlada pelo Hub, sem atrapalhar a página principal.</p></div>
+        <div class="feat"><div class="ic">➕</div><h3 data-i="r7">Adicione seus chats</h3><p data-i="r8">Cadastre um chatbot que ainda não está na lista, e receba avisos quando houver novos chats disponíveis.</p></div>
+        <div class="feat"><div class="ic">🔄</div><h3 data-i="r9">Seletores atualizáveis</h3><p data-i="r10">Quando um site muda o layout, a correção pode chegar sem reinstalar a extensão, num arquivo assinado digitalmente.</p></div>
+        <div class="feat"><div class="ic">🍪</div><h3 data-i="r11">Menos cliques</h3><p data-i="r12">Avisos de cookies recusados (ou aceitos) automaticamente, fila de envio com intervalo configurável e temas claro e escuro.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="chats" style="padding-top:20px">
+    <div class="wrap">
+      <h2 data-i="k1">Chats compatíveis</h2>
+      <p class="sub" data-i="k2">15 serviços na lista, e você pode adicionar outros.</p>
+      <div class="chips">
+        <span class="chip">ChatGPT</span><span class="chip">Google Gemini</span><span class="chip">Claude</span><span class="chip">DeepSeek</span><span class="chip">Grok</span><span class="chip">Perplexity</span><span class="chip">Mistral</span><span class="chip">Qwen</span><span class="chip">Microsoft Copilot</span><span class="chip">Meta AI</span><span class="chip">Muse</span>
+        <span class="chip img">Ideogram<small>*</small></span><span class="chip img">Leonardo.Ai<small>*</small></span><span class="chip img">Bing Image Creator</span><span class="chip img">Midjourney<small>*</small></span>
+      </div>
+      <p class="legend" data-i="k3">* Geradores de imagem que pedem créditos do próprio site. Cada serviço segue as regras e os limites da sua conta.</p>
+    </div>
+  </section>
+
+  <section id="privacidade" style="padding-top:20px">
+    <div class="wrap">
+      <h2 data-i="p0">Privacidade em primeiro lugar</h2>
+      <p class="sub" data-i="p00">Mesma filosofia da NeuroTab: o que é seu fica no seu navegador.</p>
+      <div class="two">
+        <div class="box">
+          <h3 data-i="p1">Como funciona</h3>
+          <ul>
+            <li data-i="p2">Os chats abrem com a <b>sua sessão</b> no navegador, como se você abrisse cada site</li>
+            <li data-i="p3"><b>Sem chaves de API</b> e sem pagar nada a mais: vale o plano que você já tem em cada serviço</li>
+            <li data-i="p4">O Ollama (opcional) roda no seu computador</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3 data-i="p5">O que o Hub não faz</h3>
+          <ul>
+            <li data-i="p6">Não tem servidor próprio e não guarda suas conversas</li>
+            <li data-i="p7">Não lê nem exporta senhas, cookies ou tokens</li>
+            <li data-i="p8">Não usa análise de uso (analytics) nem anúncios</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note" data-i="p9">⚠️ Alguns chatbots ainda bloqueiam ou limitam o uso fora do site deles. O Hub avisa quando isso acontece e, quando dá, abre o chat numa aba separada. O MP AI Hub é um projeto independente, sem ligação com OpenAI, Google, Anthropic, Microsoft, Meta ou os demais serviços citados.</p>
+    </div>
+  </section>
+
+  <section class="status" style="padding-top:20px">
+    <div class="wrap">
+      <h2 data-i="z1">Quando sai?</h2>
+      <p class="sub" data-i="z2">O MP AI Hub está em testes e chega em breve para Chrome, Edge e Firefox. Siga no Threads para saber do lançamento e mandar sugestões.</p>
+      <a class="btn primary" href="https://www.threads.net/@mpjbiologo" target="_blank" rel="noopener" data-i="z3">Seguir @mpjbiologo no Threads</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Marcos de Paula Júnior</span>
+      <span><a href="./" data-i="f1">NeuroTab</a> · <a href="https://www.threads.net/@mpjbiologo" target="_blank" rel="noopener">Threads</a></span>
+    </div>
+  </footer>
+
+  <script>
+    // Tradução da página (pt-BR no HTML; en/es aqui). Usa a mesma escolha de idioma do site da NeuroTab.
+    const I18N = {
+      en: {
+        n1: 'Modes', n2: 'Features', n3: 'Chats', n4: 'Privacy', n5: '← NeuroTab',
+        h0: 'In development · coming soon', h1: 'All your AI chatbots <span>in a single tab</span>',
+        h2: 'Write once and send it to ChatGPT, Gemini, Claude, DeepSeek and others at the same time. Compare the answers side by side, merge them into one summary or let the AIs debate each other. It uses the accounts you already have in your browser: no API keys.',
+        h3: 'Notify me at launch', h4: 'See how it works ↓', h5: 'From the developer of <a href="./">NeuroTab</a>.',
+        m0: 'Illustration of the Mosaic mode. Real screenshots at launch.', m1: 'Mosaic', m2: 'Conversation', m3: 'Images', m4: 'ANSWERED', m5: 'Send to all', m6: 'What is the best way to…', m7: 'Send to 6 chats', m8: 'Merge and summarize', m9: 'Attachments to all',
+        s1: 'Three ways to work', s2: 'Each chatbot opens with your own account, inside a single browser tab.',
+        a1: '🧩 Mosaic', a2: 'Up to 10 chats side by side, receiving the same prompt.', a3: 'One input, with <b>attachments and images for all</b> at once', a4: '<b>Merge and summarize:</b> an AI of your choice reads every answer and gives a consolidated answer, common ground and differences', a5: 'Grid, columns, rows, <b>windows</b> (cascade, tile, minimize and maximize) and a <b>3D carousel</b>',
+        b1: '💬 Conversation', b2: 'The AIs take turns and reply to each other on a topic.', b3: 'Follow whose turn it is and <b>step in</b>, skip a turn or remove a chat', b4: 'Debate styles, word limits, rounds and what to do when a chat does not answer', b5: '<b>Ollama</b> (local AI, optional) as moderator, and a <b>debate summary</b> at the end',
+        c1: '🎨 Images', c2: 'The same image request to several generators.', c3: 'Ideogram, Leonardo.Ai, Bing Image Creator, Midjourney and the chats that also draw', c4: 'Help to <b>improve the prompt</b> before sending', c5: '<b>Gallery</b> with the images collected from every site',
+        r0: 'Made for everyday use', r00: 'Sites change all the time. The Hub is built to keep working and to show clearly when something goes wrong.',
+        r1: 'Actions on all', r2: 'New chat, anonymous chat, reload and stop answers in every chat with one click.', r3: 'Diagnostics', r4: 'Shows whether each chat is ready, asking for login, a bot check or out of usage, plus a full test that points to the step that failed.', r5: 'Opens in a tab when needed', r6: 'Sites that refuse to stay in a frame open in a separate tab controlled by the Hub, without disturbing the main page.', r7: 'Add your own chats', r8: 'Add a chatbot that is not on the list yet, and get notified when new chats are available.', r9: 'Updatable selectors', r10: 'When a site changes its layout, the fix can arrive without reinstalling the extension, in a digitally signed file.', r11: 'Fewer clicks', r12: 'Cookie banners rejected (or accepted) automatically, a send queue with a configurable interval and light and dark themes.',
+        k1: 'Supported chats', k2: '15 services on the list, and you can add others.', k3: '* Image generators that require the site’s own credits. Each service follows the rules and limits of your account.',
+        p0: 'Privacy first', p00: 'Same philosophy as NeuroTab: what is yours stays in your browser.', p1: 'How it works', p2: 'Chats open with <b>your session</b> in the browser, just as if you opened each site', p3: '<b>No API keys</b> and nothing extra to pay: the plan you already have on each service applies', p4: 'Ollama (optional) runs on your computer', p5: 'What the Hub does not do', p6: 'It has no server of its own and does not store your conversations', p7: 'It does not read or export passwords, cookies or tokens', p8: 'No analytics and no ads',
+        p9: '⚠️ Some chatbots still block or limit use outside their own site. The Hub tells you when this happens and, when possible, opens the chat in a separate tab. MP AI Hub is an independent project, not affiliated with OpenAI, Google, Anthropic, Microsoft, Meta or the other services mentioned.',
+        z1: 'When is it coming?', z2: 'MP AI Hub is in testing and is coming soon to Chrome, Edge and Firefox. Follow on Threads to hear about the launch and send suggestions.', z3: 'Follow @mpjbiologo on Threads', f1: 'NeuroTab'
+      },
+      es: {
+        n1: 'Modos', n2: 'Funciones', n3: 'Chats', n4: 'Privacidad', n5: '← NeuroTab',
+        h0: 'En desarrollo · muy pronto', h1: 'Todos tus chatbots de IA <span>en una sola pestaña</span>',
+        h2: 'Escribe una vez y envíalo a ChatGPT, Gemini, Claude, DeepSeek y otros al mismo tiempo. Compara las respuestas lado a lado, únelas en un resumen o pon a las IA a debatir entre sí. Usa las cuentas que ya tienes en el navegador: sin claves de API.',
+        h3: 'Avísame en el lanzamiento', h4: 'Ver cómo funciona ↓', h5: 'Del mismo desarrollador de <a href="./">NeuroTab</a>.',
+        m0: 'Ilustración del modo Mosaico. Capturas reales en el lanzamiento.', m1: 'Mosaico', m2: 'Conversación', m3: 'Imágenes', m4: 'RESPONDIÓ', m5: 'Enviar a todos', m6: '¿Cuál es la mejor forma de…', m7: 'Enviar a 6 chats', m8: 'Unir y resumir', m9: 'Adjuntos para todos',
+        s1: 'Tres modos de trabajar', s2: 'Cada chatbot se abre con tu propia cuenta, dentro de una sola pestaña del navegador.',
+        a1: '🧩 Mosaico', a2: 'Hasta 10 chats lado a lado, recibiendo el mismo mensaje.', a3: 'Un solo campo, con <b>adjuntos e imágenes para todos</b> a la vez', a4: '<b>Unir y resumir:</b> una IA de tu elección lee todas las respuestas y entrega una respuesta consolidada, los puntos en común y las diferencias', a5: 'Cuadrícula, columnas, filas, <b>ventanas</b> (cascada, mosaico, minimizar y maximizar) y <b>carrusel 3D</b>',
+        b1: '💬 Conversación', b2: 'Las IA se turnan y se responden entre sí sobre un tema.', b3: 'Sigue de quién es el turno y puedes <b>intervenir</b>, saltar un turno o sacar un chat', b4: 'Estilos de debate, límite de palabras, rondas y qué hacer si un chat no responde', b5: '<b>Ollama</b> (IA local, opcional) como moderador, y un <b>resumen del debate</b> al final',
+        c1: '🎨 Imágenes', c2: 'El mismo pedido de imagen en varios generadores.', c3: 'Ideogram, Leonardo.Ai, Bing Image Creator, Midjourney y los chats que también dibujan', c4: 'Ayuda para <b>mejorar el prompt</b> antes de enviar', c5: '<b>Galería</b> con las imágenes recogidas de todos los sitios',
+        r0: 'Hecho para el día a día', r00: 'Los sitios cambian todo el tiempo. El Hub está pensado para seguir funcionando y mostrar con claridad cuando algo falla.',
+        r1: 'Acciones en todos', r2: 'Nueva conversación, conversación anónima, recargar y detener respuestas en todos los chats con un clic.', r3: 'Diagnóstico', r4: 'Muestra si cada chat está listo, pide inicio de sesión, verificación anti-robot o llegó al límite de uso, y una prueba completa que indica en qué paso algo falló.', r5: 'Se abre en pestaña cuando hace falta', r6: 'Los sitios que no aceptan quedarse en un marco se abren en una pestaña aparte, controlada por el Hub, sin molestar la página principal.', r7: 'Agrega tus chats', r8: 'Registra un chatbot que aún no está en la lista y recibe avisos cuando haya nuevos chats disponibles.', r9: 'Selectores actualizables', r10: 'Cuando un sitio cambia su diseño, la corrección puede llegar sin reinstalar la extensión, en un archivo firmado digitalmente.', r11: 'Menos clics', r12: 'Avisos de cookies rechazados (o aceptados) automáticamente, cola de envío con intervalo configurable y temas claro y oscuro.',
+        k1: 'Chats compatibles', k2: '15 servicios en la lista, y puedes agregar otros.', k3: '* Generadores de imágenes que piden créditos del propio sitio. Cada servicio sigue las reglas y los límites de tu cuenta.',
+        p0: 'Privacidad primero', p00: 'La misma filosofía de NeuroTab: lo que es tuyo se queda en tu navegador.', p1: 'Cómo funciona', p2: 'Los chats se abren con <b>tu sesión</b> en el navegador, como si abrieras cada sitio', p3: '<b>Sin claves de API</b> y sin pagar nada extra: vale el plan que ya tienes en cada servicio', p4: 'Ollama (opcional) se ejecuta en tu computadora', p5: 'Lo que el Hub no hace', p6: 'No tiene servidor propio y no guarda tus conversaciones', p7: 'No lee ni exporta contraseñas, cookies ni tokens', p8: 'Sin análisis de uso (analytics) ni anuncios',
+        p9: '⚠️ Algunos chatbots aún bloquean o limitan el uso fuera de su sitio. El Hub avisa cuando ocurre y, cuando es posible, abre el chat en una pestaña aparte. MP AI Hub es un proyecto independiente, sin vínculo con OpenAI, Google, Anthropic, Microsoft, Meta ni los demás servicios citados.',
+        z1: '¿Cuándo sale?', z2: 'MP AI Hub está en pruebas y llega pronto a Chrome, Edge y Firefox. Síguelo en Threads para enterarte del lanzamiento y enviar sugerencias.', z3: 'Seguir a @mpjbiologo en Threads', f1: 'NeuroTab'
+      }
+    };
+    const ORIGINAL = {};
+    document.querySelectorAll('[data-i]').forEach(el => { ORIGINAL[el.dataset.i] ??= el.innerHTML; });
+    const META = {
+      'pt-BR': { title: document.title, aria: 'Ilustração do modo Mosaico' },
+      en: { title: 'MP AI Hub — all your AI chatbots in a single tab', aria: 'Illustration of the Mosaic mode' },
+      es: { title: 'MP AI Hub — todos tus chatbots de IA en una sola pestaña', aria: 'Ilustración del modo Mosaico' }
+    };
+    function apply(lang) {
+      const dict = I18N[lang] || {};
+      document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = dict[el.dataset.i] ?? ORIGINAL[el.dataset.i]; });
+      document.documentElement.lang = lang;
+      document.title = META[lang].title;
+      document.querySelector('.mock').setAttribute('aria-label', META[lang].aria);
+      document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+    }
+    const saved = (() => { try { return localStorage.getItem('neurotab-lang'); } catch { return null; } })();
+    const guess = (() => { const l = ((navigator.languages && navigator.languages[0]) || navigator.language || 'pt-BR').toLowerCase(); return l.startsWith('pt') ? 'pt-BR' : l.startsWith('es') ? 'es' : 'en'; })();
+    apply(saved && META[saved] ? saved : guess);
+    document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => {
+      apply(b.dataset.lang);
+      try { localStorage.setItem('neurotab-lang', b.dataset.lang); } catch {}
+    }));
+  </script>
+</body>
+</html>
