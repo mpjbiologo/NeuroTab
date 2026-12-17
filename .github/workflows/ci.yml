@@ -5,7 +5,16 @@ name: Testes
 on:
   push:
     branches: ['**']
+    # Mudanças só na página do MP AI Hub e no sitemap não mexem na extensão nem nos arquivos que os testes leem.
+    paths-ignore:
+      - 'docs/mp-ai-hub.html'
+      - 'docs/mp-ai-hub/**'
+      - 'docs/sitemap.xml'
   pull_request:
+    paths-ignore:
+      - 'docs/mp-ai-hub.html'
+      - 'docs/mp-ai-hub/**'
+      - 'docs/sitemap.xml'
   workflow_call:
   workflow_dispatch:
 
