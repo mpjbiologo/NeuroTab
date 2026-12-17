@@ -7,6 +7,23 @@
   <meta name="description" content="Extensão em desenvolvimento pelo criador da NeuroTab: ChatGPT, Gemini, Claude, DeepSeek e outros lado a lado, com o mesmo comando para todos, debate entre IAs e geradores de imagem. Usa as suas próprias contas, sem chaves de API.">
   <meta property="og:title" content="MP AI Hub — todos os chatbots de IA numa aba só">
   <meta property="og:description" content="Pergunte uma vez, compare as respostas de várias IAs e coloque-as para debater. Em breve para Chrome, Edge e Firefox.">
+  <link rel="canonical" href="https://mpjbiologo.github.io/NeuroTab/mp-ai-hub.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://mpjbiologo.github.io/NeuroTab/mp-ai-hub.html">
+  <link rel="alternate" hreflang="en" href="https://mpjbiologo.github.io/NeuroTab/mp-ai-hub.html?lang=en">
+  <link rel="alternate" hreflang="es" href="https://mpjbiologo.github.io/NeuroTab/mp-ai-hub.html?lang=es">
+  <link rel="alternate" hreflang="x-default" href="https://mpjbiologo.github.io/NeuroTab/mp-ai-hub.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mpjbiologo.github.io/NeuroTab/mp-ai-hub.html">
+  <meta property="og:site_name" content="MP AI Hub">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:image" content="https://mpjbiologo.github.io/NeuroTab/mp-ai-hub/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MP AI Hub: ChatGPT, Gemini, DeepSeek e Grok lado a lado numa só aba">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MP AI Hub — todos os chatbots de IA numa aba só">
+  <meta name="twitter:description" content="Pergunte uma vez, compare as respostas de várias IAs e coloque-as para debater. Em breve para Chrome, Edge e Firefox.">
+  <meta name="twitter:image" content="https://mpjbiologo.github.io/NeuroTab/mp-ai-hub/share.jpg">
   <link rel="icon" href="mp-ai-hub/icon.png">
   <meta name="theme-color" content="#0f1d16">
   <link rel="stylesheet" href="assets/theme.css">
@@ -25,6 +42,8 @@
     .wrap { width: min(1120px, 92vw); margin: 0 auto; }
     a:focus-visible, button:focus-visible, summary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--hub); border-radius: var(--radius-md); }
 
+    .skip { position: absolute; left: 12px; top: -60px; z-index: 20; padding: 10px 14px; border-radius: 10px; background: var(--hub); color: var(--on-hub); font-weight: 600; text-decoration: none; }
+    .skip:focus { top: 12px; }
     nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); background: var(--surface-strong); border-bottom: 1px solid var(--line); }
     nav .wrap { display: flex; align-items: center; gap: 22px; height: 60px; }
     nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
@@ -56,11 +75,16 @@
     .from-nt { margin: 18px auto 0; font-size: .92rem; color: var(--text-3); }
 
     .hero-video { margin: 42px auto 0; max-width: 1040px; border-radius: 16px; border: 1px solid var(--line); overflow: hidden; box-shadow: var(--shadow-pop); background: #000; }
-    .hero-video video, .clip video { display: block; width: 100%; height: auto; }
-    .clips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .hero-video video, .clip video { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 634; }
+    .vwrap { position: relative; }
+    .vbtns { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+    .vbtn { width: 36px; height: 36px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(10,14,20,.72); color: #fff; font: 600 14px/1 var(--font-ui); display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(6px); }
+    .vbtn:hover { background: rgba(10,14,20,.9); }
+    .clips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 1000px) { .clips { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 760px) { .clips { grid-template-columns: 1fr; } }
     .clip { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-    .clip video { background: #000; cursor: zoom-in; }
+    .clip video { background: #000; }
     .clip figcaption { padding: 14px 18px 16px; }
     .clip figcaption b { display: block; font-family: var(--font-display); font-size: 17px; margin-bottom: 2px; }
     .clip figcaption span { color: var(--muted); font-size: 14.5px; }
@@ -101,6 +125,7 @@
   </style>
 </head>
 <body>
+  <a class="skip" href="#conteudo" data-i="sk">Pular para o conteúdo</a>
   <nav>
     <div class="wrap">
       <a class="brand" href="#" aria-label="MP AI Hub"><img src="mp-ai-hub/icon.png" alt=""><span>MP AI Hub</span></a>
@@ -129,12 +154,13 @@
       <p class="from-nt" data-i="h5">Do mesmo desenvolvedor da <a href="./">NeuroTab</a>.</p>
 
       <figure class="hero-video">
-        <video src="mp-ai-hub/video/mosaico.mp4" poster="mp-ai-hub/video/mosaico.jpg" muted loop playsinline autoplay preload="metadata" width="1280" height="634" aria-label="Vídeo: o modo Mosaico enviando a mesma pergunta para ChatGPT, Gemini, DeepSeek e Grok"></video>
+        <video data-clip="carrossel" muted loop playsinline preload="none" width="1280" height="634" aria-label="Vídeo: os chats girando no carrossel 3D do MP AI Hub"></video>
       </figure>
-      <p class="mock-cap" data-i="m0">Gravação real: a mesma pergunta enviada para 4 chats de uma vez (2× mais rápido).</p>
+      <p class="mock-cap" data-i="m0">Gravação real do carrossel 3D. Nome e histórico das contas foram borrados.</p>
     </div>
   </header>
 
+  <main id="conteudo">
   <section id="modos">
     <div class="wrap">
       <h2 data-i="s1">Três modos de trabalhar</h2>
@@ -174,12 +200,11 @@
   <section id="videos" style="padding-top:20px">
     <div class="wrap">
       <h2 data-i="v0">Veja funcionando</h2>
-      <p class="sub" data-i="v00">Gravações reais da versão em testes, no Microsoft Edge. Clique num vídeo para ver em tela cheia.</p>
+      <p class="sub" data-i="v00">Gravações reais da versão em testes, no Microsoft Edge. Nome e histórico das contas foram borrados.</p>
       <div class="clips">
-        <figure class="clip"><video src="mp-ai-hub/video/mosaico.mp4" poster="mp-ai-hub/video/mosaico.jpg" muted loop playsinline preload="none" width="1280" height="634"></video><figcaption><b data-i="v1">Mosaico</b><span data-i="v2">A mesma pergunta para quatro chats de uma vez. (2×)</span></figcaption></figure>
-        <figure class="clip"><video src="mp-ai-hub/video/conversa.mp4" poster="mp-ai-hub/video/conversa.jpg" muted loop playsinline preload="none" width="1280" height="634"></video><figcaption><b data-i="v3">Conversa</b><span data-i="v4">ChatGPT, Gemini, DeepSeek, Copilot e Meta AI debatem “Capitu traiu ou não?”, com o Ollama moderando e o resumo do debate no fim. (6×)</span></figcaption></figure>
-        <figure class="clip"><video src="mp-ai-hub/video/imagens.mp4" poster="mp-ai-hub/video/imagens.jpg" muted loop playsinline preload="none" width="1280" height="634"></video><figcaption><b data-i="v5">Imagens</b><span data-i="v6">O prompt é melhorado e vai para vários geradores ao mesmo tempo. (3×)</span></figcaption></figure>
-        <figure class="clip"><video src="mp-ai-hub/video/carrossel.mp4" poster="mp-ai-hub/video/carrossel.jpg" muted loop playsinline preload="none" width="1280" height="634"></video><figcaption><b data-i="v7">Carrossel 3D</b><span data-i="v8">Os chats giram com as setas do teclado, a roda do mouse ou um clique.</span></figcaption></figure>
+        <figure class="clip"><video data-clip="conversa" muted loop playsinline preload="none" width="1280" height="634"></video><figcaption><b data-i="v3">Conversa</b><span data-i="v4">ChatGPT, Gemini, DeepSeek, Copilot e Meta AI debatem “Capitu traiu ou não?”, com o Ollama moderando e o resumo do debate no fim. (6×)</span></figcaption></figure>
+        <figure class="clip"><video data-clip="imagens" muted loop playsinline preload="none" width="1280" height="634"></video><figcaption><b data-i="v5">Imagens</b><span data-i="v6">O prompt é melhorado e vai para vários geradores ao mesmo tempo. (3×)</span></figcaption></figure>
+        <figure class="clip"><video data-clip="mosaico" muted loop playsinline preload="none" width="1280" height="634"></video><figcaption><b data-i="v1">Mosaico</b><span data-i="v2">A mesma pergunta para quatro chats de uma vez. (2×)</span></figcaption></figure>
       </div>
     </div>
   </section>
@@ -249,6 +274,8 @@
     </div>
   </section>
 
+  </main>
+
   <footer>
     <div class="wrap">
       <span>© 2026 Marcos de Paula Júnior</span>
@@ -264,7 +291,7 @@
         h0: 'In development · coming soon', h1: 'All your AI chatbots <span>in a single tab</span>',
         h2: 'Write once and send it to ChatGPT, Gemini, Claude, DeepSeek and others at the same time. Compare the answers side by side, merge them into one summary or let the AIs debate each other. It uses the accounts you already have in your browser: no API keys.',
         h3: 'Notify me at launch', h4: 'See how it works ↓', h5: 'From the developer of <a href="./">NeuroTab</a>.',
-        m0: 'Real recording: the same question sent to 4 chats at once (2× speed).', n6: 'Videos', v0: 'See it in action', v00: 'Real recordings of the version in testing, in Microsoft Edge. Click a video to watch full screen.', v1: 'Mosaic', v2: 'The same question to four chats at once. (2×)', v3: 'Conversation', v4: 'ChatGPT, Gemini, DeepSeek, Copilot and Meta AI debate a Brazilian classic novel, with Ollama moderating and the debate summary at the end. (6×)', v5: 'Images', v6: 'The prompt is improved and sent to several generators at the same time. (3×)', v7: '3D carousel', v8: 'The chats spin with the arrow keys, the mouse wheel or a click.', z4: 'Follow on Instagram', s1: 'Three ways to work', s2: 'Each chatbot opens with your own account, inside a single browser tab.',
+        m0: 'Real recording of the 3D carousel. Account names and history were blurred.', sk: 'Skip to content', pa: 'Pause video', pl: 'Play video', fs: 'Full screen', n6: 'Videos', v0: 'See it in action', v00: 'Real recordings of the version in testing, in Microsoft Edge. Account names and history were blurred.', v1: 'Mosaic', v2: 'The same question to four chats at once. (2×)', v3: 'Conversation', v4: 'ChatGPT, Gemini, DeepSeek, Copilot and Meta AI debate a Brazilian classic novel, with Ollama moderating and the debate summary at the end. (6×)', v5: 'Images', v6: 'The prompt is improved and sent to several generators at the same time. (3×)', v7: '3D carousel', v8: 'The chats spin with the arrow keys, the mouse wheel or a click.', z4: 'Follow on Instagram', s1: 'Three ways to work', s2: 'Each chatbot opens with your own account, inside a single browser tab.',
         a1: '🧩 Mosaic', a2: 'Up to 10 chats side by side, receiving the same prompt.', a3: 'One input, with <b>attachments and images for all</b> at once', a4: '<b>Merge and summarize:</b> an AI of your choice reads every answer and gives a consolidated answer, common ground and differences', a5: 'Grid, columns, rows, <b>windows</b> (cascade, tile, minimize and maximize) and a <b>3D carousel</b>',
         b1: '💬 Conversation', b2: 'The AIs take turns and reply to each other on a topic.', b3: 'Follow whose turn it is and <b>step in</b>, skip a turn or remove a chat', b4: 'Debate styles, word limits, rounds and what to do when a chat does not answer', b5: '<b>Ollama</b> (local AI, optional) as moderator, and a <b>debate summary</b> at the end',
         c1: '🎨 Images', c2: 'The same image request to several generators.', c3: 'Ideogram, Leonardo.Ai, Bing Image Creator, Midjourney and the chats that also draw', c4: 'Help to <b>improve the prompt</b> before sending', c5: '<b>Gallery</b> with the images collected from every site',
@@ -280,7 +307,7 @@
         h0: 'En desarrollo · muy pronto', h1: 'Todos tus chatbots de IA <span>en una sola pestaña</span>',
         h2: 'Escribe una vez y envíalo a ChatGPT, Gemini, Claude, DeepSeek y otros al mismo tiempo. Compara las respuestas lado a lado, únelas en un resumen o pon a las IA a debatir entre sí. Usa las cuentas que ya tienes en el navegador: sin claves de API.',
         h3: 'Avísame en el lanzamiento', h4: 'Ver cómo funciona ↓', h5: 'Del mismo desarrollador de <a href="./">NeuroTab</a>.',
-        m0: 'Grabación real: la misma pregunta enviada a 4 chats a la vez (2× más rápido).', n6: 'Videos', v0: 'Míralo funcionando', v00: 'Grabaciones reales de la versión en pruebas, en Microsoft Edge. Haz clic en un video para verlo en pantalla completa.', v1: 'Mosaico', v2: 'La misma pregunta a cuatro chats a la vez. (2×)', v3: 'Conversación', v4: 'ChatGPT, Gemini, DeepSeek, Copilot y Meta AI debaten “¿Capitu traicionó o no?”, con Ollama moderando y el resumen del debate al final. (6×)', v5: 'Imágenes', v6: 'El prompt se mejora y va a varios generadores al mismo tiempo. (3×)', v7: 'Carrusel 3D', v8: 'Los chats giran con las flechas del teclado, la rueda del ratón o un clic.', z4: 'Seguir en Instagram', s1: 'Tres modos de trabajar', s2: 'Cada chatbot se abre con tu propia cuenta, dentro de una sola pestaña del navegador.',
+        m0: 'Grabación real del carrusel 3D. Los nombres y el historial de las cuentas fueron difuminados.', sk: 'Saltar al contenido', pa: 'Pausar video', pl: 'Reproducir video', fs: 'Pantalla completa', n6: 'Videos', v0: 'Míralo funcionando', v00: 'Grabaciones reales de la versión en pruebas, en Microsoft Edge. Los nombres y el historial de las cuentas fueron difuminados.', v1: 'Mosaico', v2: 'La misma pregunta a cuatro chats a la vez. (2×)', v3: 'Conversación', v4: 'ChatGPT, Gemini, DeepSeek, Copilot y Meta AI debaten “¿Capitu traicionó o no?”, con Ollama moderando y el resumen del debate al final. (6×)', v5: 'Imágenes', v6: 'El prompt se mejora y va a varios generadores al mismo tiempo. (3×)', v7: 'Carrusel 3D', v8: 'Los chats giran con las flechas del teclado, la rueda del ratón o un clic.', z4: 'Seguir en Instagram', s1: 'Tres modos de trabajar', s2: 'Cada chatbot se abre con tu propia cuenta, dentro de una sola pestaña del navegador.',
         a1: '🧩 Mosaico', a2: 'Hasta 10 chats lado a lado, recibiendo el mismo mensaje.', a3: 'Un solo campo, con <b>adjuntos e imágenes para todos</b> a la vez', a4: '<b>Unir y resumir:</b> una IA de tu elección lee todas las respuestas y entrega una respuesta consolidada, los puntos en común y las diferencias', a5: 'Cuadrícula, columnas, filas, <b>ventanas</b> (cascada, mosaico, minimizar y maximizar) y <b>carrusel 3D</b>',
         b1: '💬 Conversación', b2: 'Las IA se turnan y se responden entre sí sobre un tema.', b3: 'Sigue de quién es el turno y puedes <b>intervenir</b>, saltar un turno o sacar un chat', b4: 'Estilos de debate, límite de palabras, rondas y qué hacer si un chat no responde', b5: '<b>Ollama</b> (IA local, opcional) como moderador, y un <b>resumen del debate</b> al final',
         c1: '🎨 Imágenes', c2: 'El mismo pedido de imagen en varios generadores.', c3: 'Ideogram, Leonardo.Ai, Bing Image Creator, Midjourney y los chats que también dibujan', c4: 'Ayuda para <b>mejorar el prompt</b> antes de enviar', c5: '<b>Galería</b> con las imágenes recogidas de todos los sitios',
@@ -305,21 +332,44 @@
       document.documentElement.lang = lang;
       document.title = META[lang].title;
       document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+      if (typeof label === 'function') document.querySelectorAll('video[data-clip]').forEach(label);
     }
-    // Vídeos: só baixam e tocam quando aparecem na tela (e param ao sair). Clique abre em tela cheia.
+    // Vídeos: versão de 720 px em telas pequenas; só baixam e tocam quando aparecem na tela.
+    // Cada vídeo tem botões de pausar/tocar e tela cheia. Quem pausar mantém pausado.
+    const VTXT = { 'pt-BR': { pa: 'Pausar vídeo', pl: 'Tocar vídeo', fs: 'Tela cheia' } };
+    const vtxt = k => (I18N[document.documentElement.lang] || {})[k] || VTXT['pt-BR'][k];
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const small = matchMedia('(max-width: 760px)').matches || (navigator.connection && navigator.connection.saveData);
+    const videos = [...document.querySelectorAll('video[data-clip]')];
+    function label(v) {
+      const b = v._play; if (!b) return;
+      b.textContent = v.paused ? '▶' : '❚❚';
+      b.setAttribute('aria-label', v.paused ? vtxt('pl') : vtxt('pa'));
+      v._fs.setAttribute('aria-label', vtxt('fs')); v._fs.title = vtxt('fs');
+    }
+    videos.forEach(v => {
+      const base = 'mp-ai-hub/video/' + v.dataset.clip + (small ? '-720' : '');
+      v.poster = base + '.jpg'; v.src = base + '.mp4';
+      const wrap = document.createElement('div'); wrap.className = 'vwrap';
+      v.parentNode.insertBefore(wrap, v); wrap.appendChild(v);
+      const box = document.createElement('div'); box.className = 'vbtns';
+      const play = document.createElement('button'); play.type = 'button'; play.className = 'vbtn';
+      const fs = document.createElement('button'); fs.type = 'button'; fs.className = 'vbtn'; fs.textContent = '⛶';
+      box.append(play, fs); wrap.appendChild(box); v._play = play; v._fs = fs;
+      play.addEventListener('click', () => { if (v.paused) { v._userPaused = false; v.play().catch(() => {}); } else { v._userPaused = true; v.pause(); } });
+      fs.addEventListener('click', () => { (v.requestFullscreen || v.webkitEnterFullscreen || (() => {})).call(v); });
+      v.addEventListener('play', () => label(v)); v.addEventListener('pause', () => label(v));
+      label(v);
+    });
     const io = new IntersectionObserver(entries => entries.forEach(e => {
       const v = e.target;
-      if (e.isIntersecting && !reduce) v.play().catch(() => {}); else v.pause();
+      if (e.isIntersecting && !reduce && !v._userPaused) v.play().catch(() => {}); else v.pause();
     }), { threshold: 0.35 });
-    document.querySelectorAll('video').forEach(v => {
-      if (reduce) v.removeAttribute('autoplay');
-      io.observe(v);
-      v.addEventListener('click', () => { (v.requestFullscreen || v.webkitEnterFullscreen || (() => {})).call(v); });
-    });
+    videos.forEach(v => io.observe(v));
     const saved = (() => { try { return localStorage.getItem('neurotab-lang'); } catch { return null; } })();
     const guess = (() => { const l = ((navigator.languages && navigator.languages[0]) || navigator.language || 'pt-BR').toLowerCase(); return l.startsWith('pt') ? 'pt-BR' : l.startsWith('es') ? 'es' : 'en'; })();
-    apply(saved && META[saved] ? saved : guess);
+    const fromUrl = new URLSearchParams(location.search).get('lang');
+    apply(fromUrl && META[fromUrl] ? fromUrl : saved && META[saved] ? saved : guess);
     document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => {
       apply(b.dataset.lang);
       try { localStorage.setItem('neurotab-lang', b.dataset.lang); } catch {}
