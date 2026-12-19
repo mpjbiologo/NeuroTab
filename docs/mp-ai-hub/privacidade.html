@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MP AI Hub — Política de privacidade / Privacy policy</title>
+<meta name="description" content="Política de privacidade da extensão MP AI Hub: o que fica no seu navegador e o que vai para os sites e APIs de IA que você escolhe.">
+<link rel="canonical" href="https://mpjbiologo.github.io/NeuroTab/mp-ai-hub/privacidade.html">
+<link rel="icon" href="icon.png">
+<style>
+  body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 800px; margin: 0 auto; padding: 40px 22px 80px; color: #16201b; background: #f7fbf8; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; } h2 { margin-top: 2.2em; font-size: 1.3rem; } h3 { margin-top: 1.6em; font-size: 1.05rem; }
+  .muted { color: #5d6b64; font-size: .92rem; }
+  nav a { margin-right: 14px; } a { color: #1f7a4f; }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; margin: 10px 0; }
+  td, th { border: 1px solid #d6e2db; padding: 7px 9px; text-align: left; vertical-align: top; } th { background: #e6f4ec; }
+  section { border-top: 1px solid #dce8e1; margin-top: 40px; padding-top: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; } .brand img { width: 40px; height: 40px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<p><a href="../mp-ai-hub.html">← MP AI Hub</a></p>
+<div class="brand"><img src="icon.png" alt=""><h1>Política de privacidade · Privacy policy</h1></div>
+<p class="muted">MP AI Hub (extensão para Chrome e Edge) · Última atualização / Last updated: 19 de dezembro de 2026 · versão 0.21.0</p>
+<nav><a href="#pt">Português</a><a href="#en">English</a><a href="#es">Español</a></nav>
+
+<section id="pt">
+<h2>Português</h2>
+<p><b>Resumo:</b> o MP AI Hub não tem servidor nem conta própria, não usa análise de uso (analytics), não exibe anúncios e não vende nem compartilha dados. Configurações, conversas e chaves ficam guardadas no seu navegador. O que você escreve vai somente para os sites e serviços de IA que você escolheu usar.</p>
+
+<h3>O que fica só no seu navegador</h3>
+<ul>
+<li>Configurações (chats escolhidos, aparência, modos), no armazenamento local da extensão.</li>
+<li>A Memória do Hub: conversas, resumos, projetos e imagens que você decide guardar.</li>
+<li>As conexões que você cadastra (endereço, modelo e chave de API). As chaves nunca são enviadas ao desenvolvedor.</li>
+<li>A licença do plano Pro (nome, e-mail e validade dentro da chave). Ela é conferida no próprio navegador, sem internet. Se a sincronização do navegador estiver ligada, a chave da licença é guardada também no armazenamento sincronizado da sua conta Google/Microsoft, para valer nos seus outros computadores.</li>
+</ul>
+
+<h3>O que sai do seu computador, e só quando você usa o recurso</h3>
+<table>
+<tr><th>Recurso</th><th>Para onde vai</th><th>O que é enviado</th></tr>
+<tr><td>Chats de site (ChatGPT, Gemini, Claude, DeepSeek, Grok, Perplexity, Mistral, Qwen, Copilot, Meta AI e outros)</td><td>O próprio site do chat, aberto dentro do Hub com a sua conta</td><td>A mensagem que você enviou (e anexos que você escolheu). O Hub lê a última resposta na página para mostrar, comparar, resumir ou repassar a outra IA. Não lê cookies, senhas nem o restante da página</td></tr>
+<tr><td>Geradores de imagem (Ideogram, Leonardo, Bing, Midjourney e outros)</td><td>O próprio site</td><td>A descrição da imagem que você pediu. As imagens só são lidas quando você clica em “Coletar imagens”</td></tr>
+<tr><td>Conexões de API (Google Gemini API, OpenAI, Anthropic, Groq, OpenRouter, Mistral, DeepSeek, xAI e outros)</td><td>Somente a API do serviço que você cadastrou</td><td>As mensagens da conversa com essa IA e a sua chave de API</td></tr>
+<tr><td>IAs no seu computador ou na sua rede (Ollama, LM Studio e outros)</td><td>O endereço que você configurou</td><td>As mensagens da conversa com essa IA. Nada sai da sua rede</td></tr>
+<tr><td>Vozes premium (opcional)</td><td>OpenAI, Google Gemini ou ElevenLabs, com a sua chave</td><td>O texto a ser lido em voz alta</td></tr>
+<tr><td>Falar com as IAs na Conversa por voz (opcional)</td><td>O serviço de reconhecimento de fala do navegador (no Chrome, o Google)</td><td>O áudio do microfone enquanto você segura o botão para falar</td></tr>
+<tr><td>Seletores dos sites (automático)</td><td>Este site (mpjbiologo.github.io)</td><td>Nada: o Hub só baixa uma lista assinada de seletores, sem enviar dados</td></tr>
+</table>
+<p>Cada serviço de terceiros tem a sua própria política de privacidade e os seus termos de uso, que valem para o que você envia a ele. APIs pagas cobram na sua conta do serviço.</p>
+
+<h3>Permissões da extensão</h3>
+<ul>
+<li><b>Acesso aos sites dos chats:</b> exibir esses sites dentro do Hub e preencher, enviar e ler a resposta, só quando estão abertos no Hub.</li>
+<li><b>Regras de cabeçalho (declarativeNetRequest):</b> permitir que os sites dos chats apareçam dentro da guia do Hub. Fora do Hub, a proteção desses sites não muda.</li>
+<li><b>Acesso a outros endereços:</b> pedido um por um, só quando você adiciona um chat personalizado ou uma conexão de API.</li>
+<li><b>Guias, grupo de guias, menu de contexto, ícones de sites e armazenamento:</b> abrir o Hub, organizar as guias de login, o item “Perguntar ao MP AI Hub”, identificar quem fala na Conversa por voz e guardar seus dados no navegador.</li>
+</ul>
+
+<h3>Seus controles</h3>
+<p>Você pode apagar a Memória do Hub, remover conexões e chaves, exportar ou restaurar as configurações e remover a licença nas Configurações. Desinstalar a extensão apaga todos os dados guardados por ela no navegador.</p>
+
+<h3>Crianças</h3>
+<p>O MP AI Hub não é destinado a menores de 13 anos e não coleta dados de ninguém.</p>
+
+<h3>Contato</h3>
+<p>Marcos de Paula Júnior · <a href="mailto:prof.marcosbiologo@gmail.com">prof.marcosbiologo@gmail.com</a>. Mudanças nesta política aparecem nesta página, com a data no topo.</p>
+</section>
+
+<section id="en">
+<h2>English</h2>
+<p><b>Summary:</b> MP AI Hub has no server or account of its own, uses no analytics, shows no ads, and does not sell or share data. Settings, conversations and keys stay in your browser. What you write goes only to the AI websites and services you chose to use.</p>
+<h3>What stays in your browser</h3>
+<ul>
+<li>Settings (chosen chats, appearance, modes), in the extension's local storage.</li>
+<li>Hub Memory: conversations, summaries, projects and images you decide to keep.</li>
+<li>Connections you add (address, model and API key). Keys are never sent to the developer.</li>
+<li>The Pro license (name, e-mail and expiry inside the key), checked locally without internet. With browser sync on, the license key is also kept in your account's synced storage so it works on your other computers.</li>
+</ul>
+<h3>What leaves your computer, only when you use the feature</h3>
+<table>
+<tr><th>Feature</th><th>Where it goes</th><th>What is sent</th></tr>
+<tr><td>Chat websites (ChatGPT, Gemini, Claude, DeepSeek, Grok, Perplexity, Mistral, Qwen, Copilot, Meta AI and others)</td><td>The chat website itself, opened inside the Hub with your account</td><td>The message you sent (and attachments you chose). The Hub reads the last reply on the page to show, compare, summarize or pass it to another AI. It does not read cookies, passwords or the rest of the page</td></tr>
+<tr><td>Image generators</td><td>The website itself</td><td>Your image description. Images are only read when you click “Collect images”</td></tr>
+<tr><td>API connections (Google Gemini API, OpenAI, Anthropic, Groq, OpenRouter, Mistral, DeepSeek, xAI and others)</td><td>Only the API of the service you added</td><td>The conversation messages with that AI and your API key</td></tr>
+<tr><td>AIs on your computer or network (Ollama, LM Studio and others)</td><td>The address you configured</td><td>The conversation messages. Nothing leaves your network</td></tr>
+<tr><td>Premium voices (optional)</td><td>OpenAI, Google Gemini or ElevenLabs, with your key</td><td>The text to be read aloud</td></tr>
+<tr><td>Talking to the AIs in voice Conversation (optional)</td><td>The browser's speech recognition service (Google, in Chrome)</td><td>Microphone audio while you hold the talk button</td></tr>
+<tr><td>Site selectors (automatic)</td><td>This website (mpjbiologo.github.io)</td><td>Nothing: the Hub only downloads a signed list of selectors</td></tr>
+</table>
+<p>Each third-party service has its own privacy policy and terms, which apply to what you send it. Paid APIs bill your account with that service.</p>
+<h3>Your controls</h3>
+<p>In Settings you can clear Hub Memory, remove connections and keys, export or restore settings and remove the license. Uninstalling the extension deletes all data it stored in the browser. MP AI Hub is not directed to children under 13.</p>
+<h3>Contact</h3>
+<p>Marcos de Paula Júnior · <a href="mailto:prof.marcosbiologo@gmail.com">prof.marcosbiologo@gmail.com</a>. Changes to this policy are posted on this page with the date at the top.</p>
+</section>
+
+<section id="es">
+<h2>Español</h2>
+<p><b>Resumen:</b> MP AI Hub no tiene servidor ni cuenta propia, no usa analítica, no muestra anuncios y no vende ni comparte datos. La configuración, las conversaciones y las claves se quedan en tu navegador. Lo que escribes va solo a los sitios y servicios de IA que elegiste usar: los sitios de chat abiertos dentro del Hub con tu cuenta, las APIs que registraste (con tu clave), las IAs en tu computadora o red, las voces premium opcionales y, si hablas con las IAs, el reconocimiento de voz del navegador (Google, en Chrome). La licencia Pro se verifica en el propio navegador, sin internet.</p>
+<p>Puedes borrar la Memoria del Hub, quitar conexiones y claves y quitar la licencia en Configuración. Desinstalar la extensión borra todos sus datos del navegador. Contacto: <a href="mailto:prof.marcosbiologo@gmail.com">prof.marcosbiologo@gmail.com</a>.</p>
+</section>
+</body>
+</html>
