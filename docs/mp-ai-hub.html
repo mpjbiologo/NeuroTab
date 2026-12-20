@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MP AI Hub — todos os chatbots de IA numa aba só</title>
-  <meta name="description" content="Extensão em desenvolvimento pelo criador da NeuroTab: ChatGPT, Gemini, Claude, DeepSeek e outros lado a lado, modo Gerente com equipe de IAs, debate entre IAs (também por voz), Memória do Hub e geradores de imagem. Usa as suas contas e, se quiser, APIs e IAs locais.">
+  <meta name="description" content="Extensão do criador da NeuroTab: ChatGPT, Gemini, Claude, DeepSeek e outros lado a lado, modo Gerente com equipe de IAs, debate entre IAs (também por voz), Memória do Hub e geradores de imagem. Usa as suas contas e, se quiser, APIs e IAs locais.">
   <meta property="og:title" content="MP AI Hub — todos os chatbots de IA numa aba só">
-  <meta property="og:description" content="Pergunte uma vez, compare várias IAs, monte uma equipe com o modo Gerente e ouça as IAs debatendo em voz alta. Em breve para Chrome, Edge e Firefox.">
+  <meta property="og:description" content="Pergunte uma vez, compare várias IAs, monte uma equipe com o modo Gerente e ouça as IAs debatendo em voz alta. Grátis na Chrome Web Store.">
   <link rel="canonical" href="https://mpjbiologo.github.io/NeuroTab/mp-ai-hub.html">
   <link rel="alternate" hreflang="pt-BR" href="https://mpjbiologo.github.io/NeuroTab/mp-ai-hub.html">
   <link rel="alternate" hreflang="en" href="https://mpjbiologo.github.io/NeuroTab/mp-ai-hub.html?lang=en">
@@ -22,7 +22,7 @@
   <meta property="og:image:alt" content="MP AI Hub: ChatGPT, Gemini, DeepSeek e Grok lado a lado numa só aba">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MP AI Hub — todos os chatbots de IA numa aba só">
-  <meta name="twitter:description" content="Pergunte uma vez, compare várias IAs, monte uma equipe com o modo Gerente e ouça as IAs debatendo em voz alta. Em breve para Chrome, Edge e Firefox.">
+  <meta name="twitter:description" content="Pergunte uma vez, compare várias IAs, monte uma equipe com o modo Gerente e ouça as IAs debatendo em voz alta. Grátis na Chrome Web Store.">
   <meta name="twitter:image" content="https://mpjbiologo.github.io/NeuroTab/mp-ai-hub/share.jpg">
   <link rel="icon" href="mp-ai-hub/icon.png">
   <meta name="theme-color" content="#0f1d16">
@@ -123,6 +123,9 @@
     .box li { margin: 6px 0; }
     .note { max-width: 860px; margin: 22px auto 0; padding: 14px 18px; border-radius: 14px; border: 1px solid color-mix(in oklch, var(--warn) 50%, transparent); background: color-mix(in oklch, var(--warn) 10%, transparent); font-size: 14.5px; color: var(--text); }
     .status { text-align: center; }
+    .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 760px; margin: 22px auto; text-align: left; }
+    .plans .box.pro { border-color: var(--hub); box-shadow: 0 0 0 1px var(--hub-soft); }
+    @media (max-width: 640px) { .plans { grid-template-columns: 1fr; } }
     .status .btn { margin-top: 8px; }
     footer { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--muted); font-size: 14px; }
     footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -149,13 +152,14 @@
   <header class="hero">
     <div class="wrap">
       <img class="hero-icon" src="mp-ai-hub/icon.svg" alt="" width="84" height="84">
-      <p><span class="badge" data-i="h0">Em desenvolvimento · em breve</span></p>
+      <p><span class="badge" data-i="h0">Disponível na Chrome Web Store</span></p>
       <h1 data-i="h1">Todos os seus chatbots de IA <span>numa aba só</span></h1>
       <p class="lead" data-i="h2">Escreva uma vez e envie para o ChatGPT, o Gemini, o Claude, o DeepSeek e outros ao mesmo tempo. Compare as respostas lado a lado, junte tudo num resumo, monte uma equipe de IAs com uma gerente ou coloque as IAs para debater, até em voz alta. Usa as contas que você já tem no navegador e, se quiser, também APIs e IAs locais.</p>
       <div class="cta">
-        <a class="btn primary" href="https://www.threads.com/@mpj.dev.ia" target="_blank" rel="noopener" data-i="h3">Quero ser avisado no lançamento</a>
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/bgpjkjmkelmgfpcmhbdpiokfmeelemgd" target="_blank" rel="noopener" data-i="h3">Instalar grátis no Chrome</a>
         <a class="btn" href="#modos" data-i="h4">Ver como funciona ↓</a>
       </div>
+      <p class="from-nt" data-i="h6">Funciona no Chrome e no Edge (no Edge, clique em “Permitir extensões de outras lojas” na primeira vez).</p>
       <p class="from-nt" data-i="h5">Do mesmo desenvolvedor da <a href="./">NeuroTab</a>.</p>
 
       <figure class="hero-video">
@@ -186,7 +190,7 @@
           <ul>
             <li data-i="b3">Você acompanha de quem é a vez e pode <b>intervir</b>, pular a vez ou tirar um chat da roda</li>
             <li data-i="b4">Estilos de debate, limite de palavras, rodadas e o que fazer quando um chat não responde</li>
-            <li data-i="b5"><b>Ollama</b> (IA local, opcional) como moderador, e um <b>resumo do debate</b> no final</li>
+            <li data-i="b5"><b>Moderador</b> (Pro): uma IA da sua escolha comenta entre os turnos, e um <b>resumo do debate</b> no final</li>
             <li data-i="b6"><b>Conversa por voz:</b> cada IA fala com uma voz diferente, com legenda, e você entra na conversa falando</li>
           </ul>
         </div>
@@ -285,12 +289,32 @@
     </div>
   </section>
 
-  <section class="status" style="padding-top:20px">
+  <section class="status" id="fundador" style="padding-top:20px">
     <div class="wrap">
-      <h2 data-i="z1">Quando sai?</h2>
-      <p class="sub" data-i="z2">O MP AI Hub está em testes e chega em breve para Chrome, Edge e Firefox. Siga no Threads ou no Instagram para saber do lançamento e mandar sugestões.</p>
+      <h2 data-i="z1">Grátis para usar. Pro para ir além.</h2>
+      <p class="sub" data-i="z2">O plano grátis já cobre o dia a dia. O Pro libera tudo, e os <b>50 primeiros apoiadores</b> levam o Pro <b>vitalício</b> como Fundadores, com todas as atualizações.</p>
+      <div class="plans">
+        <div class="box">
+          <h3 data-i="z5">Grátis</h3>
+          <ul>
+            <li data-i="z6">Até 4 IAs no Mosaico, Conversa e Gerente</li>
+            <li data-i="z7">Até 2 geradores de imagem</li>
+            <li data-i="z8">3 projetos do Gerente por mês</li>
+            <li data-i="z9">Memória do Hub, resumos, APIs e IAs locais</li>
+          </ul>
+        </div>
+        <div class="box pro">
+          <h3 data-i="z10">Pro · Fundador vitalício</h3>
+          <ul>
+            <li data-i="z11">Até 10 IAs ao mesmo tempo</li>
+            <li data-i="z12">Gerente sem limite</li>
+            <li data-i="z13">Moderador da Conversa, com a IA que você escolher</li>
+            <li data-i="z14">Conversa por voz e exportação em MP3</li>
+          </ul>
+        </div>
+      </div>
       <div class="social">
-        <a class="btn primary" href="https://www.threads.com/@mpj.dev.ia" target="_blank" rel="noopener" data-i="z3">Seguir no Threads</a>
+        <a class="btn primary" id="buy-founder" href="https://www.threads.com/@mpj.dev.ia" target="_blank" rel="noopener" data-i="z3">Vagas de Fundador abrem em breve · seguir no Threads</a>
         <a class="btn" href="https://www.instagram.com/mpj.dev.ia/" target="_blank" rel="noopener" data-i="z4">Seguir no Instagram</a>
       </div>
       <p class="from-nt">@mpj.dev.ia</p>
@@ -308,15 +332,21 @@
 
   <script>
     // Tradução da página (pt-BR no HTML; en/es aqui). Usa a mesma escolha de idioma do site da NeuroTab.
+    // Link do checkout do Fundador na Hotmart. Vazio: o botão leva ao Threads ("vagas abrem em breve").
+    const FOUNDER_URL = "";
+    if (FOUNDER_URL) {
+      const b = document.getElementById("buy-founder");
+      b.href = FOUNDER_URL; b.dataset.i = "zb"; b.textContent = "Quero ser Fundador (50 vagas)";
+    }
     const I18N = {
       en: {
         n1: 'Modes', n2: 'Features', n3: 'Chats', n4: 'Privacy', n5: '← NeuroTab',
-        h0: 'In development · coming soon', h1: 'All your AI chatbots <span>in a single tab</span>',
+        h0: 'Available on the Chrome Web Store', h1: 'All your AI chatbots <span>in a single tab</span>',
         h2: 'Write once and send it to ChatGPT, Gemini, Claude, DeepSeek and others at the same time. Compare the answers side by side, merge them into one summary, build a team of AIs with a manager or let the AIs debate, even out loud. It uses the accounts you already have in your browser and, if you want, APIs and local AIs too.',
-        h3: 'Notify me at launch', h4: 'See how it works ↓', h5: 'From the developer of <a href="./">NeuroTab</a>.',
+        h3: 'Install free on Chrome', h6: 'Works on Chrome and Edge (on Edge, click “Allow extensions from other stores” the first time).', h4: 'See how it works ↓', h5: 'From the developer of <a href="./">NeuroTab</a>.',
         m0: 'Real recording of the 3D carousel. Account names and history were blurred.', sk: 'Skip to content', pa: 'Pause video', pl: 'Play video', fs: 'Full screen', n6: 'Videos', v0: 'See it in action', v00: 'Real recordings of the version in testing, in Microsoft Edge. Account names and history were blurred.', v1: 'Mosaic', v2: 'The same question to four chats at once. (2×)', v3: 'Conversation', v4: 'ChatGPT, Gemini, DeepSeek, Copilot and Meta AI debate a Brazilian classic novel, with Ollama moderating and the debate summary at the end. (6×)', v5: 'Images', v6: 'The prompt is improved and sent to several generators at the same time. (3×)', v7: '3D carousel', v8: 'The chats spin with the arrow keys, the mouse wheel or a click.', z4: 'Follow on Instagram', s1: 'Four ways to work', s2: 'Each chatbot opens with your own account, inside a single browser tab.',
         a1: '🧩 Mosaic', a2: 'Up to 10 chats side by side, receiving the same prompt.', a3: 'One input, with <b>attachments and images for all</b> at once', a4: '<b>Merge and summarize:</b> an AI of your choice reads every answer and gives a consolidated answer, common ground and differences', a5: '<b>Cascading windows</b> (move, minimize and maximize) or a <b>3D carousel</b>, to read each answer with room to spare',
-        b1: '💬 Conversation', b2: 'The AIs take turns and reply to each other on a topic.', b3: 'Follow whose turn it is and <b>step in</b>, skip a turn or remove a chat', b4: 'Debate styles, word limits, rounds and what to do when a chat does not answer', b5: '<b>Ollama</b> (local AI, optional) as moderator, and a <b>debate summary</b> at the end', b6: '<b>Voice conversation:</b> each AI speaks with a different voice, with captions, and you join by talking',
+        b1: '💬 Conversation', b2: 'The AIs take turns and reply to each other on a topic.', b3: 'Follow whose turn it is and <b>step in</b>, skip a turn or remove a chat', b4: 'Debate styles, word limits, rounds and what to do when a chat does not answer', b5: '<b>Moderator</b> (Pro): an AI of your choice comments between turns, and a <b>debate summary</b> at the end', b6: '<b>Voice conversation:</b> each AI speaks with a different voice, with captions, and you join by talking',
         g1: '🧑‍💼 Manager', g2: 'A manager AI splits the project into tasks and hands them to the others, like a team.', g3: 'You review the plan, and the manager <b>reviews every delivery</b> and asks for changes', g4: 'A task board (to do, doing, review, done) and <b>notes to the manager</b> along the way', g5: 'At the end, the <b>final delivery</b> combining everyone’s work, with the generated images',
         x1: 'Hub Memory', x2: 'Projects, debates, summaries and images are saved to look up later: search, pin, download and reuse as context in a new prompt or project.', x3: 'AIs via API, local and on your network', x4: 'Besides the websites, connect OpenAI, Claude, Gemini, OpenRouter, Groq, several Ollama servers, LM Studio, llama.cpp or an AI running on another computer at home.', x5: 'What each AI is good at', x6: 'Each chat shows its strengths (research with sources, code, long texts…), editable, and the Manager uses them to split the tasks.', x7: 'Voice conversation', x8: 'The AIs debate out loud, each with its own voice, on a stage with captions. Hold to talk and join in.',
         c1: '🎨 Images', c2: 'The same image request to several generators.', c3: 'Ideogram, Leonardo.Ai, Bing Image Creator, Midjourney and the chats that also draw', c4: 'Help to <b>improve the prompt</b> before sending', c5: '<b>Gallery</b> with the images collected from every site',
@@ -325,16 +355,16 @@
         k1: 'Supported chats', k2: '15 services on the list, others you add, and API, local and network connections.', k3: '* Image generators that require the site’s own credits. Each service follows the rules and limits of your account.',
         p0: 'Privacy first', p00: 'Same philosophy as NeuroTab: what is yours stays in your browser.', p1: 'How it works', p2: 'Chats open with <b>your session</b> in the browser, just as if you opened each site', p3: '<b>No API key required</b>: the plan you already have on each service applies. API connections are optional and the keys stay in your browser', p4: 'Ollama and other local AIs run on your computer or your network', p4b: '<b>Hub Memory</b> stays in your browser, with a backup whenever you want', p5: 'What the Hub does not do', p6: 'It has no server of its own and does not store your conversations', p7: 'It does not read or export passwords, cookies or tokens', p8: 'No analytics and no ads',
         p9: '⚠️ Some chatbots still block or limit use outside their own site. The Hub tells you when this happens and, when possible, opens the chat in a separate tab. MP AI Hub is an independent project, not affiliated with OpenAI, Google, Anthropic, Microsoft, Meta or the other services mentioned.',
-        z1: 'When is it coming?', z2: 'MP AI Hub is in testing and is coming soon to Chrome, Edge and Firefox. Follow on Threads or Instagram to hear about the launch and send suggestions.', z3: 'Follow on Threads', f1: 'NeuroTab'
+        z1: 'Free to use. Pro to go further.', z2: 'The free plan covers everyday use. Pro unlocks everything, and the <b>first 50 supporters</b> get Pro <b>for life</b> as Founders, with every update.', z3: 'Founder spots open soon · follow on Threads', z4: 'Follow on Instagram', z5: 'Free', z6: 'Up to 4 AIs in Mosaic, Conversation and Manager', z7: 'Up to 2 image generators', z8: '3 Manager projects per month', z9: 'Hub Memory, summaries, APIs and local AIs', z10: 'Pro · Lifetime Founder', z11: 'Up to 10 AIs at the same time', z12: 'Unlimited Manager', z13: 'Conversation moderator, with the AI you choose', z14: 'Voice conversation and MP3 export', zb: 'Become a Founder (50 spots)', f1: 'NeuroTab'
       },
       es: {
         n1: 'Modos', n2: 'Funciones', n3: 'Chats', n4: 'Privacidad', n5: '← NeuroTab',
-        h0: 'En desarrollo · muy pronto', h1: 'Todos tus chatbots de IA <span>en una sola pestaña</span>',
+        h0: 'Disponible en Chrome Web Store', h1: 'Todos tus chatbots de IA <span>en una sola pestaña</span>',
         h2: 'Escribe una vez y envíalo a ChatGPT, Gemini, Claude, DeepSeek y otros al mismo tiempo. Compara las respuestas lado a lado, únelas en un resumen, arma un equipo de IA con un gerente o pon a las IA a debatir, incluso en voz alta. Usa las cuentas que ya tienes en el navegador y, si quieres, también APIs e IA locales.',
-        h3: 'Avísame en el lanzamiento', h4: 'Ver cómo funciona ↓', h5: 'Del mismo desarrollador de <a href="./">NeuroTab</a>.',
+        h3: 'Instalar gratis en Chrome', h6: 'Funciona en Chrome y Edge (en Edge, haz clic en “Permitir extensiones de otras tiendas” la primera vez).', h4: 'Ver cómo funciona ↓', h5: 'Del mismo desarrollador de <a href="./">NeuroTab</a>.',
         m0: 'Grabación real del carrusel 3D. Los nombres y el historial de las cuentas fueron difuminados.', sk: 'Saltar al contenido', pa: 'Pausar video', pl: 'Reproducir video', fs: 'Pantalla completa', n6: 'Videos', v0: 'Míralo funcionando', v00: 'Grabaciones reales de la versión en pruebas, en Microsoft Edge. Los nombres y el historial de las cuentas fueron difuminados.', v1: 'Mosaico', v2: 'La misma pregunta a cuatro chats a la vez. (2×)', v3: 'Conversación', v4: 'ChatGPT, Gemini, DeepSeek, Copilot y Meta AI debaten “¿Capitu traicionó o no?”, con Ollama moderando y el resumen del debate al final. (6×)', v5: 'Imágenes', v6: 'El prompt se mejora y va a varios generadores al mismo tiempo. (3×)', v7: 'Carrusel 3D', v8: 'Los chats giran con las flechas del teclado, la rueda del ratón o un clic.', z4: 'Seguir en Instagram', s1: 'Cuatro modos de trabajar', s2: 'Cada chatbot se abre con tu propia cuenta, dentro de una sola pestaña del navegador.',
         a1: '🧩 Mosaico', a2: 'Hasta 10 chats lado a lado, recibiendo el mismo mensaje.', a3: 'Un solo campo, con <b>adjuntos e imágenes para todos</b> a la vez', a4: '<b>Unir y resumir:</b> una IA de tu elección lee todas las respuestas y entrega una respuesta consolidada, los puntos en común y las diferencias', a5: '<b>Ventanas en cascada</b> (mover, minimizar y maximizar) o <b>carrusel 3D</b>, para leer cada respuesta con espacio',
-        b1: '💬 Conversación', b2: 'Las IA se turnan y se responden entre sí sobre un tema.', b3: 'Sigue de quién es el turno y puedes <b>intervenir</b>, saltar un turno o sacar un chat', b4: 'Estilos de debate, límite de palabras, rondas y qué hacer si un chat no responde', b5: '<b>Ollama</b> (IA local, opcional) como moderador, y un <b>resumen del debate</b> al final', b6: '<b>Conversación por voz:</b> cada IA habla con una voz diferente, con subtítulos, y tú entras hablando',
+        b1: '💬 Conversación', b2: 'Las IA se turnan y se responden entre sí sobre un tema.', b3: 'Sigue de quién es el turno y puedes <b>intervenir</b>, saltar un turno o sacar un chat', b4: 'Estilos de debate, límite de palabras, rondas y qué hacer si un chat no responde', b5: '<b>Moderador</b> (Pro): una IA de tu elección comenta entre turnos, y un <b>resumen del debate</b> al final', b6: '<b>Conversación por voz:</b> cada IA habla con una voz diferente, con subtítulos, y tú entras hablando',
         g1: '🧑‍💼 Gerente', g2: 'Una IA gerente divide el proyecto en tareas y las reparte entre las demás, como un equipo.', g3: 'Revisas el plan, y el gerente <b>revisa cada entrega</b> y pide ajustes', g4: 'Tablero de tareas (por hacer, haciendo, revisión, hecho) y <b>mensajes al gerente</b> en el camino', g5: 'Al final, la <b>entrega final</b> que une el trabajo de todos, con las imágenes generadas',
         x1: 'Memoria del Hub', x2: 'Proyectos, debates, resúmenes e imágenes quedan guardados para consultar después: buscar, fijar, descargar y reutilizar como contexto en un nuevo pedido o proyecto.', x3: 'IA por API, locales y en la red', x4: 'Además de los sitios, conecta OpenAI, Claude, Gemini, OpenRouter, Groq, varios Ollama, LM Studio, llama.cpp o una IA en otra computadora de la casa.', x5: 'Para qué es buena cada IA', x6: 'Cada chat muestra sus puntos fuertes (investigación con fuentes, código, textos largos…), editables, y el Gerente los usa para repartir las tareas.', x7: 'Conversación por voz', x8: 'Las IA debaten en voz alta, cada una con su voz, en un escenario con subtítulos. Mantén pulsado para hablar y participa.',
         c1: '🎨 Imágenes', c2: 'El mismo pedido de imagen en varios generadores.', c3: 'Ideogram, Leonardo.Ai, Bing Image Creator, Midjourney y los chats que también dibujan', c4: 'Ayuda para <b>mejorar el prompt</b> antes de enviar', c5: '<b>Galería</b> con las imágenes recogidas de todos los sitios',
@@ -343,7 +373,7 @@
         k1: 'Chats compatibles', k2: '15 servicios en la lista, otros que agregues y conexiones por API, locales y en la red.', k3: '* Generadores de imágenes que piden créditos del propio sitio. Cada servicio sigue las reglas y los límites de tu cuenta.',
         p0: 'Privacidad primero', p00: 'La misma filosofía de NeuroTab: lo que es tuyo se queda en tu navegador.', p1: 'Cómo funciona', p2: 'Los chats se abren con <b>tu sesión</b> en el navegador, como si abrieras cada sitio', p3: '<b>Sin clave de API obligatoria</b>: vale el plan que ya tienes en cada servicio. Las conexiones por API son opcionales y las claves quedan solo en tu navegador', p4: 'Ollama y las otras IA locales se ejecutan en tu computadora o en tu red', p4b: 'La <b>Memoria del Hub</b> queda solo en tu navegador, con copia de seguridad cuando quieras', p5: 'Lo que el Hub no hace', p6: 'No tiene servidor propio y no guarda tus conversaciones', p7: 'No lee ni exporta contraseñas, cookies ni tokens', p8: 'Sin análisis de uso (analytics) ni anuncios',
         p9: '⚠️ Algunos chatbots aún bloquean o limitan el uso fuera de su sitio. El Hub avisa cuando ocurre y, cuando es posible, abre el chat en una pestaña aparte. MP AI Hub es un proyecto independiente, sin vínculo con OpenAI, Google, Anthropic, Microsoft, Meta ni los demás servicios citados.',
-        z1: '¿Cuándo sale?', z2: 'MP AI Hub está en pruebas y llega pronto a Chrome, Edge y Firefox. Síguelo en Threads o Instagram para enterarte del lanzamiento y enviar sugerencias.', z3: 'Seguir en Threads', f1: 'NeuroTab'
+        z1: 'Gratis para usar. Pro para ir más lejos.', z2: 'El plan gratis cubre el día a día. Pro lo libera todo, y los <b>50 primeros apoyadores</b> se llevan Pro <b>de por vida</b> como Fundadores, con todas las actualizaciones.', z3: 'Las plazas de Fundador abren pronto · seguir en Threads', z4: 'Seguir en Instagram', z5: 'Gratis', z6: 'Hasta 4 IA en Mosaico, Conversación y Gerente', z7: 'Hasta 2 generadores de imágenes', z8: '3 proyectos del Gerente por mes', z9: 'Memoria del Hub, resúmenes, APIs e IA locales', z10: 'Pro · Fundador de por vida', z11: 'Hasta 10 IA al mismo tiempo', z12: 'Gerente sin límite', z13: 'Moderador de la Conversación, con la IA que elijas', z14: 'Conversación por voz y exportación en MP3', zb: 'Ser Fundador (50 plazas)', f1: 'NeuroTab'
       }
     };
     const ORIGINAL = {};
