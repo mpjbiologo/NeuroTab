@@ -73,6 +73,13 @@
     .btn.primary { background: var(--hub); border: 0; color: var(--on-hub); box-shadow: var(--shadow-card); }
     .btn.primary:hover { filter: brightness(1.06); }
     .seats { text-align: center; margin: 4px auto 14px; font-weight: 700; color: #f2c14e; }
+    .buy-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 22px auto 6px; max-width: 760px; }
+    .buy-links .buy { flex: 1 1 260px; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: inherit; text-decoration: none; text-align: left; transition: border-color .15s, background .15s; }
+    .buy-links .buy:hover, .buy-links .buy:focus-visible { border-color: #7ee2a8; background: rgba(126,226,168,.08); }
+    .buy-links .flag { font-size: 1.6rem; line-height: 1; }
+    .buy-links b { display: block; }
+    .buy-links small { display: block; opacity: .75; margin-top: 2px; }
+    .buy-note { text-align: center; opacity: .75; font-size: .9rem; margin: 6px auto 0; max-width: 640px; }
     .from-nt { margin: 18px auto 0; font-size: .92rem; color: var(--text-3); }
 
     .hero-video { margin: 42px auto 0; max-width: 1040px; border-radius: 16px; border: 1px solid var(--line); overflow: hidden; box-shadow: var(--shadow-pop); background: #000; }
@@ -159,6 +166,7 @@
       <div class="cta">
         <a class="btn primary" href="https://chromewebstore.google.com/detail/bgpjkjmkelmgfpcmhbdpiokfmeelemgd" target="_blank" rel="noopener" data-i="h3">Instalar grátis no Chrome</a>
         <a class="btn" href="#modos" data-i="h4">Ver como funciona ↓</a>
+        <a class="btn" href="#comprar" data-i="h7">Comprar o Pro</a>
       </div>
       <p class="from-nt" data-i="h6">Funciona no Chrome e no Edge (no Edge, clique em “Permitir extensões de outras lojas” na primeira vez).</p>
       <p class="from-nt" data-i="h5">Do mesmo desenvolvedor da <a href="./">NeuroTab</a>.</p>
@@ -320,6 +328,11 @@
         <a class="btn primary" id="buy-founder" href="https://www.threads.com/@mpj.dev.ia" target="_blank" rel="noopener" data-i="z3">Vagas de Fundador abrem em breve · seguir no Threads</a>
         <a class="btn" href="https://www.instagram.com/mpj.dev.ia/" target="_blank" rel="noopener" data-i="z4">Seguir no Instagram</a>
       </div>
+      <div class="buy-links" id="comprar">
+        <a class="buy" href="https://pay.hotmart.com/E109102095U?src=site" target="_blank" rel="noopener"><span class="flag">🇧🇷</span><span><b data-i="zl1">No Brasil · R$ 149,90</b><small data-i="zl2">Em reais, pela Hotmart</small></span></a>
+        <a class="buy" href="https://pay.hotmart.com/E109102095U?off=sg9he2of&amp;src=site" target="_blank" rel="noopener"><span class="flag">🌎</span><span><b data-i="zl3">Do exterior · US$ 39</b><small data-i="zl4">Em dólar, pela Hotmart</small></span></a>
+      </div>
+      <p class="buy-note" data-i="zl5">Pagamento único, sem mensalidade. A chave chega no seu e-mail assim que o pagamento é confirmado e vale em até 3 computadores.</p>
       <p class="from-nt">@mpj.dev.ia</p>
     </div>
   </section>
@@ -373,7 +386,7 @@
         n1: 'Modes', n2: 'Features', n3: 'Chats', n4: 'Privacy', n5: '← NeuroTab',
         h0: 'Available on the Chrome Web Store', h1: 'All your AI chatbots <span>in a single tab</span>',
         h2: 'Write once and send it to ChatGPT, Gemini, Claude, DeepSeek and others at the same time. Compare the answers side by side, merge them into one summary, build a team of AIs with a manager or let the AIs debate, even out loud. It uses the accounts you already have in your browser and, if you want, APIs and local AIs too.',
-        h3: 'Install free on Chrome', h6: 'Works on Chrome and Edge (on Edge, click “Allow extensions from other stores” the first time).', h4: 'See how it works ↓', h5: 'From the developer of <a href="./">NeuroTab</a>.',
+        h3: 'Install free on Chrome', h7: 'Buy Pro', zl1: 'In Brazil · R$ 149.90', zl2: 'In reais, via Hotmart', zl3: 'Outside Brazil · US$ 39', zl4: 'In US dollars, via Hotmart', zl5: 'One-time payment, no subscription. The key arrives in your e-mail as soon as the payment is confirmed and works on up to 3 computers.', h6: 'Works on Chrome and Edge (on Edge, click “Allow extensions from other stores” the first time).', h4: 'See how it works ↓', h5: 'From the developer of <a href="./">NeuroTab</a>.',
         m0: 'Real recording of the 3D carousel. Account names and history were blurred.', sk: 'Skip to content', pa: 'Pause video', pl: 'Play video', fs: 'Full screen', n6: 'Videos', v0: 'See it in action', v00: 'Real recordings of the version in testing, in Microsoft Edge. Account names and history were blurred.', v1: 'Mosaic', v2: 'The same question to four chats at once. (2×)', v3: 'Conversation', v4: 'ChatGPT, Gemini, DeepSeek, Copilot and Meta AI debate a Brazilian classic novel, with Ollama moderating and the debate summary at the end. (6×)', v5: 'Images', v6: 'The prompt is improved and sent to several generators at the same time. (3×)', v7: '3D carousel', v8: 'The chats spin with the arrow keys, the mouse wheel or a click.', z4: 'Follow on Instagram', s1: 'Four ways to work', s2: 'Each chatbot opens with your own account, inside a single browser tab.',
         a1: '🧩 Mosaic', a2: 'Several chats side by side, receiving the same prompt.', a3: 'One input, with <b>attachments and images for all</b> at once', a4: '<b>Merge and summarize:</b> an AI of your choice reads every answer and gives a consolidated answer, common ground and differences', a5: '<b>Cascading windows</b> (move, minimize and maximize) or a <b>3D carousel</b>, to read each answer with room to spare',
         b1: '💬 Conversation', b2: 'The AIs take turns and reply to each other on a topic.', b3: 'Follow whose turn it is and <b>step in</b>, skip a turn or remove a chat', b4: 'Debate styles, word limits, rounds and what to do when a chat does not answer', b5: '<b>Moderator</b> (Pro): an AI of your choice comments between turns, and a <b>debate summary</b> at the end', b6: '<b>Voice conversation:</b> each AI speaks with a different voice, with captions, and you join by talking',
@@ -391,7 +404,7 @@
         n1: 'Modos', n2: 'Funciones', n3: 'Chats', n4: 'Privacidad', n5: '← NeuroTab',
         h0: 'Disponible en Chrome Web Store', h1: 'Todos tus chatbots de IA <span>en una sola pestaña</span>',
         h2: 'Escribe una vez y envíalo a ChatGPT, Gemini, Claude, DeepSeek y otros al mismo tiempo. Compara las respuestas lado a lado, únelas en un resumen, arma un equipo de IA con un gerente o pon a las IA a debatir, incluso en voz alta. Usa las cuentas que ya tienes en el navegador y, si quieres, también APIs e IA locales.',
-        h3: 'Instalar gratis en Chrome', h6: 'Funciona en Chrome y Edge (en Edge, haz clic en “Permitir extensiones de otras tiendas” la primera vez).', h4: 'Ver cómo funciona ↓', h5: 'Del mismo desarrollador de <a href="./">NeuroTab</a>.',
+        h3: 'Instalar gratis en Chrome', h7: 'Comprar Pro', zl1: 'En Brasil · R$ 149,90', zl2: 'En reales, por Hotmart', zl3: 'Fuera de Brasil · US$ 39', zl4: 'En dólares, por Hotmart', zl5: 'Pago único, sin mensualidad. La clave llega a tu correo en cuanto se confirma el pago y vale en hasta 3 computadoras.', h6: 'Funciona en Chrome y Edge (en Edge, haz clic en “Permitir extensiones de otras tiendas” la primera vez).', h4: 'Ver cómo funciona ↓', h5: 'Del mismo desarrollador de <a href="./">NeuroTab</a>.',
         m0: 'Grabación real del carrusel 3D. Los nombres y el historial de las cuentas fueron difuminados.', sk: 'Saltar al contenido', pa: 'Pausar video', pl: 'Reproducir video', fs: 'Pantalla completa', n6: 'Videos', v0: 'Míralo funcionando', v00: 'Grabaciones reales de la versión en pruebas, en Microsoft Edge. Los nombres y el historial de las cuentas fueron difuminados.', v1: 'Mosaico', v2: 'La misma pregunta a cuatro chats a la vez. (2×)', v3: 'Conversación', v4: 'ChatGPT, Gemini, DeepSeek, Copilot y Meta AI debaten “¿Capitu traicionó o no?”, con Ollama moderando y el resumen del debate al final. (6×)', v5: 'Imágenes', v6: 'El prompt se mejora y va a varios generadores al mismo tiempo. (3×)', v7: 'Carrusel 3D', v8: 'Los chats giran con las flechas del teclado, la rueda del ratón o un clic.', z4: 'Seguir en Instagram', s1: 'Cuatro modos de trabajar', s2: 'Cada chatbot se abre con tu propia cuenta, dentro de una sola pestaña del navegador.',
         a1: '🧩 Mosaico', a2: 'Varios chats lado a lado, recibiendo el mismo mensaje.', a3: 'Un solo campo, con <b>adjuntos e imágenes para todos</b> a la vez', a4: '<b>Unir y resumir:</b> una IA de tu elección lee todas las respuestas y entrega una respuesta consolidada, los puntos en común y las diferencias', a5: '<b>Ventanas en cascada</b> (mover, minimizar y maximizar) o <b>carrusel 3D</b>, para leer cada respuesta con espacio',
         b1: '💬 Conversación', b2: 'Las IA se turnan y se responden entre sí sobre un tema.', b3: 'Sigue de quién es el turno y puedes <b>intervenir</b>, saltar un turno o sacar un chat', b4: 'Estilos de debate, límite de palabras, rondas y qué hacer si un chat no responde', b5: '<b>Moderador</b> (Pro): una IA de tu elección comenta entre turnos, y un <b>resumen del debate</b> al final', b6: '<b>Conversación por voz:</b> cada IA habla con una voz diferente, con subtítulos, y tú entras hablando',
