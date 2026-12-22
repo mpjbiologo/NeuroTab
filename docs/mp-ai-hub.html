@@ -337,18 +337,25 @@
     // Link do checkout do Fundador na Hotmart (src=site: a Hotmart mostra que a venda veio do site).
     // Vazio: o botão leva ao Threads ("vagas abrem em breve").
     const FOUNDER_URL = "https://pay.hotmart.com/E109102095U?src=site";
+    // Em inglês e espanhol: oferta em dólar (US$ 39), com vagas separadas das do Brasil.
+    const FOUNDER_URL_USD = "https://pay.hotmart.com/E109102095U?off=sg9he2of&src=site";
     // Contador público de vagas: o mesmo App da Web que entrega as chaves (só devolve os números).
     const SEATS_URL = "https://script.google.com/macros/s/AKfycbxtD4rE73bhIcZMb7_tRhv_Mf6HLwpBa4YdCa5dF0w8E-t9SUxB9I5C8icZEEVAnSoA/exec?vagas=1";
-    let seats = null;
+    const usd = () => document.documentElement.lang !== "pt-BR";
+    const seatsBy = { brl: null, usd: null };
     if (FOUNDER_URL) {
       const b = document.getElementById("buy-founder");
       b.href = FOUNDER_URL; b.dataset.i = "zb"; b.textContent = "Quero ser Fundador (50 vagas)";
     }
     function showSeats() {
       const el = document.getElementById("seats"), b = document.getElementById("buy-founder");
-      if (!seats || !el) return;
+      if (FOUNDER_URL && b && b.dataset.i === "zb") b.href = usd() ? FOUNDER_URL_USD : FOUNDER_URL;
+      const seats = seatsBy[usd() ? "usd" : "brl"];
+      if (!el) return;
+      if (!seats) { el.hidden = true; return; }
       const lang = document.documentElement.lang, n = seats.livres, t = seats.total;
       if (n > 0) {
+        if (b.dataset.i === "z3") { b.dataset.i = "zb"; b.innerHTML = (I18N[lang] || {}).zb ?? ORIGINAL.zb; b.href = usd() ? FOUNDER_URL_USD : FOUNDER_URL; }
         el.textContent = lang === "en" ? `${n} of ${t} Founder spots left` : lang === "es" ? `Quedan ${n} de ${t} plazas de Fundador` : `Restam ${n} de ${t} vagas de Fundador`;
       } else {
         el.textContent = lang === "en" ? "Founder spots are sold out. Thank you!" : lang === "es" ? "Las plazas de Fundador se agotaron. ¡Gracias!" : "As vagas de Fundador esgotaram. Obrigado!";
@@ -357,8 +364,8 @@
       }
       el.hidden = false;
     }
-    if (FOUNDER_URL && SEATS_URL) fetch(SEATS_URL).then(r => r.json()).then(j => {
-      if (typeof j.livres === "number" && typeof j.total === "number") { seats = j; showSeats(); }
+    if (FOUNDER_URL && SEATS_URL) for (const bank of ["brl", "usd"]) fetch(SEATS_URL + (bank === "usd" ? "&banco=usd" : "")).then(r => r.json()).then(j => {
+      if (typeof j.livres === "number" && typeof j.total === "number") { seatsBy[bank] = j; showSeats(); }
     }).catch(() => { /* sem contador: o botão continua funcionando */ });
     const I18N = {
       en: {
@@ -377,7 +384,7 @@
         k1: 'Supported chats', k2: '15 services on the list, others you add, and API, local and network connections.', k3: '* Image generators that require the site’s own credits. Each service follows the rules and limits of your account.',
         p0: 'Privacy first', p00: 'Same philosophy as NeuroTab: what is yours stays in your browser.', p1: 'How it works', p2: 'Chats open with <b>your session</b> in the browser, just as if you opened each site', p3: '<b>No API key required</b>: the plan you already have on each service applies. API connections are optional and the keys stay in your browser', p4: 'Ollama and other local AIs run on your computer or your network', p4b: '<b>Hub Memory</b> stays in your browser, with a backup whenever you want', p5: 'What the Hub does not do', p6: 'It has no server of its own and does not store your conversations', p7: 'It does not read or export passwords, cookies or tokens', p8: 'No analytics and no ads',
         p9: '⚠️ Some chatbots still block or limit use outside their own site. The Hub tells you when this happens and, when possible, opens the chat in a separate tab. MP AI Hub is an independent project, not affiliated with OpenAI, Google, Anthropic, Microsoft, Meta or the other services mentioned.',
-        z1: 'Free to use. Pro to go further.', z2: 'The free plan covers everyday use. Pro unlocks everything, and the <b>first 50 supporters</b> get Pro <b>for life</b> as Founders, with every update.', z3: 'Founder spots open soon · follow on Threads', z4: 'Follow on Instagram', z5: 'Free', z6: 'Up to 4 AIs in Mosaic, Conversation and Manager', z7: 'Up to 2 image generators', z8: '3 Manager projects per month', z9: 'Hub Memory, summaries, APIs and local AIs', z10: 'Pro · Lifetime Founder', z11: 'Unlimited AIs at the same time', z12: 'Unlimited Manager', z13: 'Conversation moderator, with the AI you choose', z14: 'Voice conversation and MP3 export', zb: 'Become a Founder (50 spots)', f1: 'NeuroTab'
+        z1: 'Free to use. Pro to go further.', z2: 'The free plan covers everyday use. Pro unlocks everything, and the <b>first 50 supporters</b> get Pro <b>for life</b> as Founders, with every update.', z3: 'Founder spots open soon · follow on Threads', z4: 'Follow on Instagram', z5: 'Free', z6: 'Up to 4 AIs in Mosaic, Conversation and Manager', z7: 'Up to 2 image generators', z8: '3 Manager projects per month', z9: 'Hub Memory, summaries, APIs and local AIs', z10: 'Pro · Lifetime Founder', z11: 'Unlimited AIs at the same time', z12: 'Unlimited Manager', z13: 'Conversation moderator, with the AI you choose', z14: 'Voice conversation and MP3 export', zb: 'Become a Founder · US$ 39 (50 spots)', f1: 'NeuroTab'
       },
       es: {
         n1: 'Modos', n2: 'Funciones', n3: 'Chats', n4: 'Privacidad', n5: '← NeuroTab',
@@ -395,7 +402,7 @@
         k1: 'Chats compatibles', k2: '15 servicios en la lista, otros que agregues y conexiones por API, locales y en la red.', k3: '* Generadores de imágenes que piden créditos del propio sitio. Cada servicio sigue las reglas y los límites de tu cuenta.',
         p0: 'Privacidad primero', p00: 'La misma filosofía de NeuroTab: lo que es tuyo se queda en tu navegador.', p1: 'Cómo funciona', p2: 'Los chats se abren con <b>tu sesión</b> en el navegador, como si abrieras cada sitio', p3: '<b>Sin clave de API obligatoria</b>: vale el plan que ya tienes en cada servicio. Las conexiones por API son opcionales y las claves quedan solo en tu navegador', p4: 'Ollama y las otras IA locales se ejecutan en tu computadora o en tu red', p4b: 'La <b>Memoria del Hub</b> queda solo en tu navegador, con copia de seguridad cuando quieras', p5: 'Lo que el Hub no hace', p6: 'No tiene servidor propio y no guarda tus conversaciones', p7: 'No lee ni exporta contraseñas, cookies ni tokens', p8: 'Sin análisis de uso (analytics) ni anuncios',
         p9: '⚠️ Algunos chatbots aún bloquean o limitan el uso fuera de su sitio. El Hub avisa cuando ocurre y, cuando es posible, abre el chat en una pestaña aparte. MP AI Hub es un proyecto independiente, sin vínculo con OpenAI, Google, Anthropic, Microsoft, Meta ni los demás servicios citados.',
-        z1: 'Gratis para usar. Pro para ir más lejos.', z2: 'El plan gratis cubre el día a día. Pro lo libera todo, y los <b>50 primeros apoyadores</b> se llevan Pro <b>de por vida</b> como Fundadores, con todas las actualizaciones.', z3: 'Las plazas de Fundador abren pronto · seguir en Threads', z4: 'Seguir en Instagram', z5: 'Gratis', z6: 'Hasta 4 IA en Mosaico, Conversación y Gerente', z7: 'Hasta 2 generadores de imágenes', z8: '3 proyectos del Gerente por mes', z9: 'Memoria del Hub, resúmenes, APIs e IA locales', z10: 'Pro · Fundador de por vida', z11: 'IA sin límite al mismo tiempo', z12: 'Gerente sin límite', z13: 'Moderador de la Conversación, con la IA que elijas', z14: 'Conversación por voz y exportación en MP3', zb: 'Ser Fundador (50 plazas)', f1: 'NeuroTab'
+        z1: 'Gratis para usar. Pro para ir más lejos.', z2: 'El plan gratis cubre el día a día. Pro lo libera todo, y los <b>50 primeros apoyadores</b> se llevan Pro <b>de por vida</b> como Fundadores, con todas las actualizaciones.', z3: 'Las plazas de Fundador abren pronto · seguir en Threads', z4: 'Seguir en Instagram', z5: 'Gratis', z6: 'Hasta 4 IA en Mosaico, Conversación y Gerente', z7: 'Hasta 2 generadores de imágenes', z8: '3 proyectos del Gerente por mes', z9: 'Memoria del Hub, resúmenes, APIs e IA locales', z10: 'Pro · Fundador de por vida', z11: 'IA sin límite al mismo tiempo', z12: 'Gerente sin límite', z13: 'Moderador de la Conversación, con la IA que elijas', z14: 'Conversación por voz y exportación en MP3', zb: 'Ser Fundador · US$ 39 (50 plazas)', f1: 'NeuroTab'
       }
     };
     const ORIGINAL = {};
