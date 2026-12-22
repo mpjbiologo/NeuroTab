@@ -74,7 +74,8 @@
     .btn.primary:hover { filter: brightness(1.06); }
     .seats { text-align: center; margin: 4px auto 14px; font-weight: 700; color: #f2c14e; }
     .buy-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 22px auto 6px; max-width: 760px; }
-    .buy-links .buy { flex: 1 1 260px; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: inherit; text-decoration: none; text-align: left; transition: border-color .15s, background .15s; }
+    .buy-links .buy[hidden] { display: none; }
+    .buy-links .buy { flex: 0 1 380px; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: inherit; text-decoration: none; text-align: left; transition: border-color .15s, background .15s; }
     .buy-links .buy:hover, .buy-links .buy:focus-visible { border-color: #7ee2a8; background: rgba(126,226,168,.08); }
     .buy-links .flag { font-size: 1.6rem; line-height: 1; }
     .buy-links b { display: block; }
@@ -329,8 +330,8 @@
         <a class="btn" href="https://www.instagram.com/mpj.dev.ia/" target="_blank" rel="noopener" data-i="z4">Seguir no Instagram</a>
       </div>
       <div class="buy-links" id="comprar">
-        <a class="buy" href="https://pay.hotmart.com/E109102095U?src=site" target="_blank" rel="noopener"><span class="flag">🇧🇷</span><span><b data-i="zl1">No Brasil · R$ 149,90</b><small data-i="zl2">Em reais, pela Hotmart</small></span></a>
-        <a class="buy" href="https://pay.hotmart.com/E109102095U?off=sg9he2of&amp;src=site" target="_blank" rel="noopener"><span class="flag">🌎</span><span><b data-i="zl3">Do exterior · US$ 39</b><small data-i="zl4">Em dólar, pela Hotmart</small></span></a>
+        <a class="buy" data-bank="brl" href="https://pay.hotmart.com/E109102095U?src=site" target="_blank" rel="noopener"><span class="flag">🇧🇷</span><span><b data-i="zl1">No Brasil · R$ 149,90</b><small data-i="zl2">Em reais, pela Hotmart</small></span></a>
+        <a class="buy" data-bank="usd" hidden href="https://pay.hotmart.com/E109102095U?off=sg9he2of&amp;src=site" target="_blank" rel="noopener"><span class="flag">🌎</span><span><b data-i="zl3">Do exterior · US$ 39</b><small data-i="zl4">Em dólar, pela Hotmart</small></span></a>
       </div>
       <p class="buy-note" data-i="zl5">Pagamento único, sem mensalidade. A chave chega no seu e-mail assim que o pagamento é confirmado e vale em até 3 computadores.</p>
       <p class="from-nt">@mpj.dev.ia</p>
@@ -362,6 +363,8 @@
       b.href = FOUNDER_URL; b.dataset.i = "zb"; b.textContent = "Quero ser Fundador (50 vagas)";
     }
     function showSeats() {
+      // Em português só o link em reais; em inglês e espanhol só o link em dólar.
+      document.querySelectorAll(".buy-links .buy").forEach(a => { a.hidden = a.dataset.bank !== (usd() ? "usd" : "brl"); });
       const el = document.getElementById("seats"), b = document.getElementById("buy-founder");
       if (FOUNDER_URL && b && b.dataset.i === "zb") b.href = usd() ? FOUNDER_URL_USD : FOUNDER_URL;
       const seats = seatsBy[usd() ? "usd" : "brl"];
