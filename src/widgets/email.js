@@ -40,8 +40,8 @@ export default {
       if (busy) return;
       busy = true;
       foot.textContent = t('Verificando…');
-      const r = await check(rediscover);
-      busy = false;
+      let r;
+      try { r = await check(rediscover); } catch (e) { r = { error: e?.message || t('Não deu certo.') }; } finally { busy = false; } // um erro não deixa o widget preso em "Verificando…" (0.9.9.1)
       if (r?.error) ctx.toast(r.error);
       await reload();
     }

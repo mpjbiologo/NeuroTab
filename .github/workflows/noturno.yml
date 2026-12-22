@@ -33,7 +33,10 @@ jobs:
           go-version: '1.25'
           cache-dependency-path: ponte/go.mod
       - name: Instalar dependências
-        run: npm ci && npx playwright install --with-deps chromium
+        # o apt do runner às vezes falha (16/12): tenta até 3 vezes antes de desistir (0.9.9.1)
+        run: |
+          npm ci
+          for i in 1 2 3; do npx playwright install --with-deps chromium && break; echo "tentativa $i falhou, de novo em 30 s"; sleep 30; done
       - name: Empacotar
         run: ./scripts/build.sh
       - name: Unidade e ponta a ponta

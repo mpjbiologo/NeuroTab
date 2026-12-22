@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.9.9.1
+**Correções encontradas pelo teste noturno.**
+
+- 🧭 **NeuroPilot:** às vezes, ao clicar em "Dispensar" logo depois de abrir a nova aba, o cartão continuava na tela (a ação era gravada, mas o widget deixava de se redesenhar). Agora um pedido de redesenho que chega no meio de outro nunca se perde
+- 📧 **E-mail:** se a verificação das contas desse erro, o widget podia ficar preso em "Verificando…". Agora ele mostra o erro e continua funcionando
+- 🌙 **Teste noturno:**
+  - conta **rodadas** seguidas, não datas (o GitHub atrasa o horário agendado em horas, e duas rodadas chegaram a cair no mesmo dia)
+  - tenta de novo a instalação do navegador de teste quando ela falha por problema do servidor
+  - o teste do alerta de cotações do Data Hub não depende mais da cotação real da PETR4 no dia
+
 ## v0.9.9.0
 **Começa a preparação para a 1.0: testes confiáveis e três correções que eles revelaram.**
 

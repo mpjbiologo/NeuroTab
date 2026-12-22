@@ -29,22 +29,28 @@ export const parseState = (body) => { try { return JSON.parse(STATE_RE.exec(body
 export function addNight(state, { date, runs, url }) {
   const ok = runs.length > 0 && runs.every((r) => r.ok);
   const fails = [...new Set(runs.flatMap((r) => r.fails.map((f) => `${r.name}: ${f}`)))].slice(0, 20);
-  const nights = [...(state.nights || []).filter((n) => n.date !== date), { date, ok, fails: fails.length, url }].slice(-14);
+  // cada rodada conta uma vez (0.9.9.1): o GitHub atrasa o agendamento em horas, então duas rodadas podem cair
+  // no mesmo dia (UTC) e um dia pode ficar sem nenhuma. A regra da 1.0 é de rodadas seguidas, não de datas.
+  const nights = [...(state.nights || []).filter((n) => n.url !== url || !url), { date, ok, fails: fails.length, url }].slice(-14);
+  // a sequência continua além das 14 rodadas mostradas; só é recontada quando a mesma rodada é relatada de novo
+  const again = !!url && (state.nights || []).some((n) => n.url === url);
   let streak = 0;
-  for (let i = nights.length - 1; i >= 0 && nights[i].ok; i--) streak++;
+  if (again) for (let i = nights.length - 1; i >= 0 && nights[i].ok; i--) streak++;
+  else streak = ok ? (state.streak || 0) + 1 : 0;
   return { state: { nights, streak, best: Math.max(state.best || 0, streak) }, ok, fails };
 }
 
 export function renderBody(state) {
   const rows = [...state.nights].reverse().map((n) => `| ${n.date} | ${n.ok ? '✅ tudo verde' : `❌ ${n.fails} falha(s)`} | [ver rodada](${n.url}) |`);
-  const goal = state.streak >= GOAL ? `🎉 **${state.streak} noites verdes seguidas**: critério da 1.0 cumprido.` : `**${state.streak} de ${GOAL}** noites verdes seguidas para a 1.0 (melhor sequência: ${state.best}).`;
+  const goal = state.streak >= GOAL ? `🎉 **${state.streak} rodadas noturnas verdes seguidas**: critério da 1.0 cumprido.` : `**${state.streak} de ${GOAL}** rodadas noturnas verdes seguidas para a 1.0 (melhor sequência: ${state.best}).`;
   return [
     'Esta issue é atualizada sozinha toda noite pelo fluxo **Teste noturno** (bateria completa no Chromium 3 vezes, mais Firefox atual e 140 ESR).',
+    'O GitHub costuma atrasar o horário agendado (3h de Brasília) em algumas horas; cada rodada conta uma vez.',
     'Quando algo falha, entra um comentário aqui com os testes que falharam (o GitHub avisa por e-mail e no app).',
     '',
     goal,
     '',
-    '| Noite (UTC) | Resultado | Detalhes |',
+    '| Rodada (data UTC) | Resultado | Detalhes |',
     '|---|---|---|',
     ...rows,
     '',
