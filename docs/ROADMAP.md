@@ -99,12 +99,13 @@ Primeiro a base, depois os recursos.
 
 ### [v1.0 — Estável e completa](https://github.com/mpjbiologo/NeuroTab/milestone/6) · 1 a 2 atualizações
 - ✅ Painel de privacidade, permissões e fluxo de dados (#28): *Permissões e sites* e *Apps externos* (0.7.11.1) e *Fluxo de dados* (0.9.7.6), com o que sai, para onde e quando, por recurso.
+- ✅ **0.9.9.1 — Correções do teste noturno:** NeuroPilot não deixa mais um cartão dispensado na tela, widget de e-mail não trava em erro e o teste noturno passa a contar rodadas seguidas.
 - ✅ **0.9.9.0 — Testes confiáveis:** esperas reais nos testes, teste noturno com contagem de noites verdes e três correções que os testes revelaram (prévias das Configurações, NeuroPilot, barra de organizar em tela estreita).
 - ✅ **0.9.8.5 — Recados do desenvolvedor:** "!" acima dos botões do canto e no ícone da extensão, recados de dentro e do site, com o primeiro "Rumo à 1.0" (compartilhar, feedback por GitHub ou e-mail e avaliar nas três lojas).
 - ✅ **0.9.8.4 — Configurações reorganizadas:** 9 categorias (Fundos como submenu de Aparência), abas no topo, básico e avançado, busca que leva à opção, selo "Novo" e links antigos funcionando.
-- **0.9.9.1 — Revisão geral:** segurança, acessibilidade automática (axe-core), desempenho, traduções e documentos, com relatório em docs/dev/REVISAO-1.0.md, e o botão "Informações para o suporte".
-- **0.9.9.2 — Teste em aparelhos reais (#13):** roteiro manual no Windows 11 (Chrome, Edge e Firefox) e Android, e o recado do site "🧪 Ajude a testar a 1.0".
-- **0.9.9.3+ — Congelamento:** só correções. A 1.0 sai com 7 noites verdes, revisão sem pendência grave, roteiro completo e uma semana publicada sem erro novo.
+- **0.9.9.2 — Revisão geral:** segurança, acessibilidade automática (axe-core), desempenho, traduções e documentos, com relatório em docs/dev/REVISAO-1.0.md, e o botão "Informações para o suporte".
+- **0.9.9.3 — Teste em aparelhos reais (#13):** roteiro manual no Windows 11 (Chrome, Edge e Firefox) e Android, e o recado do site "🧪 Ajude a testar a 1.0".
+- **0.9.9.4+ — Congelamento:** só correções. A 1.0 sai com 7 rodadas noturnas verdes seguidas, revisão sem pendência grave, roteiro completo e uma semana publicada sem erro novo.
 
 ### [1.x — Depois da 1.0](https://github.com/mpjbiologo/NeuroTab/milestone/7)
 **NeuroTab Connect (#93):** a central de notificações e as ligações (0.9.7.2) já saíram; o Bluetooth foi testado e removido (0.9.7.9). **Ponte na bandeja:** fase 1 na 0.9.7.9; fases 2 e 3 (configurações, avisos e atualização com um clique) na 0.9.7.10. Faltam SMS, bateria e encontrar o celular, junto com a publicação do app na Google Play (o guia já está em `docs/store/PLAY.md`). Por enquanto, o app segue pelo link direto do APK.

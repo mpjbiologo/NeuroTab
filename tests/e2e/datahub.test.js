@@ -130,10 +130,16 @@ test('Data Hub: lista com fonte e horário, token, plano pago, cota e alertas', 
     await o.locator('[data-alert]').waitFor();
     // espera o alerta e o "ligado" chegarem ao armazenamento (o service worker lê de lá; antes corria contra o salvamento)
     await waitFor(o, async () => { const dh = (await chrome.storage.local.get('nt_data')).nt_data.settings.datahub; return dh?.alertsOn && dh.alerts?.some((a) => a.item === 'stock:PETR4' && a.armed !== false); });
-    await o.evaluate(async () => {
+    // fecha a nova aba: o widget dela podia ainda estar gravando o cache dele (com valores velhos) por cima do preparado
+    // abaixo; aí o service worker achava a cotação vencida e ia à internet de verdade (no CI há internet: preço real) (0.9.9.1)
+    await p.close();
+    const cache = { 'stock:PETR4': { v: { price: 38.2, pct: 1.25, cur: 'BRL', name: 'PETR4 PN', at: Date.now() }, src: 'brapi', fetchedAt: Date.now() } };
+    await o.evaluate(async (c) => {
       // o service worker não passa pela rede simulada: o valor já está no cache, como depois de o widget buscar
-      await chrome.storage.local.set({ nt_cache_dh: { 'stock:PETR4': { v: { price: 38.2, pct: 1.25, cur: 'BRL', name: 'PETR4 PN', at: Date.now() }, src: 'brapi', fetchedAt: Date.now() } } });
-    });
+      await chrome.storage.local.set({ nt_cache_dh: c });
+    }, cache);
+    await o.waitForTimeout(300);
+    assert.deepEqual((await x.storage(o, 'nt_cache_dh'))['stock:PETR4'].v.price, 38.2, 'ninguém gravou por cima');
     const sw = x.ctx.serviceWorkers()[0];
     await swGrant(sw);
     const fired = await sw.evaluate(() => globalThis.__nt.runDataAlerts());

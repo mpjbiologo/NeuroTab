@@ -4,6 +4,7 @@ import { h, showCtx } from '../lib/ui.js';
 import { PILOT_KEY, RULES } from '../lib/pilot.js';
 import { currentSuggestions, pilotAct } from '../lib/pilot-run.js';
 import { directActions, runDirect } from '../lib/pilot-actions.js';
+import { coalesce } from '../lib/coalesce.js';
 import { FIN_KEY } from '../lib/finance/model.js';
 import { t as tr } from '../lib/i18n.js';
 
@@ -26,7 +27,6 @@ export default {
     const list = h('div', { class: 'pilot-list', role: 'list' });
     const foot = h('p', { class: 'muted small pilot-foot' });
     el.append(list, foot);
-    let busy = false;
 
     async function open(s) {
       await pilotAct(s, 'accept');
@@ -88,20 +88,19 @@ export default {
           h('button', { class: 'chip', onclick: more, title: tr('Mais opções'), 'aria-label': tr('Mais opções') }, '⋯')));
     }
 
-    async function render() {
-      if (busy) return;
-      busy = true;
-      try {
-        const { list: sug, prefs, finLocked } = await currentSuggestions({ data: ctx.data, items: ctx.items });
-        if (!prefs.on) {
-          list.replaceChildren(h('p', { class: 'empty' }, '🧭 O NeuroPilot está desligado.', ' ', h('button', { class: 'link', onclick: () => ctx.openSettings('#neuropilot') }, 'Ligar')));
-          foot.textContent = '';
-          return;
-        }
-        list.replaceChildren(...(sug.length ? sug.map(card) : [h('p', { class: 'empty' }, '✅ Tudo em dia. Nada pede atenção agora.')]));
-        foot.textContent = finLocked ? tr('🔒 Finanças bloqueadas: contas e orçamento aparecem quando você desbloquear.') : '';
-      } finally { busy = false; }
-    }
+    // Um pedido de desenho que chega no meio de outro não é descartado: vira um "de novo" logo depois (0.9.9.1).
+    // Antes ele se perdia e, se o desenho em andamento tinha lido o estado antes de um clique em "Dispensar",
+    // o cartão dispensado continuava na tela.
+    const render = coalesce(async () => {
+      const { list: sug, prefs, finLocked } = await currentSuggestions({ data: ctx.data, items: ctx.items });
+      if (!prefs.on) {
+        list.replaceChildren(h('p', { class: 'empty' }, '🧭 O NeuroPilot está desligado.', ' ', h('button', { class: 'link', onclick: () => ctx.openSettings('#neuropilot') }, 'Ligar')));
+        foot.textContent = '';
+        return;
+      }
+      list.replaceChildren(...(sug.length ? sug.map(card) : [h('p', { class: 'empty' }, '✅ Tudo em dia. Nada pede atenção agora.')]));
+      foot.textContent = finLocked ? tr('🔒 Finanças bloqueadas: contas e orçamento aparecem quando você desbloquear.') : '';
+    });
 
     render();
     ctx.on('brain', render);
